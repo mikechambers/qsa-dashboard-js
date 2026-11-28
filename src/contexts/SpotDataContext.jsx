@@ -36,6 +36,7 @@ import Spot from "../models/Spot";
 import { SpotFilter } from "../models/SpotFilter";
 import {
     AGE_FILTER_REFRESH_MS,
+    HEARD_LIMIT,
     SPOT_BATCH_INTERVAL,
     SPOT_LIMIT,
 } from "@/consts/config";
@@ -44,6 +45,12 @@ import { useSettings } from "./SettingsContext";
 import { MOCK_SPOTS } from "@/debug";
 import { Mode } from "@/enums/Mode";
 import { gridStore } from "@/utils/gridStore";
+import { Platform } from "@/enums/Platform";
+import { PLATFORM } from "@/utils/platform";
+import { decodeFromSpot, mergePskHeard } from "@/utils/pskHeard";
+
+//portable calls have a "." in place of "/" in topics
+const normalizeCall = (c) => c?.toUpperCase().replace(/\./g, "/");
 
 const SpotDataContext = createContext(null);
 
@@ -53,6 +60,13 @@ export function SpotDataProvider({ children }) {
     const [spots, setSpots] = useState(settings.demoMode ? MOCK_SPOTS : []);
 
     const batchRef = useRef([]);
+
+    //stations we have heard according to PSK Reporter, as Decodes, newest
+    //first. Only collected while WSJT-X isn't the source
+    const [pskHeard, setPskHeard] = useState([]);
+    const heardBatchRef = useRef([]);
+    const collectingHeardRef = useRef(false);
+    const usePskHeard = PLATFORM !== Platform.DESKTOP || !settings.wsjtxEnabled;
 
     const [status, setStatus] = useState(
         settings.demoMode
@@ -90,6 +104,8 @@ export function SpotDataProvider({ children }) {
     const clearSpots = () => {
         batchRef.current = [];
         setSpots([]);
+        heardBatchRef.current = [];
+        setPskHeard([]);
     };
 
     const mostRecentSpot = useMemo(() => {
@@ -168,21 +184,26 @@ export function SpotDataProvider({ children }) {
                 return;
             }
 
-            //one for a callsign we have switched away from can still arrive.
-            //Portable calls have a "." in place of "/" in topics
-            const normalize = (c) => c?.toUpperCase().replace(/\./g, "/");
-            if (
-                normalize(spot.senderCall) !==
-                normalize(prevCallsignRef.current)
-            ) {
-                return;
-            }
+            //one for a callsign we have switched away from can still arrive,
+            //and is neither
+            const myCall = normalizeCall(prevCallsignRef.current);
+            const sentByUs = normalizeCall(spot.senderCall) === myCall;
+            const heardByUs = normalizeCall(spot.receiverCall) === myCall;
 
-            gridStore.addReported(
-                spot.receiverCall,
-                spot.receiverLocation?.grid,
-            );
-            batchRef.current.push(spot);
+            //someone heard us
+            if (sentByUs) {
+                gridStore.addReported(
+                    spot.receiverCall,
+                    spot.receiverLocation?.grid,
+                );
+                batchRef.current.push(spot);
+            } else if (heardByUs && collectingHeardRef.current) {
+                gridStore.addReported(
+                    spot.senderCall,
+                    spot.senderLocation?.grid,
+                );
+                heardBatchRef.current.push(decodeFromSpot(spot));
+            }
         });
 
         const errHandler = (err) => {
@@ -193,6 +214,14 @@ export function SpotDataProvider({ children }) {
         client.on("error", errHandler);
 
         const timer = setInterval(() => {
+            if (heardBatchRef.current.length > 0) {
+                const heardBatch = heardBatchRef.current;
+                heardBatchRef.current = [];
+                setPskHeard((prev) =>
+                    mergePskHeard(heardBatch, prev, HEARD_LIMIT),
+                );
+            }
+
             if (batchRef.current.length < 1) return;
 
             const batch = batchRef.current;
@@ -271,11 +300,46 @@ export function SpotDataProvider({ children }) {
         };
     }, [activeCallsign]);
 
+    //the reports we have sent, of stations we heard. Must be after the effect
+    //that connects. Everything is forgotten when the callsign changes or WSJT-X
+    //is turned on
+    useEffect(() => {
+        const client = clientRef.current;
+
+        if (!client || !activeCallsign || !usePskHeard) return;
+
+        //the same as above, but with us as the receiver
+        const c = activeCallsign.toUpperCase().replace(/\//g, ".");
+        const topic = `pskr/filter/v2/+/+/+/${c}/+/+/+/+`;
+        const subscribe = () => {
+            client.subscribe(topic, (err) => {
+                if (err) console.log(err);
+            });
+        };
+
+        collectingHeardRef.current = true;
+
+        if (client.connected) {
+            subscribe();
+        }
+
+        client.on("connect", subscribe);
+
+        return () => {
+            collectingHeardRef.current = false;
+            client.off("connect", subscribe);
+            client.unsubscribe(topic);
+            heardBatchRef.current = [];
+            setPskHeard([]);
+        };
+    }, [activeCallsign, usePskHeard]);
+
     return (
         <SpotDataContext.Provider
             value={{
                 spots,
                 clearSpots,
+                pskHeard,
                 filteredSpots,
                 ageTick,
                 filter,

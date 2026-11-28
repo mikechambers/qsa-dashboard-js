@@ -54,9 +54,9 @@ describe("getSummary", () => {
         expect(summary.countryCount).toBe(2);
     });
 
-    it("takes the first row as the most recent", () => {
+    it("takes the first spot as the most recent, not a heard station", () => {
         const rows = [station("F5RXL", 900, "fr"), spot("K1ABC", 100, "us")];
-        expect(getSummary(rows).mostRecent).toBe(rows[0]);
+        expect(getSummary(rows).mostRecent).toBe(rows[1]);
     });
 
     it("skips unknown distances for the furthest", () => {

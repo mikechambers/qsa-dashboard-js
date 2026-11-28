@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-//the rows of the table: PSK Reporter spots and stations heard by WSJT-X
+//the rows of the table: PSK Reporter spots and stations we have heard
 
 import { StationType, STATION_TYPE_LIST } from "@/enums/StationType";
 import { TableTab } from "@/enums/TableTab";
@@ -96,20 +96,17 @@ export function getTabCounts(spots, stations) {
 
 //the tab matching the type filter. undefined for a mix that no tab has (which
 //the map buttons can pick)
-export function getSelectedTab(show) {
-    const on = STATION_TYPE_LIST.filter((type) => show[type]);
+export function getSelectedTab(show, types = STATION_TYPE_LIST) {
+    const on = types.filter((type) => show[type]);
 
-    if (on.length === STATION_TYPE_LIST.length) return TableTab.ALL;
+    if (on.length === types.length) return TableTab.ALL;
     if (on.length === 1) return on[0];
 }
 
 //the type filter that picking a tab sets
-export const getTabFilter = (tab) =>
+export const getTabFilter = (tab, types = STATION_TYPE_LIST) =>
     Object.fromEntries(
-        STATION_TYPE_LIST.map((type) => [
-            type,
-            tab === TableTab.ALL || tab === type,
-        ]),
+        types.map((type) => [type, tab === TableTab.ALL || tab === type]),
     );
 
 //short age, to fit under a callsign: "8s", "2m", "3h", "1d"

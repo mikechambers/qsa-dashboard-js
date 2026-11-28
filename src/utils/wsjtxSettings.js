@@ -77,7 +77,7 @@ export function getConnectionStatus({
         return {
             color: "gray",
             title: "Off",
-            detail: "WSJT-X features are hidden on the dashboard.",
+            detail: "CQ calls and Reply are hidden on the dashboard.",
         };
     }
 

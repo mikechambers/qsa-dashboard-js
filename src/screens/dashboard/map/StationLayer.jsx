@@ -28,9 +28,8 @@ import { stationRow } from "@/utils/tableRows";
 import { getStationCall } from "@/utils/selection";
 import { useStationLayer } from "./useStationLayer";
 
-//stations heard by WSJT-X. Draws nothing in the web version, as there are no
-//decodes. A separate component so that new decodes don't rerender the whole
-//map
+//stations we have heard. A separate component so that new ones don't rerender
+//the whole map
 export const StationLayer = ({ map, ready, location }) => {
     const { selectedKey, pin } = useSelectedSpot();
     const stations = useShownStations();

@@ -51,7 +51,8 @@ export function getSummary(rows, myCall = "") {
     return {
         furthest,
         furthestHeard,
-        mostRecent: rows[0],
+        //the pod is for spots only
+        mostRecent: rows.find((row) => !row.decode),
         stationCount: calls.size,
         countryCount: countries.size,
     };

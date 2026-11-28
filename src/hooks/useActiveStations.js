@@ -26,7 +26,7 @@ import { createContext, useContext } from "react";
 //filled in by ActiveStationsProvider
 export const ActiveStationsContext = createContext([]);
 
-//every station WSJT-X has heard, before any filters (see useStations)
+//every station we have heard, before any filters (see useStations)
 export function useActiveStations() {
     return useContext(ActiveStationsContext);
 }

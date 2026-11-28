@@ -41,10 +41,9 @@ import { Breakpoint } from "@/enums/Breakpoint";
 import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
 
-//width of a band tile. The wide one has room for "stations" after the count,
-//and is used on desktop so the tiles don't resize as the type filter changes
-const TILE_WIDTH = 92;
-const WIDE_TILE_WIDTH = 106;
+//width of a band tile, with room for "stations" after the count, so the tiles
+//don't resize as the type filter changes
+const TILE_WIDTH = 106;
 
 export const PodContainer = () => {
     const { mostRecentSpot, filteredSpots } = useSpotData();
@@ -52,8 +51,7 @@ export const PodContainer = () => {
     //phones only get the essentials: no session timer, bands or charts
     const compact = useBreakpoint() === Breakpoint.COMPACT;
 
-    const { available, bandSpots, bandStations, bandRows, summary } =
-        useSummaryData();
+    const { bandSpots, bandStations, bandRows, summary } = useSummaryData();
 
     //width the tiles need (the tile, 6px gaps, plus the Paper's padding and
     //border), capped at 350 so that with many bands they scroll instead.
@@ -64,9 +62,8 @@ export const PodContainer = () => {
             .map((item) => item.band)
             .filter(Boolean),
     ).size;
-    const tileWidth = available ? WIDE_TILE_WIDTH : TILE_WIDTH;
     const bandsMinWidth = Math.min(
-        Math.max(bandCount, 1) * (tileWidth + 6) + 20,
+        Math.max(bandCount, 1) * (TILE_WIDTH + 6) + 20,
         350,
     );
 
@@ -94,7 +91,7 @@ export const PodContainer = () => {
                     <Group gap={compact ? 6 : 20} align="stretch">
                         <FurthestSpotPod row={summary.furthest} />
                         <Divider orientation="vertical" />
-                        {/* only the desktop app hears stations */}
+                        {/* the web version has the most recent spot instead */}
                         {PLATFORM === Platform.DESKTOP ? (
                             <FurthestHeardPod row={summary.furthestHeard} />
                         ) : (
@@ -127,7 +124,7 @@ export const PodContainer = () => {
                 >
                     <BandsPod
                         rows={bandRows}
-                        tileWidth={tileWidth}
+                        tileWidth={TILE_WIDTH}
                         unitType={settings.unitType}
                     />
                 </Paper>

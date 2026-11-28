@@ -57,23 +57,31 @@ import { TableTabs } from "./TableTabs";
 import { TypeLine } from "./TypeLine";
 
 //what to say when there are no rows. tab is undefined for a mix of types
-const getEmptyText = (tab, { hidden, filtered }) => {
+const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
     if (hidden) {
         return ["Everything Is Hidden", "Set Type to All in the filters."];
     }
     if (filtered) return ["Nothing Matches the Filters", ""];
     if (tab === TableTab.HEARD) {
-        return ["No stations heard", "Stations you decode will appear here."];
+        return [
+            "No stations heard",
+            wsjtx
+                ? "Stations you decode will appear here."
+                : "Needs PSK Reporter spotting turned on in your radio software.",
+        ];
     }
     if (tab === TableTab.CQ) {
         return ["No CQ calls", "Stations calling CQ will appear here."];
     }
-    return ["No spots yet", "Spots will appear here as they arrive."];
+    if (tab === TableTab.SPOTS) {
+        return ["No spots yet", "Spots will appear here as they arrive."];
+    }
+    return ["No stations yet", "Stations will appear here as they arrive."];
 };
 
 export const SpotTable = ({ onCollapse }) => {
     const { spots, filteredSpots, filter, clearSpots } = useSpotData();
-    const { shownSpots, show, setShow } = useTypeFilter();
+    const { types, shownSpots, show, setShow } = useTypeFilter();
     //the row under the mouse
     const hoveredKey = useRef(null);
 
@@ -83,36 +91,29 @@ export const SpotTable = ({ onCollapse }) => {
 
     const { settings } = useSettings();
 
-    //only the desktop version hears stations, so the web has just spots
     const { available, decodes, status, clearDecodes } = useWsjtx();
     const stations = useFilteredStations();
 
     //the tabs are the type filter, so they follow the map buttons and the
     //Type dropdown, and those follow them
-    const tab = available ? getSelectedTab(show) : TableTab.SPOTS;
-    //the web version only has spots, so the filter doesn't apply
-    const rows = getTableRows(
-        shownSpots,
-        stations,
-        available ? show : { [StationType.SPOT]: true },
-    );
-    const totalSpots = shownSpots.length;
+    const tab = getSelectedTab(show, types);
+    const rows = getTableRows(shownSpots, stations, show);
 
     const [emptyTitle, emptyDescription] = getEmptyText(tab, {
-        hidden: available && !Object.values(show).some(Boolean),
+        hidden: !types.some((t) => show[t]),
+        wsjtx: available,
         filtered: filter.hasFilter(),
     });
 
     const onDeleteSpots = () =>
         modals.openConfirmModal({
-            title: available ? "Delete All Stations" : "Delete All Spots",
+            title: "Delete All Stations",
             centered: true,
             confirmProps: { color: "red" },
             children: (
                 <Text size="sm">
-                    Are you sure you want to delete all{" "}
-                    {available ? "spots and heard stations" : "spots"}? This
-                    action cannot be undone.
+                    Are you sure you want to delete all spots and heard
+                    stations? This action cannot be undone.
                 </Text>
             ),
             labels: { confirm: "Delete", cancel: "Cancel" },
@@ -179,29 +180,14 @@ export const SpotTable = ({ onCollapse }) => {
                 justify="space-between"
                 style={{ flex: "none" }}
             >
-                <Title order={3}>{available ? "Stations" : "Spots"}</Title>
+                <Title order={3}>Stations</Title>
 
                 <Group>
-                    {/* with tabs, each tab has its count */}
-                    {!available && (
-                        <Text
-                            size="sm"
-                            c="dimmed"
-                            fw={500}
-                            style={{ fontVariantNumeric: "tabular-nums" }}
-                        >
-                            {totalSpots} {totalSpots === 1 ? "spot" : "spots"}
-                        </Text>
-                    )}
                     <ActionIcon
                         variant="subtle"
                         size="xs"
                         color="red"
-                        title={
-                            available
-                                ? "Delete all spots and heard stations."
-                                : "Delete all spots."
-                        }
+                        title="Delete all spots and heard stations."
                         onClick={onDeleteSpots}
                     >
                         <IconTrash />
@@ -219,16 +205,15 @@ export const SpotTable = ({ onCollapse }) => {
                     )}
                 </Group>
             </Group>
-            {available && (
-                <div style={{ flex: "none", padding: "0 12px 10px" }}>
-                    <TableTabs
-                        //null leaves every tab unselected
-                        value={tab ?? null}
-                        onChange={(t) => setShow(getTabFilter(t))}
-                        counts={getTabCounts(filteredSpots, stations)}
-                    />
-                </div>
-            )}
+            <div style={{ flex: "none", padding: "0 12px 10px" }}>
+                <TableTabs
+                    //null leaves every tab unselected
+                    value={tab ?? null}
+                    types={types}
+                    onChange={(t) => setShow(getTabFilter(t, types))}
+                    counts={getTabCounts(filteredSpots, stations)}
+                />
+            </div>
             {!rows.length ? (
                 <Paper
                     p={0}
@@ -343,12 +328,10 @@ export const SpotTable = ({ onCollapse }) => {
                                     >
                                         <Table.Td w={20}>
                                             <CallsignCell callsign={row.call} />
-                                            {available && (
-                                                <TypeLine
-                                                    type={row.type}
-                                                    date={row.date}
-                                                />
-                                            )}
+                                            <TypeLine
+                                                type={row.type}
+                                                date={row.date}
+                                            />
                                         </Table.Td>
                                         <Table.Td ta="left">
                                             <Text size="sm">
@@ -371,11 +354,7 @@ export const SpotTable = ({ onCollapse }) => {
                                             {theyHearYou && (
                                                 <SNRCell
                                                     snr={theyHearYou.snr}
-                                                    arrow={
-                                                        available
-                                                            ? "↑"
-                                                            : undefined
-                                                    }
+                                                    arrow="↑"
                                                 />
                                             )}
                                             {row.youHearThem && (

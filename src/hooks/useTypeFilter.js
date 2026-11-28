@@ -26,6 +26,15 @@ import { useSpotData } from "@/contexts/SpotDataContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { StationType, STATION_TYPE_LIST } from "@/enums/StationType";
 
+//the types there can be. Only WSJT-X knows who is calling CQ
+export function useStationTypes() {
+    const { available } = useWsjtx();
+
+    return available
+        ? STATION_TYPE_LIST
+        : STATION_TYPE_LIST.filter((type) => type !== StationType.CQ);
+}
+
 //which types are turned on, as { [StationType]: boolean }. The only place
 //that knows which setting belongs to which type
 export function useShownTypes() {
@@ -46,32 +55,29 @@ export function useShownTypes() {
 
     const setTypeShown = (type, on) => setters[type](on);
 
-    //set all of them at once
+    //set several at once. Types not in next are left as they are
     const setShow = (next) =>
-        STATION_TYPE_LIST.forEach((type) => setTypeShown(type, next[type]));
+        Object.entries(next).forEach(([type, on]) => setTypeShown(type, on));
 
     return { show, setShow, setTypeShown };
 }
 
 //the filter on type (spot, heard, CQ). It is the same settings as the map's
-//toggle buttons and the table's tabs. Only on desktop, as the web version only has spots
+//toggle buttons and the table's tabs
 export function useTypeFilter() {
     const { show, setShow } = useShownTypes();
     const { filteredSpots } = useSpotData();
-    const { available } = useWsjtx();
+    const types = useStationTypes();
 
-    const spotsHidden = available && !show[StationType.SPOT];
+    const all = (on) => Object.fromEntries(types.map((t) => [t, on]));
 
     return {
-        available,
+        types,
         show,
         setShow,
-        isFiltered: available && !STATION_TYPE_LIST.every((t) => show[t]),
-        reset: () =>
-            setShow(
-                Object.fromEntries(STATION_TYPE_LIST.map((t) => [t, true])),
-            ),
+        isFiltered: !types.every((t) => show[t]),
+        reset: () => setShow(all(true)),
         //the spots to list and count
-        shownSpots: spotsHidden ? [] : filteredSpots,
+        shownSpots: show[StationType.SPOT] ? filteredSpots : [],
     };
 }

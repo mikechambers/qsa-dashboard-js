@@ -22,16 +22,13 @@
  */
 
 import { useSpotData } from "@/contexts/SpotDataContext";
-import { useWsjtx } from "@/contexts/WsjtxContext";
 import { useActiveStations } from "@/hooks/useActiveStations";
 import { useShownStations } from "@/hooks/useStations";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
 
-//how many rows the filters leave, of how many there are. The web version only
-//has spots
+//how many rows the filters leave, of how many there are
 export function useFilterCounts() {
     const { spots } = useSpotData();
-    const { available } = useWsjtx();
     const { shownSpots } = useTypeFilter();
     const stations = useActiveStations();
     const shownStations = useShownStations();
@@ -39,6 +36,6 @@ export function useFilterCounts() {
     return {
         shown: shownSpots.length + shownStations.length,
         total: spots.length + stations.length,
-        noun: available ? "stations" : "spots",
+        noun: "stations",
     };
 }

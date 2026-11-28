@@ -31,7 +31,6 @@ import { ActionIcon } from "@mantine/core";
 import { useSettings } from "@/contexts/SettingsContext";
 import { StationType } from "@/enums/StationType";
 import { useShownTypes } from "@/hooks/useTypeFilter";
-import { useWsjtx } from "@/contexts/WsjtxContext";
 import { SNRLegend } from "./SNRKey";
 import { MapControls } from "./MapControls";
 
@@ -81,10 +80,7 @@ export const SpotMap = ({ spots, location }) => {
         focusRequest,
     } = useSelectedSpot();
     const { furthestSpot } = useSpotData();
-    //without WSJT-X there are no type buttons, so spots are always shown
-    const { available } = useWsjtx();
-    const spotShownSetting = useShownTypes().show[StationType.SPOT];
-    const spotsShown = !available || spotShownSetting;
+    const spotsShown = useShownTypes().show[StationType.SPOT];
 
     const mapContainer = useRef(null);
 

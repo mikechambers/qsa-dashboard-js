@@ -115,6 +115,7 @@ export const WsjtxSettings = () => {
             <Stack gap="md">
                 <Switch
                     label="Connect to WSJT-X"
+                    description="When off, heard stations come from PSK Reporter. Turning it on clears them."
                     labelPosition="left"
                     checked={enabled}
                     onChange={(e) => toggle(e.currentTarget.checked)}

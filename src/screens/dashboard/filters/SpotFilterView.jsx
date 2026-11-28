@@ -177,7 +177,7 @@ export const SpotFilterView = () => {
                         allowDeselect={false}
                     />
 
-                    {types.available && <TypeFilter />}
+                    <TypeFilter />
 
                     <Stack gap={4} w={200}>
                         <Input.Label size="xs" w={200}>

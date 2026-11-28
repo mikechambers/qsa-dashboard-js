@@ -29,6 +29,7 @@ import { useSpotData } from "@/contexts/SpotDataContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { StationType } from "@/enums/StationType";
 import { useShownStations } from "@/hooks/useStations";
+import { useHeard } from "@/hooks/useHeard";
 import { getTheyHearYou, getYouHearThem } from "@/utils/signalReports";
 import {
     convertAndFormatDistance,
@@ -98,7 +99,7 @@ const cardProps = (row, unitType) => ({
     details: formatDetails(row.location?.grid, row.dxcc),
 });
 
-//card for a station heard by WSJT-X
+//card for a station we have heard
 const HeardStation = ({ station, onUnpin, open, toggle }) => {
     const { settings } = useSettings();
     const { spots } = useSpotData();
@@ -146,7 +147,8 @@ const HeardStation = ({ station, onUnpin, open, toggle }) => {
 //card for a PSK Reporter spot
 const SpotStation = ({ spot, onUnpin, open, toggle }) => {
     const { settings } = useSettings();
-    const { available, heard } = useWsjtx();
+    const { available } = useWsjtx();
+    const heard = useHeard();
 
     const row = spotRow(spot);
 
@@ -156,19 +158,17 @@ const SpotStation = ({ spot, onUnpin, open, toggle }) => {
         decodes: heard,
     });
 
-    let note;
-    if (available) {
-        note = youHearThem
-            ? `You decoded them ${timeAgo(youHearThem.date)}`
-            : "You haven't decoded them";
-    }
+    //without WSJT-X, all we know is what we reported to PSK Reporter
+    const verb = available ? "decoded" : "reported hearing";
+    const note = youHearThem
+        ? `You ${verb} them ${timeAgo(youHearThem.date)}`
+        : `You haven't ${verb} them`;
 
     return (
         <StationCard
             {...cardProps(row, settings.unitType)}
             theyHearYou={row.theyHearYou}
             youHearThem={youHearThem}
-            showYouHear={available}
             time={formatWhen(row.date, settings.timeMode)}
             note={note}
             onUnpin={onUnpin}

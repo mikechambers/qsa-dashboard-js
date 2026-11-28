@@ -37,36 +37,42 @@ const TABS = [
     })),
 ];
 
-//counts is the number of rows for each tab
-export const TableTabs = ({ value, onChange, counts }) => (
+//counts is the number of rows for each tab, and types the ones to have tabs for
+export const TableTabs = ({ value, onChange, counts, types }) => (
     <SegmentedControl
         fullWidth
         size="xs"
         value={value}
         onChange={onChange}
-        data={TABS.map(({ value, name, type, description }) => ({
-            value,
-            label: (
-                <Stack gap={0} align="center">
-                    <Tooltip label={description}>
-                        <span>
-                            <Group gap={4} wrap="nowrap" h={18}>
-                                {type && <TypeIcon type={type} size={0.55} />}
-                                <Text size="sm" fw={600}>
-                                    {name}
+        data={TABS.filter((tab) => !tab.type || types.includes(tab.type)).map(
+            ({ value, name, type, description }) => ({
+                value,
+                label: (
+                    <Stack gap={0} align="center">
+                        <Tooltip label={description}>
+                            <span>
+                                <Group gap={4} wrap="nowrap" h={18}>
+                                    {type && (
+                                        <TypeIcon type={type} size={0.55} />
+                                    )}
+                                    <Text size="sm" fw={600}>
+                                        {name}
+                                    </Text>
+                                </Group>
+                                <Text
+                                    size="xs"
+                                    c="dimmed"
+                                    style={{
+                                        fontVariantNumeric: "tabular-nums",
+                                    }}
+                                >
+                                    {counts[value]}
                                 </Text>
-                            </Group>
-                            <Text
-                                size="xs"
-                                c="dimmed"
-                                style={{ fontVariantNumeric: "tabular-nums" }}
-                            >
-                                {counts[value]}
-                            </Text>
-                        </span>
-                    </Tooltip>
-                </Stack>
-            ),
-        }))}
+                            </span>
+                        </Tooltip>
+                    </Stack>
+                ),
+            }),
+        )}
     />
 );

@@ -42,12 +42,11 @@ const formatSNR = (report) => {
     return report.snr > 0 ? `+${report.snr}` : `${report.snr}`;
 };
 
-//bar down the left side. Top is how they hear you, bottom how you hear them.
-//One color if we can't know the second (web version)
-const SignalBar = ({ theyHearYou, youHearThem, split }) => (
+//bar down the left side. Top is how they hear you, bottom how you hear them
+const SignalBar = ({ theyHearYou, youHearThem }) => (
     <div className={classes.bar}>
         <div style={{ background: signalColor(theyHearYou) }} />
-        {split && <div style={{ background: signalColor(youHearThem) }} />}
+        <div style={{ background: signalColor(youHearThem) }} />
     </div>
 );
 
@@ -72,8 +71,7 @@ const SignalBlock = ({ label, report }) => (
     </div>
 );
 
-//the detail card contents for a spot or a heard station. showYouHear is
-//false where we can't know how we hear them (web version)
+//the detail card contents for a spot or a heard station
 export const StationCard = ({
     type,
     status, //replaces the usual phrase, e.g. "Calling you"
@@ -86,7 +84,6 @@ export const StationCard = ({
     frequency, //MHz, formatted
     theyHearYou,
     youHearThem,
-    showYouHear = true,
     details, //grid and zones
     time,
     note,
@@ -99,11 +96,7 @@ export const StationCard = ({
     const { name, phrase, taggedPhrase } = STATION_TYPE_INFO[type];
 
     const bar = (
-        <SignalBar
-            theyHearYou={theyHearYou}
-            youHearThem={youHearThem}
-            split={showYouHear}
-        />
+        <SignalBar theyHearYou={theyHearYou} youHearThem={youHearThem} />
     );
 
     const typeTag = (
@@ -146,15 +139,9 @@ export const StationCard = ({
                             size="sm"
                             c="dimmed"
                             style={{ whiteSpace: "nowrap" }}
-                            title={
-                                showYouHear
-                                    ? "↑ they hear you · ↓ you hear them"
-                                    : "they hear you"
-                            }
+                            title="↑ they hear you · ↓ you hear them"
                         >
-                            {showYouHear
-                                ? `↑ ${formatSNR(theyHearYou)} · ↓ ${formatSNR(youHearThem)} dB`
-                                : `${formatSNR(theyHearYou)} dB`}
+                            {`↑ ${formatSNR(theyHearYou)} · ↓ ${formatSNR(youHearThem)} dB`}
                         </Text>
                         {unpinButton}
                         {toggle}
@@ -206,14 +193,9 @@ export const StationCard = ({
                 )}
             </Group>
 
-            <div
-                className={classes.signals}
-                style={showYouHear ? undefined : { gridTemplateColumns: "1fr" }}
-            >
+            <div className={classes.signals}>
                 <SignalBlock label="They hear you" report={theyHearYou} />
-                {showYouHear && (
-                    <SignalBlock label="You hear them" report={youHearThem} />
-                )}
+                <SignalBlock label="You hear them" report={youHearThem} />
             </div>
 
             <Stack gap={4} mt={8}>

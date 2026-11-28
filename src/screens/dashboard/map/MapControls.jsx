@@ -24,9 +24,8 @@
 import { ActionIcon, Stack, Tooltip } from "@mantine/core";
 import { IconCircleDashed, IconSunMoon } from "@tabler/icons-react";
 import { useSettings } from "@/contexts/SettingsContext";
-import { useWsjtx } from "@/contexts/WsjtxContext";
-import { STATION_TYPE_INFO, STATION_TYPE_LIST } from "@/enums/StationType";
-import { useShownTypes } from "@/hooks/useTypeFilter";
+import { STATION_TYPE_INFO } from "@/enums/StationType";
+import { useShownTypes, useStationTypes } from "@/hooks/useTypeFilter";
 import { TypeIcon } from "./TypeIcon";
 
 const MapToggle = ({ label, on, onChange, children, ...props }) => (
@@ -51,7 +50,7 @@ const MapToggle = ({ label, on, onChange, children, ...props }) => (
 export const MapControls = () => {
     const { settings, setShowGreyline, setShowDistanceOverlay } = useSettings();
     const { show, setTypeShown } = useShownTypes();
-    const { available } = useWsjtx();
+    const types = useStationTypes();
 
     const toggles = [
         {
@@ -71,9 +70,8 @@ export const MapControls = () => {
         },
     ];
 
-    //show or hide each kind of marker. Only on desktop, as the web version
-    //only has spots
-    const markers = STATION_TYPE_LIST.map((type) => ({
+    //show or hide each kind of marker
+    const markers = types.map((type) => ({
         label: STATION_TYPE_INFO[type].description,
         icon: () => <TypeIcon type={type} />,
         on: show[type],
@@ -94,27 +92,26 @@ export const MapControls = () => {
                 </MapToggle>
             ))}
 
-            {available &&
-                markers.map(({ label, icon: Icon, on, onChange }, i) => (
-                    <MapToggle
-                        key={label}
-                        label={label}
-                        on={on}
-                        onChange={onChange}
-                        //a gap sets them apart from the overlays
-                        mt={i === 0 ? 8 : undefined}
+            {markers.map(({ label, icon: Icon, on, onChange }, i) => (
+                <MapToggle
+                    key={label}
+                    label={label}
+                    on={on}
+                    onChange={onChange}
+                    //a gap sets them apart from the overlays
+                    mt={i === 0 ? 8 : undefined}
+                >
+                    <span
+                        style={{
+                            display: "flex",
+                            //images can't be recolored, so fade them
+                            opacity: on ? 1 : 0.3,
+                        }}
                     >
-                        <span
-                            style={{
-                                display: "flex",
-                                //images can't be recolored, so fade them
-                                opacity: on ? 1 : 0.3,
-                            }}
-                        >
-                            <Icon />
-                        </span>
-                    </MapToggle>
-                ))}
+                        <Icon />
+                    </span>
+                </MapToggle>
+            ))}
         </Stack>
     );
 };

@@ -32,9 +32,8 @@ import {
 } from "./config";
 import { labelFeature, ringFeature } from "./useDistanceBands";
 
-//the ring at the furthest station heard, of those shown. Draws nothing in the
-//web version, as there are no decodes. A separate component so that new
-//decodes don't rerender the whole map
+//the ring at the furthest station heard, of those shown. A separate component
+//so that new stations don't rerender the whole map
 export const HeardRangeLayer = ({ map, ready, location }) => {
     const { settings } = useSettings();
     const { unitType } = settings;

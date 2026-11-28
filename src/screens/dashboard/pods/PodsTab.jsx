@@ -115,7 +115,7 @@ export const PodsTab = () => {
         <div className={classes.bar} onClick={onClick}>
             <WsjtxPod compact />
             <FurthestSpotPod row={summary.furthest} compact />
-            {/* only the desktop app hears stations */}
+            {/* the web version has the most recent spot instead */}
             {PLATFORM === Platform.DESKTOP ? (
                 <FurthestHeardPod row={summary.furthestHeard} compact />
             ) : (

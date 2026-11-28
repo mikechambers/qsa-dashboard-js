@@ -27,6 +27,7 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { Band } from "@/enums/Band";
 import { ActiveStationsContext } from "@/hooks/useActiveStations";
+import { useHeard } from "@/hooks/useHeard";
 import {
     getActiveStations,
     getWorkingCall,
@@ -37,11 +38,12 @@ import { gridToLocation } from "@/utils/geo";
 import { gridStore, withKnownGrid } from "@/utils/gridStore";
 import { isValidMaidenHeadGrid } from "@/utils/radio";
 
-//works out the stations WSJT-X has heard, once for everything that shows
-//them. Must be inside SettingsProvider and WsjtxProvider
+//works out the stations we have heard, once for everything that shows them.
+//Must be inside SettingsProvider, SpotDataProvider and WsjtxProvider
 export function ActiveStationsProvider({ children }) {
     const { settings } = useSettings();
-    const { connected, status, heard } = useWsjtx();
+    const { connected, status } = useWsjtx();
+    const heard = useHeard();
 
     //recalculate now and then so CQs expire and ages stay current
     const [tick, setTick] = useState(0);

@@ -194,7 +194,8 @@ export const AboutScreen = () => {
                             by Jim Reisert (AD1C), via the Ham2K library.
                         </List.Item>
                         <List.Item>
-                            Heard and CQ stations come from{" "}
+                            Heard stations come from PSK Reporter. In the
+                            desktop app, they and CQ calls can come from{" "}
                             <ExternalLink href="https://wsjt.sourceforge.io">
                                 WSJT-X
                             </ExternalLink>
