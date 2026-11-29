@@ -21,16 +21,12 @@
  * SOFTWARE.
  */
 
-import { SpotPod } from "./SpotPod";
+import { createContext, useContext } from "react";
 
-export const FurthestSpotPod = ({ row, compact }) => {
-    return (
-        <SpotPod
-            row={row}
-            title={compact ? "TX" : "Furthest TX"}
-            ring="furthest"
-            tooltip="Furthest station that heard you"
-            compact={compact}
-        />
-    );
-};
+//filled in by RxStationsProvider
+export const RxStationsContext = createContext([]);
+
+//every station we have heard, before any filters (see useStations)
+export function useRxStations() {
+    return useContext(RxStationsContext);
+}

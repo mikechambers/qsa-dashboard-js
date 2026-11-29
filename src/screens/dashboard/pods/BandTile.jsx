@@ -58,7 +58,7 @@ export const BandTile = ({
     const furthest = compactDistance(stat.furthest, unitType);
     //spots are their report of us, and decodes are ours of them, so there is
     //no one average for a mix of the two
-    const mixed = stat.spots > 0 && stat.spots < stat.count;
+    const mixed = stat.txCount > 0 && stat.txCount < stat.count;
     const noun = getBandNoun(stat);
     const average = mixed ? "" : ` avg ${snr} dB,`;
     const ago = timeAgo(new Date(stat.last)).replace(/ ago$/, "");

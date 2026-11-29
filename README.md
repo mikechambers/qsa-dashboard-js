@@ -21,7 +21,8 @@ Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.in
 
 **_ Web _**
 
-- Realtime spot (who hears you) information, including location, distance and strength
+- Realtime Spots (TX), who hears you, including location, distance and strength
+- Realtime Spots (RX), who you hear (as reported to PSKReporter), including location, distance and strength
 - Plot spots on world map
 - Filter data
 - Light / dark modes
@@ -32,7 +33,7 @@ All of the above and:
 
 - Mac, Windows and Linux desktop client
 - WSJT-X integration (direct and multicast)
-- Heard spot (who you hear) information, including location, distance and strength (with WSJT-X integration)
+- Spots (RX) directly from your radio's decodes (with WSJT-X integration)
 - Realtime CQ calls and mapping (with WSJT-X integration)
 - Initiate CS reply from app (with WSJT-X integration)
 
@@ -99,7 +100,7 @@ $ npm run preview
 
 Download the installer for your system from the [releases page](https://github.com/mikechambers/qsa-dashboard-js/releases).
 
-Maps are included with the app, but you still need an online connection to receive spots (who can hear your signal).
+Maps are included with the app, but you still need an online connection to receive spots.
 
 To use the WSJT-X features, open **Settings**, select **WSJT-X** and turn on **Connect to WSJT-X**. The port must match the UDP server port in WSJT-X.
 
@@ -168,9 +169,14 @@ All that is required is that the receiver is using an app that reports viewed tr
 
 ### Interact with and filter data
 
-In web mode, you can view information (spots) from stations that can hear your signal.
+Spots are shown from your point of view:
 
-Data is retained per session, with a maximum of 3,000 spots (older ones drop off).
+- **Spots (TX)**: stations that heard you.
+- **Spots (RX)**: stations you heard.
+
+In web mode, both come from PSKReporter. RX spots only appear if the app you receive with reports to PSKReporter.
+
+Data is retained per session, with a maximum of 3,000 TX spots and 3,000 RX stations (older ones drop off).
 
 You can hover over a spot in the table or on the map to select it, and its details will be displayed.
 
@@ -222,12 +228,10 @@ The status below the button shows **Connected** once messages arrive from WSJT-X
 
 #### What you will see
 
-In addition to Spots (who sees your signal), when using WSJT-X you will also see:
+When connected, Spots (RX) come from WSJT-X's decodes instead of PSKReporter, and you will also see:
 
-- **Heard** stations: those you have decoded / received.
 - **CQ** stations: those calling CQ on your current band.
 - Lines on the map to stations that are **calling you**, and the station you are **working**.
-- The **Furthest Heard** distance, and its ring on the map.
 - The band and mode WSJT-X is on, and whether it is decoding or transmitting.
 
 Stations are listed once for each band you heard them on, and are kept for the session, even if you close WSJT-X. Only stations with valid maidenhead grids are displayed on the map.
@@ -246,12 +250,12 @@ Use the filter bar to narrow what is shown across summaries, the map and table. 
 
 |       **FILTER** | **DESCRIPTION**                                                                                                       |
 | ---------------: | --------------------------------------------------------------------------------------------------------------------- |
-|     **Callsign** | Only show stations whose callsign starts with this. For spots, this is the station that heard you.                    |
+|     **Callsign** | Only show stations whose callsign starts with this. For TX, this is the station that heard you.                      |
 |         **Band** | Only show the selected band.                                                                                          |
 |         **Mode** | Only show the selected mode.                                                                                          |
 |          **Age** | Only show reports from the last 5, 15 or 30 minutes, or the last hour. The default is All.                            |
-|         **Type** | _(desktop)_ Show All, or only Spot, Heard or CQ.                                                                      |
-|      **Min SNR** | Hide signals weaker than this. For spots, this is how well they heard you. For Heard and CQ, how well you heard them. |
+|         **Type** | Show All, or only Spots (TX), Spots (RX) or CQ. CQ needs WSJT-X.                                                      |
+|      **Min SNR** | Hide signals weaker than this. For TX, how well they heard you. For RX and CQ, how well you heard them.               |
 | **Min Distance** | Hide stations closer than this.                                                                                       |
 
 **Reset** clears all of the filters. Apart from Type, filters are not saved, so they also reset when you reload or restart the app.
@@ -266,9 +270,9 @@ This creates a floating bar chart displaying the max and median distance for eac
 
 It is color coded based on the average signal strength (SNR).
 
-### Spots / Minute
+### Spots (TX) / Minute
 
-This displays the spots per minute, for each of the previous 30 minutes, color coding the line based on the average signal strength.
+This displays the TX spots per minute, for each of the previous 30 minutes, color coding the line based on the average signal strength.
 
 Note, due to the way that PSKReporter and apps handle duplicate / repeat spots, the initial minute will often be much higher than subsequent minutes, which omit repeated spots.
 
@@ -313,7 +317,7 @@ Click **Update connection** to save a new address or port.
 | **Horizon / twilight** | Which lines the grey line draws: Horizon, Civil, Nautical and Astronomical twilight. All but Astronomical are on by default. |
 |     **Distance rings** | Turns the distance rings on or off. Rings need a location grid.                                                              |
 |           **Distance** | Rings at fixed distances around your location, in your selected units.                                                       |
-|       **Max distance** | A ring at the distance of the furthest spot shown. The desktop app also draws one (in blue) for the furthest station heard.  |
+|       **Max distance** | A ring at the furthest TX spot shown, and one (in blue) at the furthest RX station.                                          |
 
 Grey Line and Distance rings can also be turned on and off with the buttons on the map.
 
@@ -327,7 +331,7 @@ Settings are saved on your computer, in the browser's local storage (or the desk
 
 ## Notes
 
-- The first minute in the charts is often much higher than the minutes after it (see the note under Spots / Minute)
+- The first minute in the charts is often much higher than the minutes after it (see the note under Spots (TX) / Minute)
 - Distance rings (especially large ones) can look distorted on the map due to how the map is projected
 - The desktop app supports only one WSJT-X instance at a time. It uses the first one it hears and ignores any other, with a notice. To switch, close the one in use.
 
@@ -394,7 +398,7 @@ Also uses [MQTT.js](https://github.com/mqttjs/MQTT.js), [Vite](https://vite.dev)
 
 The desktop app is built with [Tauri](https://tauri.app). Its offline map uses tiles, styles and icons from [Protomaps](https://protomaps.com), read with [PMTiles](https://github.com/protomaps/PMTiles), with data from [OpenStreetMap](https://www.openstreetmap.org/copyright) and [Natural Earth](https://www.naturalearthdata.com). Some map icons are from [Tangram](https://github.com/tangrams/icons). Map labels use the Noto Sans font, under the [SIL Open Font License](https://openfontlicense.org).
 
-Heard and CQ stations come from [WSJT-X](https://wsjt.sourceforge.io), by Joe Taylor (K1JT) and the WSJT development team.
+The desktop app's RX and CQ stations can come from [WSJT-X](https://wsjt.sourceforge.io), by Joe Taylor (K1JT) and the WSJT development team.
 
 The full third-party license notices are in the app, under **About → Third-party licenses**.
 

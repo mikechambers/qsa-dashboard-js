@@ -37,12 +37,12 @@ const elapsedSeconds = () => {
     return Math.floor((Date.now() - sessionStart) / 1000);
 };
 
-export const ElapsedTimePod = ({ mostRecentSpot, compact }) => {
+export const ElapsedTimePod = ({ mostRecentTxSpot, compact }) => {
     const [seconds, setSeconds] = useState(elapsedSeconds);
     const interval = useInterval(() => setSeconds(elapsedSeconds()), 1000);
 
-    const subvalue = mostRecentSpot
-        ? `last TX spot ${timeAgo(mostRecentSpot.date)}`
+    const subvalue = mostRecentTxSpot
+        ? `last TX spot ${timeAgo(mostRecentTxSpot.date)}`
         : "";
 
     useEffect(() => {

@@ -683,18 +683,18 @@ const WSJTX_TEST_SPOTS = [
 );
 
 //newest first, the same as live spots
-export const MOCK_SPOTS = [...OLDER, ...HAND_SPOTS, ...WSJTX_TEST_SPOTS]
+export const MOCK_TX_SPOTS = [...OLDER, ...HAND_SPOTS, ...WSJTX_TEST_SPOTS]
     .map((data) => Spot.fromData(data, ADD_SPOT_JITTER))
     .sort((a, b) => b.date - a.date);
 
-// ---- heard spots: stations we have heard ------------------------------------
+// ---- RX spots: stations we have heard ---------------------------------------
 // The other way round from the spots above: they are the sender and we are the
 // receiver, and snr is how well we hear them. As from PSK Reporter, there is
 // one for each station on each band. Some are also in the spots above on the
 // same band, so they pair up; the rest we hear but they don't hear us.
 // [seconds ago, call, band, mode, snr, grid, dxcc]
 
-const toHeardData = (values) => {
+const toRxData = (values) => {
     const data = toData(values);
     return {
         ...data,
@@ -707,7 +707,7 @@ const toHeardData = (values) => {
     };
 };
 
-const HEARD_SPOTS = [
+const RX_SPOTS = [
     [25, "W6DEF", "20M", "FT4", 6, "CM98GN", DXCC.US],
     [70, "W7GJ", "20M", "FT8", -7, "CN87UO", DXCC.US],
     [110, "KH6BZF", "20M", "FT8", -9, "BL11BH", 110],
@@ -715,7 +715,7 @@ const HEARD_SPOTS = [
     [210, "XE2YY", "10M", "FT8", -5, "DL95UQ", DXCC.MX],
     [300, "VK3DEF", "15M", "FT4", -12, "QF22LE", DXCC.AU],
     [420, "DL1ABC", "20M", "FT8", -18, "JO40IC", DXCC.DE],
-    //heard only
+    //RX only
     [45, "W0XYZ", "20M", "FT8", -2, "EN34", DXCC.US],
     [95, "EA4ABC", "20M", "FT8", -20, "IN80", 281],
     [250, "LU1ABC", "15M", "FT8", -15, "GF05", 100],
@@ -723,7 +723,7 @@ const HEARD_SPOTS = [
     [900, "W6DEF", "40M", "FT8", 10, "CM98GN", DXCC.US],
     [1500, "JA7XYZ", "20M", "FT8", -23, "QM08", DXCC.JP],
 ].map(([ago, call, band, mode, snr, grid, dxcc], i) =>
-    toHeardData({
+    toRxData({
         sequence:
             OLDER.length + HAND_SPOTS.length + WSJTX_TEST_SPOTS.length + i + 1,
         date: new Date(NOW - ago * SECOND),
@@ -738,6 +738,6 @@ const HEARD_SPOTS = [
 );
 
 //newest first
-export const MOCK_HEARD_SPOTS = HEARD_SPOTS.map((data) =>
-    Spot.fromData(data),
-).sort((a, b) => b.date - a.date);
+export const MOCK_RX_SPOTS = RX_SPOTS.map((data) => Spot.fromData(data)).sort(
+    (a, b) => b.date - a.date,
+);

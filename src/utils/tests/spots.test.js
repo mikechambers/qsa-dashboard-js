@@ -24,47 +24,47 @@
 import { describe, expect, it } from "vitest";
 import Spot from "@/models/Spot";
 import { gridToLocation } from "../geo";
-import { addSeenSpots, withHeardDistance, withSeenDistance } from "../spots";
+import { addTxSpots, withRxDistance, withTxDistance } from "../spots";
 
 const home = gridToLocation("CM87");
 const reported = gridToLocation("FN42"); //where the report says we were
 const them = gridToLocation("JN18");
 
 describe("distance", () => {
-    const seen = new Spot({
+    const tx = new Spot({
         senderLocation: reported,
         receiverLocation: them,
     });
-    const heard = new Spot({
+    const rx = new Spot({
         senderLocation: them,
         receiverLocation: reported,
     });
 
     it("is measured from home", () => {
-        expect(withSeenDistance(seen, home).distance).toBeGreaterThan(8500);
-        expect(withHeardDistance(heard, home).distance).toBe(
-            withSeenDistance(seen, home).distance,
+        expect(withTxDistance(tx, home).distance).toBeGreaterThan(8500);
+        expect(withRxDistance(rx, home).distance).toBe(
+            withTxDistance(tx, home).distance,
         );
-        expect(seen.distance).toBeUndefined();
+        expect(tx.distance).toBeUndefined();
     });
 
     it("is from where the report says we were, without a home", () => {
-        const distance = withSeenDistance(seen).distance;
+        const distance = withTxDistance(tx).distance;
 
         expect(distance).toBeGreaterThan(5000);
         expect(distance).toBeLessThan(6000);
-        expect(withHeardDistance(heard).distance).toBe(distance);
+        expect(withRxDistance(rx).distance).toBe(distance);
     });
 
     it("is unknown without both ends", () => {
         const spot = new Spot({ senderLocation: them, distance: 1 });
 
-        expect(withHeardDistance(spot).distance).toBeUndefined();
-        expect(withHeardDistance(new Spot(), home).distance).toBeUndefined();
+        expect(withRxDistance(spot).distance).toBeUndefined();
+        expect(withRxDistance(new Spot(), home).distance).toBeUndefined();
     });
 });
 
-describe("addSeenSpots", () => {
+describe("addTxSpots", () => {
     const report = (sequence, seconds) =>
         new Spot({ sequence, receptionDate: new Date(seconds * 1000) });
     const ids = (spots) => spots.map((s) => s.sequence);
@@ -73,13 +73,13 @@ describe("addSeenSpots", () => {
         const prev = [report(1, 10)];
         const batch = [report(2, 30), report(3, 20)];
 
-        expect(ids(addSeenSpots(batch, prev, 10))).toEqual([2, 3, 1]);
-        expect(ids(addSeenSpots(batch, prev, 2))).toEqual([2, 3]);
+        expect(ids(addTxSpots(batch, prev, 10))).toEqual([2, 3, 1]);
+        expect(ids(addTxSpots(batch, prev, 2))).toEqual([2, 3]);
     });
 
     it("skips a report it already has", () => {
         const batch = [report(1, 10), report(2, 20), report(2, 20)];
 
-        expect(ids(addSeenSpots(batch, [report(1, 10)], 10))).toEqual([2, 1]);
+        expect(ids(addTxSpots(batch, [report(1, 10)], 10))).toEqual([2, 1]);
     });
 });

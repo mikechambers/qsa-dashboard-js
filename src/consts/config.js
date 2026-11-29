@@ -33,17 +33,17 @@ export const ADD_SPOT_JITTER = true;
 //how often we push updated spots to ui
 export const SPOT_BATCH_INTERVAL_MS = 2000;
 
-export const SPOT_LIMIT = 3000;
+export const TX_LIMIT = 3000;
 
-//how many stations heard by WSJT-X are kept, one for each station and band
-//todo: combine with SPOT LIMIT?
-export const HEARD_LIMIT = 3000;
+//how many RX stations are kept, one for each station and band
+//todo: combine with TX_LIMIT?
+export const RX_LIMIT = 3000;
 
 //todo: is this still needed
 //how many of the latest decodes are kept
 export const DECODE_LIMIT = 500;
 
-//after this a CQ is shown as Heard, and a station no longer as calling you
+//after this a CQ is shown as RX, and a station no longer as calling you
 export const CQ_EXPIRY_MS = 75_000;
 
 //how often to check what has expired or aged out
@@ -72,19 +72,19 @@ export const MAP_DISTANCE_RING_PALETTE = {
     LIGHT: {
         ring: "#495057",
         ringOpacity: 0.5,
-        furthest: "#1fa393",
-        furthestOpacity: 0.6,
-        furthestHeard: "#2b7fd4",
-        furthestHeardOpacity: 0.6,
+        furthestTx: "#1fa393",
+        furthestTxOpacity: 0.6,
+        furthestRx: "#2b7fd4",
+        furthestRxOpacity: 0.6,
         label: "#495057",
     },
     DARK: {
         ring: "#adb5bd",
         ringOpacity: 0.5,
-        furthest: "#45c4ae",
-        furthestOpacity: 0.5,
-        furthestHeard: "#5aa7ee",
-        furthestHeardOpacity: 0.5,
+        furthestTx: "#45c4ae",
+        furthestTxOpacity: 0.5,
+        furthestRx: "#5aa7ee",
+        furthestRxOpacity: 0.5,
         label: "#f1f3f5",
     },
 };

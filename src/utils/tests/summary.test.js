@@ -26,7 +26,7 @@ import { getSummary } from "@/utils/summary";
 import { StationType } from "@/enums/StationType";
 
 const spot = (call, distance, countryCode) => ({
-    type: StationType.SPOT,
+    type: StationType.TX,
     call,
     distance,
     countryCode,
@@ -34,7 +34,7 @@ const spot = (call, distance, countryCode) => ({
 });
 
 const station = (call, distance, countryCode) => ({
-    type: StationType.HEARD,
+    type: StationType.RX,
     call,
     distance,
     countryCode,
@@ -57,9 +57,9 @@ describe("getSummary", () => {
         expect(summary.countryCount).toBe(2);
     });
 
-    it("takes the first spot as the most recent, not a heard station", () => {
+    it("takes the first spot as the most recent, not an RX station", () => {
         const rows = [station("F5RXL", 900, "fr"), spot("K1ABC", 100, "us")];
-        expect(getSummary(rows).mostRecent).toBe(rows[1]);
+        expect(getSummary(rows).mostRecentTx).toBe(rows[1]);
     });
 
     it("skips unknown distances for the furthest", () => {
@@ -69,11 +69,11 @@ describe("getSummary", () => {
             spot("K1ABC", 100, "us"),
         ]);
 
-        expect(summary.furthest.call).toBe("K1ABC");
-        expect(summary.furthestHeard.call).toBe("F5RXL");
+        expect(summary.furthestTx.call).toBe("K1ABC");
+        expect(summary.furthestRx.call).toBe("F5RXL");
     });
 
-    it("keeps the furthest spot and furthest heard apart", () => {
+    it("keeps the furthest TX and furthest RX apart", () => {
         const summary = getSummary([
             spot("K1ABC", 9000, "us"),
             station("N0CALL", undefined),
@@ -81,15 +81,15 @@ describe("getSummary", () => {
             station("W1AW", 400, "us"),
         ]);
 
-        expect(summary.furthestHeard.call).toBe("F5RXL");
-        expect(summary.furthest.call).toBe("K1ABC");
+        expect(summary.furthestRx.call).toBe("F5RXL");
+        expect(summary.furthestTx.call).toBe("K1ABC");
     });
 
     it("is empty with no rows", () => {
         expect(getSummary([])).toEqual({
-            furthest: undefined,
-            furthestHeard: undefined,
-            mostRecent: undefined,
+            furthestTx: undefined,
+            furthestRx: undefined,
+            mostRecentTx: undefined,
             stationCount: 0,
             countryCount: 0,
         });

@@ -26,7 +26,7 @@ import { StationType } from "./StationType";
 //the table's tabs. Each is a setting of the type filter
 export const TableTab = Object.freeze({
     ALL: "ALL",
-    SPOTS: StationType.SPOT,
-    HEARD: StationType.HEARD,
+    TX: StationType.TX,
+    RX: StationType.RX,
     CQ: StationType.CQ,
 });

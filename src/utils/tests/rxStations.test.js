@@ -23,13 +23,13 @@
 
 import { describe, expect, it } from "vitest";
 import {
-    getActiveStations,
+    getRxStations,
     getShownStations,
     getWorkingCall,
     isMappable,
-    mergeHeard,
-    mergeLateHeard,
-} from "../activeStations";
+    mergeRx,
+    mergeLateRx,
+} from "../rxStations";
 import { CQ_EXPIRY_MS } from "@/consts/config";
 import { DecodeType } from "@/enums/DecodeType";
 import { StationType } from "@/enums/StationType";
@@ -45,9 +45,9 @@ const decode = (values) => ({
 });
 
 const calls = (decodes, options) =>
-    getActiveStations(decodes, { now: NOW, ...options }).map((s) => s.spot);
+    getRxStations(decodes, { now: NOW, ...options }).map((s) => s.spot);
 
-describe("getActiveStations", () => {
+describe("getRxStations", () => {
     it("returns each station once, using its newest decode", () => {
         const decodes = [decode({ snr: -5 }), decode({ snr: -12 })];
 
@@ -63,11 +63,9 @@ describe("getActiveStations", () => {
                 toCall: "N1XYZ",
             }),
         ];
-        const types = getActiveStations(decodes, { now: NOW }).map(
-            (s) => s.type,
-        );
+        const types = getRxStations(decodes, { now: NOW }).map((s) => s.type);
 
-        expect(types).toEqual([StationType.CQ, StationType.HEARD]);
+        expect(types).toEqual([StationType.CQ, StationType.RX]);
     });
 
     it("marks stations calling us, until they sign off", () => {
@@ -78,7 +76,7 @@ describe("getActiveStations", () => {
             to("G4ABC", DecodeType.SEVENTY_THREE),
             to("F5ABC", DecodeType.RR73),
         ];
-        const flags = getActiveStations(decodes, {
+        const flags = getRxStations(decodes, {
             now: NOW,
             myCall: "W6MSH",
         }).map((s) => s.callingYou);
@@ -92,7 +90,7 @@ describe("getActiveStations", () => {
             decodeType: DecodeType.REPORT,
             date: new Date(NOW - CQ_EXPIRY_MS - 1),
         });
-        const [station] = getActiveStations([old], {
+        const [station] = getRxStations([old], {
             now: NOW,
             myCall: "W6MSH",
             workingCall: "K1ABC",
@@ -114,7 +112,7 @@ describe("getActiveStations", () => {
         expect(calls([decode()], { myCall: "K1ABC" })).toEqual([]);
     });
 
-    it("shows an old CQ as heard, and keeps it", () => {
+    it("shows an old CQ as RX, and keeps it", () => {
         const decodes = [
             decode({ date: new Date(NOW - CQ_EXPIRY_MS - 1) }),
             decode({
@@ -122,11 +120,9 @@ describe("getActiveStations", () => {
                 date: new Date(NOW - CQ_EXPIRY_MS),
             }),
         ];
-        const types = getActiveStations(decodes, { now: NOW }).map(
-            (s) => s.type,
-        );
+        const types = getRxStations(decodes, { now: NOW }).map((s) => s.type);
 
-        expect(types).toEqual([StationType.HEARD, StationType.CQ]);
+        expect(types).toEqual([StationType.RX, StationType.CQ]);
     });
 
     it("stops showing an old call to us as calling you", () => {
@@ -135,7 +131,7 @@ describe("getActiveStations", () => {
             toCall: "W6MSH",
             date: new Date(NOW - CQ_EXPIRY_MS - 1),
         });
-        const [station] = getActiveStations([old], {
+        const [station] = getRxStations([old], {
             now: NOW,
             myCall: "W6MSH",
         });
@@ -151,39 +147,39 @@ describe("getActiveStations", () => {
 
     it("keeps each band, with CQs only on the current one", () => {
         const decodes = [decode({ band: "40M" }), decode()];
-        const stations = getActiveStations(decodes, {
+        const stations = getRxStations(decodes, {
             now: NOW,
             band: "20M",
             workingCall: "K1ABC",
         });
 
         expect(stations.map((s) => [s.type, s.working])).toEqual([
-            [StationType.HEARD, false],
+            [StationType.RX, false],
             [StationType.CQ, true],
         ]);
     });
 
     it("has nothing live once WSJT-X has gone", () => {
-        const [station] = getActiveStations([decode()], {
+        const [station] = getRxStations([decode()], {
             now: NOW,
             workingCall: "K1ABC",
             live: false,
         });
 
         expect(station).toMatchObject({
-            type: StationType.HEARD,
+            type: StationType.RX,
             working: false,
         });
     });
 });
 
-describe("mergeHeard", () => {
+describe("mergeRx", () => {
     it("keeps the latest of each station on each band, up to a limit", () => {
         const older = [decode({ snr: 1 }), decode({ band: "40M" })];
         const newer = [decode({ snr: 2 }), decode({ senderCall: undefined })];
 
-        expect(mergeHeard(newer, older, 10)).toEqual([newer[0], older[1]]);
-        expect(mergeHeard(newer, older, 1)).toEqual([newer[0]]);
+        expect(mergeRx(newer, older, 10)).toEqual([newer[0], older[1]]);
+        expect(mergeRx(newer, older, 1)).toEqual([newer[0]]);
     });
 });
 
@@ -232,7 +228,7 @@ describe("getWorkingCall", () => {
 
 describe("getShownStations", () => {
     const station = (values) => ({
-        type: StationType.HEARD,
+        type: StationType.RX,
         ...values,
     });
 
@@ -243,13 +239,13 @@ describe("getShownStations", () => {
             station({ callingYou: true }),
             station({ working: true }),
         ];
-        const show = { [StationType.HEARD]: false, [StationType.CQ]: true };
+        const show = { [StationType.RX]: false, [StationType.CQ]: true };
 
         expect(getShownStations(stations, show)).toEqual([stations[1]]);
     });
 });
 
-describe("mergeLateHeard", () => {
+describe("mergeLateRx", () => {
     const report = (senderCall, seconds) => ({
         senderCall,
         band: "20M",
@@ -260,6 +256,6 @@ describe("mergeLateHeard", () => {
         const prev = [report("K1ABC", 20)];
         const batch = [report("K1ABC", 10), report("N2DEF", 30)];
 
-        expect(mergeLateHeard(batch, prev, 10)).toEqual([batch[1], prev[0]]);
+        expect(mergeLateRx(batch, prev, 10)).toEqual([batch[1], prev[0]]);
     });
 });

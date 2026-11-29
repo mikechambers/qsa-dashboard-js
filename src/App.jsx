@@ -42,7 +42,7 @@ import "@fontsource/roboto-mono/600.css";
 import { DisplayMode } from "./enums/DisplayMode";
 import { ModalsProvider } from "@mantine/modals";
 import { WsjtxProvider } from "./contexts/WsjtxContext";
-import { ActiveStationsProvider } from "./contexts/ActiveStationsContext";
+import { RxStationsProvider } from "./contexts/RxStationsContext";
 import { useDesktopMenu } from "./hooks/useDesktopMenu";
 import { NotificationProvider } from "./contexts/NotificationContext";
 import { GridMismatchNotice } from "./screens/notifications/GridMismatchNotice";
@@ -79,9 +79,9 @@ export default function App() {
             <AppStateProvider>
                 <SpotDataProvider>
                     <WsjtxProvider>
-                        <ActiveStationsProvider>
+                        <RxStationsProvider>
                             <ThemedApp />
-                        </ActiveStationsProvider>
+                        </RxStationsProvider>
                     </WsjtxProvider>
                 </SpotDataProvider>
             </AppStateProvider>

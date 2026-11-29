@@ -23,16 +23,16 @@
 
 import { useMemo } from "react";
 import { useSpotData } from "@/contexts/SpotDataContext";
-import { useActiveStations } from "@/hooks/useActiveStations";
+import { useRxStations } from "@/hooks/useRxStations";
 import { useShownTypes } from "@/hooks/useTypeFilter";
-import { getShownStations } from "@/utils/activeStations";
+import { getShownStations } from "@/utils/rxStations";
 
 //the stations that pass the filters, other than the type filter
 export function useFilteredStations() {
-    const stations = useActiveStations();
+    const stations = useRxStations();
     const { filter } = useSpotData();
 
-    return useMemo(() => filter.filterHeard(stations), [filter, stations]);
+    return useMemo(() => filter.filterRx(stations), [filter, stations]);
 }
 
 //the stations that pass all the filters

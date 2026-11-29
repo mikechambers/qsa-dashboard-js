@@ -76,7 +76,7 @@ export function createGridStore() {
 //the one the app uses
 export const gridStore = createGridStore();
 
-//a copy of a heard spot with its sender placed at the best grid we know: the
+//a copy of an RX spot with its sender placed at the best grid we know: the
 //one in its message, or else one we learned, made more precise if their spots
 //have a longer one. Otherwise the same spot
 export function withKnownGrid(spot, grids) {

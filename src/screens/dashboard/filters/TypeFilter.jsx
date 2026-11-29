@@ -28,7 +28,7 @@ import { STATION_TYPE_INFO } from "@/enums/StationType";
 import { useShownTypes, useStationTypes } from "@/hooks/useTypeFilter";
 import { TypeIcon } from "../map/TypeIcon";
 
-//which types to show: all of them, or just spots, heard stations or stations
+//which types to show: all of them, or just TX spots, RX stations or stations
 //calling CQ
 export const TypeFilter = () => {
     const { show, setShow } = useShownTypes();

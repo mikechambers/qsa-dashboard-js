@@ -24,8 +24,8 @@
 //what a station on the map or in the detail card is doing
 const StationTypes = {
     CQ: "CQ", //calling anyone (WSJT-X)
-    HEARD: "HEARD", //any other station we decode (WSJT-X)
-    SPOT: "SPOT", //heard our signal (PSK Reporter)
+    RX: "RX", //any other station we hear (WSJT-X or PSK Reporter)
+    TX: "TX", //heard our signal (PSK Reporter)
 };
 
 export const StationType = Object.freeze({
@@ -35,13 +35,13 @@ export const StationType = Object.freeze({
 //what the UI calls each type, in the order they are listed. name is the short
 //form, for tags and tight spaces
 export const STATION_TYPE_INFO = Object.freeze({
-    [StationType.SPOT]: {
+    [StationType.TX]: {
         name: "TX",
         plural: "Spots (TX)",
         description: "Spots (TX): they heard you",
         phrase: "Heard your signal",
     },
-    [StationType.HEARD]: {
+    [StationType.RX]: {
         name: "RX",
         plural: "Spots (RX)",
         description: "Spots (RX): you heard them",

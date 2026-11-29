@@ -62,7 +62,7 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
         return ["Everything Is Hidden", "Set Type to All in the filters."];
     }
     if (filtered) return ["Nothing Matches the Filters", ""];
-    if (tab === TableTab.HEARD) {
+    if (tab === TableTab.RX) {
         return [
             "No Spots (RX) yet",
             wsjtx
@@ -73,7 +73,7 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
     if (tab === TableTab.CQ) {
         return ["No CQ calls", "Stations calling CQ will appear here."];
     }
-    if (tab === TableTab.SPOTS) {
+    if (tab === TableTab.TX) {
         return [
             "No Spots (TX) yet",
             "Stations that hear you will appear here.",
@@ -83,8 +83,8 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
 };
 
 export const SpotTable = ({ onCollapse }) => {
-    const { seenSpots, filteredSeenSpots, filter, clearSpots } = useSpotData();
-    const { types, shownSpots, show, setShow } = useTypeFilter();
+    const { txSpots, filteredTxSpots, filter, clearSpots } = useSpotData();
+    const { types, shownTxSpots, show, setShow } = useTypeFilter();
     //the row under the mouse
     const hoveredKey = useRef(null);
 
@@ -100,7 +100,7 @@ export const SpotTable = ({ onCollapse }) => {
     //the tabs are the type filter, so they follow the map buttons and the
     //Type dropdown, and those follow them
     const tab = getSelectedTab(show, types);
-    const rows = getTableRows(shownSpots, stations, show);
+    const rows = getTableRows(shownTxSpots, stations, show);
 
     const [emptyTitle, emptyDescription] = getEmptyText(tab, {
         hidden: !types.some((t) => show[t]),
@@ -214,7 +214,7 @@ export const SpotTable = ({ onCollapse }) => {
                     value={tab ?? null}
                     types={types}
                     onChange={(t) => setShow(getTabFilter(t, types))}
-                    counts={getTabCounts(filteredSeenSpots, stations)}
+                    counts={getTabCounts(filteredTxSpots, stations)}
                 />
             </div>
             {!rows.length ? (
@@ -288,7 +288,7 @@ export const SpotTable = ({ onCollapse }) => {
                                               call: row.call,
                                               band: row.band,
                                               decodes,
-                                              spots: seenSpots,
+                                              spots: txSpots,
                                               myCall: status?.deCall,
                                           })
                                         : undefined;
@@ -315,7 +315,7 @@ export const SpotTable = ({ onCollapse }) => {
                                             )
                                         }
                                         id={
-                                            row.type === StationType.SPOT
+                                            row.type === StationType.TX
                                                 ? `spot-row-${row.spot.id}`
                                                 : undefined
                                         }

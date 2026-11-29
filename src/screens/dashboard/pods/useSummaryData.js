@@ -23,7 +23,7 @@
 
 import { useMemo } from "react";
 import { useSpotData } from "@/contexts/SpotDataContext";
-import { useActiveStations } from "@/hooks/useActiveStations";
+import { useRxStations } from "@/hooks/useRxStations";
 import { useFilteredStations } from "@/hooks/useStations";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
 import { ALL_CASES } from "@/consts";
@@ -32,30 +32,30 @@ import { getSummary } from "@/utils/summary";
 
 //what the summary shows, used by both the pods and the collapsed bar
 export const useSummaryData = () => {
-    const { filteredSeenSpots, ageTick, seenSpots, filter, activeCallsign } =
+    const { filteredTxSpots, ageTick, txSpots, filter, activeCallsign } =
         useSpotData();
 
     //the bands ignore the band filter, so the other bands stay visible
     //(and clickable) while one is selected
-    const bandSpots = useMemo(
-        () => filter.with({ band: ALL_CASES }).filterSeen(seenSpots),
-        [filter, seenSpots, ageTick],
+    const bandTxSpots = useMemo(
+        () => filter.with({ band: ALL_CASES }).filterTx(txSpots),
+        [filter, txSpots, ageTick],
     );
 
     //it counts the types being viewed, the same as the table
     const { show } = useTypeFilter();
     const stations = useFilteredStations();
     //as for spots, the bands ignore the band filter
-    const bandStations = filter
+    const bandRxStations = filter
         .with({ band: ALL_CASES })
-        .filterHeard(useActiveStations());
-    const bandRows = getTableRows(bandSpots, bandStations, show);
+        .filterRx(useRxStations());
+    const bandRows = getTableRows(bandTxSpots, bandRxStations, show);
 
     //the summary is of the same rows as the table
     const summary = getSummary(
-        getTableRows(filteredSeenSpots, stations, show),
+        getTableRows(filteredTxSpots, stations, show),
         activeCallsign,
     );
 
-    return { bandSpots, bandStations, bandRows, summary };
+    return { bandTxSpots, bandRxStations, bandRows, summary };
 };

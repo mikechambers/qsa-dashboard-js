@@ -27,14 +27,14 @@ import { useShownStations } from "@/hooks/useStations";
 import { convertAndFormatDistance } from "@/utils/view";
 import {
     EMPTY_FEATURE_COLLECTION,
-    HEARD_LABEL_PATH,
-    HEARD_RANGE_PATH,
+    RX_LABEL_PATH,
+    RX_RANGE_PATH,
 } from "./config";
 import { labelFeature, ringFeature } from "./useDistanceBands";
 
 //the ring at the furthest station heard, of those shown. A separate component
 //so that new stations don't rerender the whole map
-export const HeardRangeLayer = ({ map, ready, location }) => {
+export const RxRangeLayer = ({ map, ready, location }) => {
     const { settings } = useSettings();
     const { unitType } = settings;
     const show = settings.showDistanceOverlay && settings.showMaxDistance;
@@ -47,8 +47,8 @@ export const HeardRangeLayer = ({ map, ready, location }) => {
     useEffect(() => {
         if (!map || !ready) return;
 
-        const ring = map.getSource(HEARD_RANGE_PATH);
-        const label = map.getSource(HEARD_LABEL_PATH);
+        const ring = map.getSource(RX_RANGE_PATH);
+        const label = map.getSource(RX_LABEL_PATH);
         if (!ring || !label) return;
 
         if (!location || !furthestKm || !show) {

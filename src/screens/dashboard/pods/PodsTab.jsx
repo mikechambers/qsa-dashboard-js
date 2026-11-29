@@ -34,8 +34,8 @@ import { convertAndFormatDistance } from "@/utils/view";
 import { getBandNoun, getBandStats, pickBands } from "@/utils/bandStats";
 import { SummaryBase } from "./PodBase";
 import { WsjtxPod } from "./WsjtxPod";
-import { FurthestSpotPod } from "./FurthestSpotPod";
-import { FurthestHeardPod } from "./FurthestHeardPod";
+import { FurthestTxPod } from "./FurthestTxPod";
+import { FurthestRxPod } from "./FurthestRxPod";
 import { ElapsedTimePod } from "./ElapsedTimePod";
 import { getBandColorVar, useBandFilter } from "./useBandFilter";
 import { useSummaryData } from "./useSummaryData";
@@ -96,7 +96,7 @@ const Bands = ({ rows, onMore }) => {
 //line. The arrow, or any space between the items, opens the pods
 export const PodsTab = () => {
     const { setShowPods } = useAppState();
-    const { mostRecentSpot } = useSpotData();
+    const { mostRecentTxSpot } = useSpotData();
     const { bandRows, summary } = useSummaryData();
     //as for the pods, phones only get the essentials
     const compact = useBreakpoint() === Breakpoint.COMPACT;
@@ -112,8 +112,8 @@ export const PodsTab = () => {
     return (
         <div className={classes.bar} onClick={onClick}>
             <WsjtxPod compact />
-            <FurthestSpotPod row={summary.furthest} compact />
-            <FurthestHeardPod row={summary.furthestHeard} compact />
+            <FurthestTxPod row={summary.furthestTx} compact />
+            <FurthestRxPod row={summary.furthestRx} compact />
             <Tooltip
                 label="Stations that heard you or that you heard"
                 withArrow
@@ -128,7 +128,7 @@ export const PodsTab = () => {
                 </span>
             </Tooltip>
             {!compact && (
-                <ElapsedTimePod mostRecentSpot={mostRecentSpot} compact />
+                <ElapsedTimePod mostRecentTxSpot={mostRecentTxSpot} compact />
             )}
             {!compact && <Bands rows={bandRows} onMore={open} />}
 

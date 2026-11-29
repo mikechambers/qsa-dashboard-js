@@ -23,11 +23,13 @@
 
 import { SpotPod } from "./SpotPod";
 
-export const MostRecentSpotPod = ({ row, compact }) => {
+export const FurthestTxPod = ({ row, compact }) => {
     return (
         <SpotPod
             row={row}
-            title={compact ? "Recent" : "Most Recent"}
+            title={compact ? "TX" : "Furthest TX"}
+            ring="furthestTx"
+            tooltip="Furthest station that heard you"
             compact={compact}
         />
     );

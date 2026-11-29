@@ -37,7 +37,7 @@ export const getBandStats = (rows) => {
             s = {
                 band: row.band,
                 count: 0,
-                spots: 0,
+                txCount: 0,
                 snrTotal: 0,
                 last: 0,
                 furthest: 0,
@@ -46,7 +46,7 @@ export const getBandStats = (rows) => {
         }
 
         s.count++;
-        if (row.type === StationType.SPOT) s.spots++;
+        if (row.type === StationType.TX) s.txCount++;
         s.snrTotal += row.snr ?? 0;
         s.last = Math.max(s.last, new Date(row.date).getTime() || 0);
         s.furthest = Math.max(s.furthest, row.distance ?? 0);
@@ -58,10 +58,10 @@ export const getBandStats = (rows) => {
 };
 
 //what a band's count is of. Spots are reports (a station can have several),
-//heard and CQ rows are stations, and a mix of the two is neither
+//RX and CQ rows are stations, and a mix of the two is neither
 export const getBandNoun = (stat) => {
-    if (stat.spots > 0 && stat.spots < stat.count) return "entries";
-    return stat.spots ? "spots" : "stations";
+    if (stat.txCount > 0 && stat.txCount < stat.count) return "entries";
+    return stat.txCount ? "spots" : "stations";
 };
 
 //the first max bands, always including the selected one

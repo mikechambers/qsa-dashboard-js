@@ -42,12 +42,12 @@ describe("SpotFilter defaults", () => {
     });
 
     it("lets a normal spot through", () => {
-        expect(new SpotFilter().filterSeen([spot()])).toHaveLength(1);
+        expect(new SpotFilter().filterTx([spot()])).toHaveLength(1);
     });
 
     it("hides spots weaker than the minimum SNR, even with no filter set", () => {
         const spots = [spot({ snr: MIN_SNR }), spot({ snr: MIN_SNR - 1 })];
-        expect(new SpotFilter().filterSeen(spots)).toHaveLength(1);
+        expect(new SpotFilter().filterTx(spots)).toHaveLength(1);
     });
 });
 
@@ -83,7 +83,7 @@ describe("SpotFilter.hasFilter", () => {
     });
 });
 
-describe("SpotFilter.filterSeen", () => {
+describe("SpotFilter.filterTx", () => {
     it("matches the receiver callsign by prefix, ignoring case", () => {
         const spots = [
             spot({ receiverCall: "K1ABC" }),
@@ -92,14 +92,14 @@ describe("SpotFilter.filterSeen", () => {
         ];
         const result = new SpotFilter()
             .with({ callsign: "k1" })
-            .filterSeen(spots);
+            .filterTx(spots);
         expect(result.map((s) => s.receiverCall)).toEqual(["K1ABC"]);
     });
 
     it("ignores spaces around the callsign", () => {
         const spots = [spot({ receiverCall: "K1ABC" })];
         const filter = new SpotFilter().with({ callsign: " k1 " });
-        expect(filter.filterSeen(spots)).toHaveLength(1);
+        expect(filter.filterTx(spots)).toHaveLength(1);
         expect(new SpotFilter().with({ callsign: " " }).hasFilter()).toBe(
             false,
         );
@@ -108,32 +108,32 @@ describe("SpotFilter.filterSeen", () => {
     it("does not match a callsign in the middle", () => {
         const result = new SpotFilter()
             .with({ callsign: "ABC" })
-            .filterSeen([spot({ receiverCall: "K1ABC" })]);
+            .filterTx([spot({ receiverCall: "K1ABC" })]);
         expect(result).toHaveLength(0);
     });
 
     it("handles a spot with no receiver callsign", () => {
         const result = new SpotFilter()
             .with({ callsign: "K1" })
-            .filterSeen([spot({ receiverCall: undefined })]);
+            .filterTx([spot({ receiverCall: undefined })]);
         expect(result).toHaveLength(0);
     });
 
     it("filters by band", () => {
         const spots = [spot({ band: "20M" }), spot({ band: "40M" })];
-        const result = new SpotFilter().with({ band: "40M" }).filterSeen(spots);
+        const result = new SpotFilter().with({ band: "40M" }).filterTx(spots);
         expect(result.map((s) => s.band)).toEqual(["40M"]);
     });
 
     it("filters by mode", () => {
         const spots = [spot({ mode: "FT8" }), spot({ mode: "CW" })];
-        const result = new SpotFilter().with({ mode: "CW" }).filterSeen(spots);
+        const result = new SpotFilter().with({ mode: "CW" }).filterTx(spots);
         expect(result.map((s) => s.mode)).toEqual(["CW"]);
     });
 
     it("keeps spots at exactly the minimum SNR and drops weaker ones", () => {
         const spots = [spot({ snr: -5 }), spot({ snr: -6 }), spot({ snr: 3 })];
-        const result = new SpotFilter().with({ snr: -5 }).filterSeen(spots);
+        const result = new SpotFilter().with({ snr: -5 }).filterTx(spots);
         expect(result.map((s) => s.snr)).toEqual([-5, 3]);
     });
 
@@ -143,9 +143,7 @@ describe("SpotFilter.filterSeen", () => {
             spot({ distance: 100 }),
             spot({ distance: 5000 }),
         ];
-        const result = new SpotFilter()
-            .with({ distance: 100 })
-            .filterSeen(spots);
+        const result = new SpotFilter().with({ distance: 100 }).filterTx(spots);
         expect(result.map((s) => s.distance)).toEqual([100, 5000]);
     });
 
@@ -157,7 +155,7 @@ describe("SpotFilter.filterSeen", () => {
         ];
         const result = new SpotFilter()
             .with({ band: "20M", snr: -10 })
-            .filterSeen(spots);
+            .filterTx(spots);
         expect(result).toHaveLength(1);
     });
 
@@ -172,19 +170,19 @@ describe("SpotFilter.filterSeen", () => {
         ];
         const result = new SpotFilter()
             .with({ skipDuplicates: true })
-            .filterSeen(spots);
+            .filterTx(spots);
         expect(result.map((s) => s.snr)).toEqual([-1, -3, -4, -5]);
     });
 
     it("does not carry duplicate tracking between calls", () => {
         const f = new SpotFilter().with({ skipDuplicates: true });
-        expect(f.filterSeen([spot()])).toHaveLength(1);
-        expect(f.filterSeen([spot()])).toHaveLength(1);
+        expect(f.filterTx([spot()])).toHaveLength(1);
+        expect(f.filterTx([spot()])).toHaveLength(1);
     });
 
     it("returns a new array and does not change the input", () => {
         const spots = [spot(), spot({ snr: -50 })];
-        const result = new SpotFilter().filterSeen(spots);
+        const result = new SpotFilter().filterTx(spots);
         expect(spots).toHaveLength(2);
         expect(result).not.toBe(spots);
     });
@@ -209,8 +207,8 @@ describe("SpotFilter age and stations", () => {
         const spots = [{ date: minutesAgo(4) }, { date: minutesAgo(6) }];
         const stations = [station(), station({ date: minutesAgo(6) })];
 
-        expect(filter.filterSeen(spots, NOW)).toEqual([spots[0]]);
-        expect(filter.filterHeard(stations, NOW)).toEqual([stations[0]]);
+        expect(filter.filterTx(spots, NOW)).toEqual([spots[0]]);
+        expect(filter.filterRx(stations, NOW)).toEqual([stations[0]]);
         expect(filter.hasFilter()).toBe(true);
     });
 
@@ -227,6 +225,6 @@ describe("SpotFilter age and stations", () => {
             snr: -15,
         });
 
-        expect(filter.filterHeard(stations, NOW)).toEqual([stations[0]]);
+        expect(filter.filterRx(stations, NOW)).toEqual([stations[0]]);
     });
 });

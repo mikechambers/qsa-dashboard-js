@@ -31,8 +31,8 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { useAppState } from "@/contexts/AppStateContext";
 import { ElapsedTimePod } from "./ElapsedTimePod";
 
-import { FurthestSpotPod } from "./FurthestSpotPod";
-import { FurthestHeardPod } from "./FurthestHeardPod";
+import { FurthestTxPod } from "./FurthestTxPod";
+import { FurthestRxPod } from "./FurthestRxPod";
 import { BandsPod } from "./BandsPod";
 import { WsjtxPod } from "./WsjtxPod";
 import { ChartContainer } from "./charts/ChartContainer";
@@ -46,20 +46,20 @@ import { PLATFORM } from "@/utils/platform";
 const TILE_WIDTH = 106;
 
 export const PodContainer = () => {
-    const { mostRecentSpot, filteredSeenSpots } = useSpotData();
+    const { mostRecentTxSpot, filteredTxSpots } = useSpotData();
     const { settings } = useSettings();
     const { appState, setShowPods } = useAppState();
     //phones only get the essentials: no session timer, bands or charts
     const compact = useBreakpoint() === Breakpoint.COMPACT;
 
-    const { bandSpots, bandStations, bandRows, summary } = useSummaryData();
+    const { bandTxSpots, bandRxStations, bandRows, summary } = useSummaryData();
 
     //width the tiles need (the tile, 6px gaps, plus the Paper's padding and
     //border), capped at 350 so that with many bands they scroll instead.
     //Counts the bands of every type, so that changing the type filter doesn't
     //move the pod to another row and shift the page
     const bandCount = new Set(
-        [...bandSpots, ...bandStations.map((s) => s.spot)]
+        [...bandTxSpots, ...bandRxStations.map((s) => s.spot)]
             .map((item) => item.band)
             .filter(Boolean),
     ).size;
@@ -90,9 +90,9 @@ export const PodContainer = () => {
                 <WsjtxPod />
                 <Paper withBorder radius="md">
                     <Group gap={compact ? 6 : 20} align="stretch">
-                        <FurthestSpotPod row={summary.furthest} />
+                        <FurthestTxPod row={summary.furthestTx} />
                         <Divider orientation="vertical" />
-                        <FurthestHeardPod row={summary.furthestHeard} />
+                        <FurthestRxPod row={summary.furthestRx} />
                         <Divider orientation="vertical" />
                         <Tooltip
                             label="Stations that heard you or that you heard"
@@ -109,7 +109,9 @@ export const PodContainer = () => {
 
                         <Divider orientation="vertical" visibleFrom="sm" />
                         <Box visibleFrom="sm">
-                            <ElapsedTimePod mostRecentSpot={mostRecentSpot} />
+                            <ElapsedTimePod
+                                mostRecentTxSpot={mostRecentTxSpot}
+                            />
                         </Box>
                     </Group>
                 </Paper>
@@ -138,7 +140,7 @@ export const PodContainer = () => {
                     !compact &&
                     PLATFORM !== Platform.DESKTOP && (
                         <ChartContainer
-                            spots={filteredSeenSpots}
+                            spots={filteredTxSpots}
                             unitType={settings.unitType}
                         />
                     )}

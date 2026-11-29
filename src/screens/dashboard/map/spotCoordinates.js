@@ -34,7 +34,7 @@ const hashCall = (call = "") =>
 //where to draw a station on the map. With jitter on, it is nudged to a
 //repeatable random point inside its grid square, so stations sharing a grid
 //don't stack. The point depends only on the callsign and grid, so a station's
-//spot dots and its heard / CQ pin land on top of each other
+//spot dots and its RX / CQ pin land on top of each other
 const getMapCoordinates = (call, location, jitterOn) => {
     if (!jitterOn) return location.coordinates;
 
@@ -52,6 +52,6 @@ const getMapCoordinates = (call, location, jitterOn) => {
 export const getSpotMapCoordinates = (spot, jitterOn = ADD_SPOT_JITTER) =>
     getMapCoordinates(spot.receiverCall, spot.receiverLocation, jitterOn);
 
-//the same for a heard station, which is the sender of its spot
+//the same for an RX station, which is the sender of its spot
 export const getStationMapCoordinates = (spot, jitterOn = ADD_SPOT_JITTER) =>
     getMapCoordinates(spot.senderCall, spot.senderLocation, jitterOn);

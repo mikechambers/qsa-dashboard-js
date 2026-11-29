@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { getWorkingCall, isCallingCq } from "./activeStations";
+import { getWorkingCall, isCallingCq } from "./rxStations";
 
 //how long to give WSJT-X to react to a reply
 export const REPLY_WAIT_MS = 4_000;

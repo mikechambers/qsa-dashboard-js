@@ -60,7 +60,7 @@ export class SpotFilter {
     }
 
     //whether a spot passes. call is the other station's: the receiver of a
-    //seen spot, the sender of a heard one
+    //TX spot, the sender of an RX one
     matches(spot, call, now = Date.now()) {
         const { band, mode, snr, distance, date } = spot;
 
@@ -99,15 +99,15 @@ export class SpotFilter {
         return true;
     }
 
-    //stations we have heard, from getActiveStations
-    filterHeard(stations, now = Date.now()) {
+    //stations we have heard, from getRxStations
+    filterRx(stations, now = Date.now()) {
         return stations.filter(({ spot }) =>
             this.matches(spot, spot.senderCall, now),
         );
     }
 
-    //spots of stations that heard us
-    filterSeen(spots, now = Date.now()) {
+    //TX spots, from stations that heard us
+    filterTx(spots, now = Date.now()) {
         let hash = new Set();
 
         return spots.filter((spot) => {

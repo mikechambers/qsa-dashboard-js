@@ -32,16 +32,16 @@ import {
 } from "../stationIcons";
 
 describe("station pin colors", () => {
-    it("colors a heard station by its signal strength", () => {
-        const signal = getStationSignal(StationType.HEARD, 5);
+    it("colors an RX station by its signal strength", () => {
+        const signal = getStationSignal(StationType.RX, 5);
         expect(signal).toBe(SignalColor.STRONG);
-        expect(getStationColor(StationType.HEARD, signal)).toBe(
+        expect(getStationColor(StationType.RX, signal)).toBe(
             SignalColor.getColorForSNR(5),
         );
-        expect(getStationIconId(StationType.HEARD, signal)).not.toBe(
+        expect(getStationIconId(StationType.RX, signal)).not.toBe(
             getStationIconId(
-                StationType.HEARD,
-                getStationSignal(StationType.HEARD, -20),
+                StationType.RX,
+                getStationSignal(StationType.RX, -20),
             ),
         );
     });
@@ -52,7 +52,7 @@ describe("station pin colors", () => {
         );
         expect(isCqDx(StationType.CQ, { cqModifier: "DX" })).toBe(true);
         expect(isCqDx(StationType.CQ, { cqModifier: "POTA" })).toBe(false);
-        expect(isCqDx(StationType.HEARD, { cqModifier: "DX" })).toBe(false);
+        expect(isCqDx(StationType.RX, { cqModifier: "DX" })).toBe(false);
     });
 
     it("leaves CQ stations the color of their type", () => {

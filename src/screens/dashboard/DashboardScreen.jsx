@@ -56,7 +56,7 @@ export default function DashboardScreen() {
     const { settings } = useSettings();
     const { appState, setShowSpots } = useAppState();
 
-    const { filteredSeenSpots, setActiveCallsign, setHomeGrid } = useSpotData();
+    const { filteredTxSpots, setActiveCallsign, setHomeGrid } = useSpotData();
 
     let callsign = params.callsign;
     let grid = params.grid;
@@ -130,10 +130,7 @@ export default function DashboardScreen() {
                     </div>
 
                     <div className={classes.spotMap}>
-                        <SpotMap
-                            location={location}
-                            spots={filteredSeenSpots}
-                        />
+                        <SpotMap location={location} spots={filteredTxSpots} />
                     </div>
 
                     <SpotsContainer

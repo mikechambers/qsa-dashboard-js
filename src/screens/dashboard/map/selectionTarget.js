@@ -30,7 +30,7 @@ import {
 import { getStationColor, getStationSignal } from "./stationIcons";
 
 //what the map needs to show the selection, from either a Spot or a station
-//(from getActiveStations). undefined if there is nowhere to show it
+//(from getRxStations). undefined if there is nowhere to show it
 //
 //  key
 //  coordinates: where its marker is drawn (jitter included)

@@ -25,27 +25,27 @@ import { useEffect, useMemo, useState } from "react";
 import { STATION_REFRESH_MS } from "@/consts/config";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { Band } from "@/enums/Band";
-import { ActiveStationsContext } from "@/hooks/useActiveStations";
-import { useHeardSpots } from "@/hooks/useHeardSpots";
+import { RxStationsContext } from "@/hooks/useRxStations";
+import { useRxSpots } from "@/hooks/useRxSpots";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import {
-    getActiveStations,
+    getRxStations,
     getWorkingCall,
     isMappable,
-} from "@/utils/activeStations";
+} from "@/utils/rxStations";
 import { gridStore, withKnownGrid } from "@/utils/gridStore";
-import { withHeardDistance } from "@/utils/spots";
+import { withRxDistance } from "@/utils/spots";
 
 //works out the stations we have heard, once for everything that shows them.
 //Must be inside SpotDataProvider and WsjtxProvider
-export function ActiveStationsProvider({ children }) {
+export function RxStationsProvider({ children }) {
     const { home } = useSpotData();
     const { connected, status } = useWsjtx();
-    const heardSpots = useHeardSpots();
+    const rxSpots = useRxSpots();
 
     //recalculate now and then so CQs expire and ages stay current
     const [tick, setTick] = useState(0);
-    const any = heardSpots.length > 0;
+    const any = rxSpots.length > 0;
     useEffect(() => {
         if (!any) return;
 
@@ -66,7 +66,7 @@ export function ActiveStationsProvider({ children }) {
     const stations = useMemo(() => {
         //a station we have no grid for isn't shown anywhere, even one calling
         //us or being worked. WSJT-X covers those
-        return getActiveStations(heardSpots, {
+        return getRxStations(rxSpots, {
             band,
             myCall,
             workingCall,
@@ -74,17 +74,17 @@ export function ActiveStationsProvider({ children }) {
         })
             .map((station) => ({
                 ...station,
-                spot: withHeardDistance(
+                spot: withRxDistance(
                     withKnownGrid(station.spot, gridStore),
                     home,
                 ),
             }))
             .filter((station) => isMappable(station.spot));
-    }, [heardSpots, tick, connected, band, myCall, workingCall, home]);
+    }, [rxSpots, tick, connected, band, myCall, workingCall, home]);
 
     return (
-        <ActiveStationsContext.Provider value={stations}>
+        <RxStationsContext.Provider value={stations}>
             {children}
-        </ActiveStationsContext.Provider>
+        </RxStationsContext.Provider>
     );
 }

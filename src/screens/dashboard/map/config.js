@@ -45,14 +45,14 @@ export const STATION_LINE_COLOR = "#c2255c";
 //mistaken for spots
 export const STATION_COLORS = {
     [StationType.CQ]: "#9c36b5",
-    [StationType.HEARD]: "#2f63a6",
-    [StationType.SPOT]: "#495057",
+    [StationType.RX]: "#2f63a6",
+    [StationType.TX]: "#495057",
 };
 export const DISTANCE_RANGE_PATH = "DISTANCE_RANGE_PATH";
 export const FURTHEST_RANGE_PATH = "FURTHEST_RANGE_PATH";
 export const DISTANCE_LABEL_PATH = "DISTANCE_LABEL_PATH";
-export const HEARD_RANGE_PATH = "HEARD_RANGE_PATH";
-export const HEARD_LABEL_PATH = "HEARD_LABEL_PATH";
+export const RX_RANGE_PATH = "RX_RANGE_PATH";
+export const RX_LABEL_PATH = "RX_LABEL_PATH";
 export const DISTANCE_LABEL_SIZE = 12;
 //the font has to exist in the map style. The offline fonts have no Bold
 export const DISTANCE_LABEL_FONT =

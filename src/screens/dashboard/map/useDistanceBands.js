@@ -32,8 +32,8 @@ import {
     DISTANCE_LABEL_SIZE,
     DISTANCE_RANGE_PATH,
     FURTHEST_RANGE_PATH,
-    HEARD_LABEL_PATH,
-    HEARD_RANGE_PATH,
+    RX_LABEL_PATH,
+    RX_RANGE_PATH,
     EMPTY_FEATURE_COLLECTION,
     SPOT_PATH,
 } from "./config";
@@ -195,8 +195,8 @@ export const useDistanceBands = (
                 source: FURTHEST_RANGE_PATH,
                 type: "line",
                 paint: {
-                    "line-color": theme.furthest,
-                    "line-opacity": theme.furthestOpacity,
+                    "line-color": theme.furthestTx,
+                    "line-opacity": theme.furthestTxOpacity,
                     "line-width": 3,
                 },
             },
@@ -235,35 +235,35 @@ export const useDistanceBands = (
             beforeId,
         );
 
-        //ring for the furthest station heard, filled in by HeardRangeLayer
-        map.addSource(HEARD_RANGE_PATH, {
+        //ring for the furthest station heard, filled in by RxRangeLayer
+        map.addSource(RX_RANGE_PATH, {
             type: "geojson",
             data: EMPTY_FEATURE_COLLECTION,
         });
 
         map.addLayer(
             {
-                id: HEARD_RANGE_PATH,
-                source: HEARD_RANGE_PATH,
+                id: RX_RANGE_PATH,
+                source: RX_RANGE_PATH,
                 type: "line",
                 paint: {
-                    "line-color": theme.furthestHeard,
-                    "line-opacity": theme.furthestHeardOpacity,
+                    "line-color": theme.furthestRx,
+                    "line-opacity": theme.furthestRxOpacity,
                     "line-width": 3,
                 },
             },
             beforeId,
         );
 
-        map.addSource(HEARD_LABEL_PATH, {
+        map.addSource(RX_LABEL_PATH, {
             type: "geojson",
             data: EMPTY_FEATURE_COLLECTION,
         });
 
         map.addLayer(
             {
-                id: HEARD_LABEL_PATH,
-                source: HEARD_LABEL_PATH,
+                id: RX_LABEL_PATH,
+                source: RX_LABEL_PATH,
                 type: "symbol",
                 layout: {
                     "text-field": ["get", "label"],
@@ -280,8 +280,8 @@ export const useDistanceBands = (
 
         return () => {
             [
-                HEARD_LABEL_PATH,
-                HEARD_RANGE_PATH,
+                RX_LABEL_PATH,
+                RX_RANGE_PATH,
                 DISTANCE_LABEL_PATH,
                 FURTHEST_RANGE_PATH,
                 DISTANCE_RANGE_PATH,

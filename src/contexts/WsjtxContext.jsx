@@ -33,11 +33,11 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { applyStatus } from "@/utils/wsjtxDecoder";
 import {
     DECODE_LIMIT,
-    HEARD_LIMIT,
+    RX_LIMIT,
     WSJTX_BATCH_MS,
     WSJTX_TIMEOUT_MS,
 } from "@/consts/config";
-import { mergeHeard } from "@/utils/activeStations";
+import { mergeRx } from "@/utils/rxStations";
 
 const WsjtxContext = createContext(null);
 
@@ -54,7 +54,7 @@ export function WsjtxProvider({ children }) {
     const [decodes, setDecodes] = useState([]); //newest first
     //the latest spot of each station on each band, newest first. Kept after
     //WSJT-X closes
-    const [heardSpots, setHeardSpots] = useState([]);
+    const [rxSpots, setRxSpots] = useState([]);
 
     //a second WSJT-X that is being ignored, as { sender, id }. Only one is
     //supported, so status and decodes here are always from a single instance
@@ -117,10 +117,10 @@ export function WsjtxProvider({ children }) {
                     //keep the same array if nothing changed, to not rerender
                     return next.some((d, i) => d !== prev[i]) ? next : prev;
                 });
-                setHeardSpots((prev) => {
+                setRxSpots((prev) => {
                     const next = prev.map(apply);
                     return next.some((d, i) => d !== prev[i])
-                        ? mergeHeard(next, [], HEARD_LIMIT)
+                        ? mergeRx(next, [], RX_LIMIT)
                         : prev;
                 });
             }
@@ -149,7 +149,7 @@ export function WsjtxProvider({ children }) {
                 setDecodes((prev) =>
                     [...batch, ...prev].slice(0, DECODE_LIMIT),
                 );
-                setHeardSpots((prev) => mergeHeard(batch, prev, HEARD_LIMIT));
+                setRxSpots((prev) => mergeRx(batch, prev, RX_LIMIT));
             }
         }, WSJTX_BATCH_MS);
 
@@ -165,7 +165,7 @@ export function WsjtxProvider({ children }) {
             setConnected(false);
             setStatus(null);
             setDecodes([]);
-            setHeardSpots([]);
+            setRxSpots([]);
         };
     }, [desktop, wsjtxEnabled, wsjtxAddress, wsjtxPort]);
 
@@ -173,7 +173,7 @@ export function WsjtxProvider({ children }) {
     const clearDecodes = () => {
         batchRef.current = [];
         setDecodes([]);
-        setHeardSpots([]);
+        setRxSpots([]);
     };
 
     return (
@@ -189,7 +189,7 @@ export function WsjtxProvider({ children }) {
                 status,
                 ignored,
                 decodes,
-                heardSpots,
+                rxSpots,
                 clearDecodes,
             }}
         >

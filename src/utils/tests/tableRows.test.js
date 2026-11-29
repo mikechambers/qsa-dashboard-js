@@ -50,15 +50,15 @@ const station = (type, call, seconds) => ({
     },
 });
 
-const show = (spots, heard, cq) => ({
-    [StationType.SPOT]: spots,
-    [StationType.HEARD]: heard,
+const show = (tx, rx, cq) => ({
+    [StationType.TX]: tx,
+    [StationType.RX]: rx,
     [StationType.CQ]: cq,
 });
 
 const spots = [spot(2, "A", 30), spot(1, "A", 10)];
 const stations = [
-    station(StationType.HEARD, "B", 20),
+    station(StationType.RX, "B", 20),
     station(StationType.CQ, "C", 40),
 ];
 
@@ -101,7 +101,7 @@ describe("getTableRows", () => {
             ],
             [
                 {
-                    type: StationType.HEARD,
+                    type: StationType.RX,
                     spot: {
                         senderCall: "B",
                         date: at(1),
@@ -150,8 +150,8 @@ describe("tabs and the type filter", () => {
     it("counts every tab", () => {
         expect(getTabCounts(spots, stations)).toEqual({
             [TableTab.ALL]: 4,
-            [TableTab.SPOTS]: 2,
-            [TableTab.HEARD]: 1,
+            [TableTab.TX]: 2,
+            [TableTab.RX]: 1,
             [TableTab.CQ]: 1,
         });
     });

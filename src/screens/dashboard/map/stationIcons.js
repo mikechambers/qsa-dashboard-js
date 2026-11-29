@@ -38,10 +38,10 @@ const PIXEL_RATIO = 3;
 const TEARDROP =
     "M0 0C-5 -7 -10 -11 -10 -17A10 10 0 1 1 10 -17C10 -11 5 -7 0 0Z";
 
-//heard stations are colored by how strong their signal is, on the same scale
+//RX stations are colored by how strong their signal is, on the same scale
 //as spots. Returns the SignalColor name, or undefined for other types
 export const getStationSignal = (type, snr) =>
-    type === StationType.HEARD ? SignalColor.getNameForSNR(snr) : undefined;
+    type === StationType.RX ? SignalColor.getNameForSNR(snr) : undefined;
 
 //signal is from getStationSignal. Without one, it is the color of the type
 export const getStationColor = (type, signal) =>
@@ -92,7 +92,7 @@ export function addStationIcons(map) {
     const icons = [
         [StationType.CQ],
         [StationType.CQ, undefined, true],
-        ...SignalColor.cases.map((signal) => [StationType.HEARD, signal]),
+        ...SignalColor.cases.map((signal) => [StationType.RX, signal]),
     ];
 
     for (const [type, signal, dx] of icons) {

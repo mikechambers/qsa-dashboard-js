@@ -32,16 +32,16 @@ const measure = (spot, from, to) =>
 
 //copies with their distance measured from home, where we are now. Without a
 //home, from where the report says we were
-export const withSeenDistance = (spot, home) =>
+export const withTxDistance = (spot, home) =>
     measure(spot, home ?? spot.senderLocation, spot.receiverLocation);
 
-export const withHeardDistance = (spot, home) =>
+export const withRxDistance = (spot, home) =>
     measure(spot, home ?? spot.receiverLocation, spot.senderLocation);
 
 //adds a batch to the spots we have, newest first, up to limit. A report we
 //already have is skipped, as one can be delivered twice if it matches both
 //subscriptions
-export function addSeenSpots(batch, prev, limit) {
+export function addTxSpots(batch, prev, limit) {
     const known = new Set(prev.map((spot) => spot.sequence));
     const added = batch.filter((spot) => {
         if (known.has(spot.sequence)) return false;

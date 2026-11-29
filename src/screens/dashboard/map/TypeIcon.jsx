@@ -27,7 +27,7 @@ import { getStationIconURL } from "./stationIcons";
 
 //the map symbol for a type, for use in buttons
 export const TypeIcon = ({ type, dx, size = 1 }) =>
-    type === StationType.SPOT ? (
+    type === StationType.TX ? (
         <svg
             width={16 * size}
             height={16 * size}

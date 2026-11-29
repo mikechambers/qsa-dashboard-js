@@ -34,7 +34,7 @@ const spot = (call = "K1ABC", grid = "FN42", id = 1) => ({
     receiverLocation: gridToLocation(grid),
 });
 
-const heard = (call = "K1ABC", grid = "FN42") => ({
+const rx = (call = "K1ABC", grid = "FN42") => ({
     senderCall: call,
     senderLocation: gridToLocation(grid),
 });
@@ -74,8 +74,8 @@ describe("getSpotMapCoordinates", () => {
 });
 
 describe("getStationMapCoordinates", () => {
-    it("puts a heard station on the same point as its spots", () => {
-        expect(getStationMapCoordinates(heard(), true)).toEqual(
+    it("puts an RX station on the same point as its spots", () => {
+        expect(getStationMapCoordinates(rx(), true)).toEqual(
             getSpotMapCoordinates(spot(), true),
         );
     });

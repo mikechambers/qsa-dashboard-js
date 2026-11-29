@@ -29,7 +29,7 @@ import { useSpotData } from "@/contexts/SpotDataContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { StationType } from "@/enums/StationType";
 import { useShownStations } from "@/hooks/useStations";
-import { useHeardSpots } from "@/hooks/useHeardSpots";
+import { useRxSpots } from "@/hooks/useRxSpots";
 import { getTheyHearYou, getYouHearThem } from "@/utils/signalReports";
 import {
     convertAndFormatDistance,
@@ -99,10 +99,10 @@ const cardProps = (row, unitType) => ({
     details: formatDetails(row.location?.grid, row.dxcc),
 });
 
-//card for a station we have heard
-const HeardStation = ({ station, onUnpin, open, toggle }) => {
+//card for an RX station
+const RxStation = ({ station, onUnpin, open, toggle }) => {
     const { settings } = useSettings();
-    const { seenSpots } = useSpotData();
+    const { txSpots } = useSpotData();
     const { decodes, status } = useWsjtx();
     const { spot } = station;
     const row = stationRow(station);
@@ -111,7 +111,7 @@ const HeardStation = ({ station, onUnpin, open, toggle }) => {
         call: row.call,
         band: row.band,
         decodes,
-        spots: seenSpots,
+        spots: txSpots,
         myCall: status?.deCall,
     });
 
@@ -152,14 +152,14 @@ const HeardStation = ({ station, onUnpin, open, toggle }) => {
 const SpotStation = ({ spot, onUnpin, open, toggle }) => {
     const { settings } = useSettings();
     const { available } = useWsjtx();
-    const heardSpots = useHeardSpots();
+    const rxSpots = useRxSpots();
 
     const row = spotRow(spot);
 
     const youHearThem = getYouHearThem({
         call: row.call,
         band: row.band,
-        decodes: heardSpots,
+        decodes: rxSpots,
     });
 
     //without WSJT-X, all we know is what we reported to PSK Reporter
@@ -183,7 +183,7 @@ const SpotStation = ({ spot, onUnpin, open, toggle }) => {
 };
 
 //detail card, always at the top right of the map. Shows the selected spot or
-//heard station, and can be collapsed to a single line.
+//RX station, and can be collapsed to a single line.
 export const SpotPopup = ({
     spot,
     selectedKey,
@@ -214,7 +214,7 @@ export const SpotPopup = ({
     let content;
     if (station) {
         content = (
-            <HeardStation
+            <RxStation
                 station={station}
                 onUnpin={onUnpin}
                 open={open}

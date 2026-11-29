@@ -43,7 +43,7 @@ import { useHomeMarker } from "./useHomeMarker";
 import { useSpotLayer } from "./useSpotLayer";
 import { SpotPopup } from "./SpotPopup";
 import { StationLayer } from "./StationLayer";
-import { HeardRangeLayer } from "./HeardRangeLayer";
+import { RxRangeLayer } from "./RxRangeLayer";
 import { SelectionLayer } from "./SelectionLayer";
 import { useMapPointer } from "./useMapPointer";
 import { fitPath } from "./mapView";
@@ -81,8 +81,8 @@ export const SpotMap = ({ spots, location }) => {
         unpin,
         focusRequest,
     } = useSelectedSpot();
-    const { furthestSpot } = useSpotData();
-    const spotsShown = useShownTypes().show[StationType.SPOT];
+    const { furthestTxSpot } = useSpotData();
+    const txShown = useShownTypes().show[StationType.TX];
 
     const mapContainer = useRef(null);
 
@@ -124,7 +124,7 @@ export const SpotMap = ({ spots, location }) => {
         map,
         ready,
         location,
-        spotsShown ? furthestSpot?.distance : undefined,
+        txShown ? furthestTxSpot?.distance : undefined,
         settings.displayMode,
         settings.unitType,
         settings.showDistanceOverlay && settings.showDistanceRings,
@@ -143,13 +143,13 @@ export const SpotMap = ({ spots, location }) => {
         map.setLayoutProperty(
             SPOT_PATH,
             "visibility",
-            spotsShown ? "visible" : "none",
+            txShown ? "visible" : "none",
         );
         //don't leave a hidden spot selected
-        if (!spotsShown && getSpotSequence(selectedKey) !== undefined) {
+        if (!txShown && getSpotSequence(selectedKey) !== undefined) {
             pin(undefined);
         }
-    }, [map, ready, spotsShown, pin]);
+    }, [map, ready, txShown, pin]);
 
     //when something is clicked in the table, fit the path from home to it so
     //it (and its popup) is always in view, even if far away.
@@ -206,11 +206,7 @@ export const SpotMap = ({ spots, location }) => {
             <MapLineKey />
 
             <StationLayer map={map} ready={layersReady} location={location} />
-            <HeardRangeLayer
-                map={map}
-                ready={layersReady}
-                location={location}
-            />
+            <RxRangeLayer map={map} ready={layersReady} location={location} />
             <SelectionLayer map={map} ready={ready} location={location} />
 
             <SNRLegend

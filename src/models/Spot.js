@@ -27,7 +27,7 @@ import { getDXCCEntity, gridToLocation } from "@/utils/geo";
 import { epochToDate } from "@/utils/date";
 
 //one reception report: sender was heard by receiver. Ours are in two lists,
-//seen spots (we are the sender) and heard spots (we are the receiver)
+//TX spots (we are the sender) and RX spots (we are the receiver)
 export default class Spot {
     sequence;
     frequency; //Hz

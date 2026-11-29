@@ -47,10 +47,10 @@ export function getWorkingCall(status) {
 //a station is kept once for each band it was heard on
 const stationId = ({ senderCall, band }) => `${senderCall}|${band ?? ""}`;
 
-//the latest spot of each station on each band, newest first, from the heard
+//the latest spot of each station on each band, newest first, from the RX
 //spots. newer and older must be newest first, and everything in newer more
 //recent than older
-export function mergeHeard(newer, older, limit) {
+export function mergeRx(newer, older, limit) {
     const latest = new Map();
 
     for (const spot of [...newer, ...older]) {
@@ -65,19 +65,19 @@ export function mergeHeard(newer, older, limit) {
 }
 
 //the same for reports that don't arrive in order, as from PSK Reporter
-export const mergeLateHeard = (batch, prev, limit) =>
-    mergeHeard(
+export const mergeLateRx = (batch, prev, limit) =>
+    mergeRx(
         [...batch, ...prev].sort((a, b) => b.date - a.date),
         [],
         limit,
     );
 
-//spots are heard spots, newest first. Returns { type, spot, callingYou,
+//spots are RX spots, newest first. Returns { type, spot, callingYou,
 //working } for each station heard on each band. band is the one WSJT-X is on:
 //only a station on it can be calling CQ, calling us or being worked. live is
 //false once WSJT-X has gone, when none of them can be. Only a WsjtxSpot has a
 //message, so others are never any of those
-export function getActiveStations(
+export function getRxStations(
     spots,
     { now = Date.now(), band, myCall, workingCall, live = true } = {},
 ) {
@@ -102,7 +102,7 @@ export function getActiveStations(
             type:
                 recent && spot.decodeType === DecodeType.CQ
                     ? StationType.CQ
-                    : StationType.HEARD,
+                    : StationType.RX,
             spot,
             callingYou:
                 recent &&
@@ -117,7 +117,7 @@ export function getActiveStations(
     return stations;
 }
 
-//whether we know where a heard station is. The middle of its country isn't
+//whether we know where an RX station is. The middle of its country isn't
 //good enough to put it on the map
 export const isMappable = (spot) =>
     Boolean(spot.senderLocation) && spot.locationSource !== "country";

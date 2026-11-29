@@ -29,8 +29,8 @@ export function getSummary(rows, myCall = "") {
     const me = myCall.toUpperCase();
     const calls = new Set();
     const countries = new Set();
-    let furthest; //of the spots
-    let furthestHeard; //of the stations we hear, CQ included
+    let furthestTx; //of the TX spots
+    let furthestRx; //of the stations we hear, CQ included
 
     for (const row of rows) {
         //a spot also has the station that was heard, which isn't always us
@@ -42,19 +42,19 @@ export function getSummary(rows, myCall = "") {
 
         if (row.distance === undefined) continue;
 
-        if (row.type !== StationType.SPOT) {
-            if (!furthestHeard || row.distance > furthestHeard.distance)
-                furthestHeard = row;
-        } else if (!furthest || row.distance > furthest.distance) {
-            furthest = row;
+        if (row.type !== StationType.TX) {
+            if (!furthestRx || row.distance > furthestRx.distance)
+                furthestRx = row;
+        } else if (!furthestTx || row.distance > furthestTx.distance) {
+            furthestTx = row;
         }
     }
 
     return {
-        furthest,
-        furthestHeard,
-        //the pod is for spots only
-        mostRecent: rows.find((row) => row.type === StationType.SPOT),
+        furthestTx,
+        furthestRx,
+        //the pod is for TX only
+        mostRecentTx: rows.find((row) => row.type === StationType.TX),
         stationCount: calls.size,
         countryCount: countries.size,
     };

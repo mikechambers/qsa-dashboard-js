@@ -71,7 +71,7 @@ const SignalBlock = ({ label, report }) => (
     </div>
 );
 
-//the detail card contents for a spot or a heard station
+//the detail card contents for a TX spot or an RX station
 export const StationCard = ({
     type,
     dx, //a CQ DX
@@ -123,7 +123,7 @@ export const StationCard = ({
 
     //a pinned station card needs the room for the pin button. A spot keeps its
     //badges, as the mode isn't shown anywhere else
-    const showBadges = !onUnpin || type === StationType.SPOT;
+    const showBadges = !onUnpin || type === StationType.TX;
 
     //collapsed: the essentials on one line
     if (!open) {

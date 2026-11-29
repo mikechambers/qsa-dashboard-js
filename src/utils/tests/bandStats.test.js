@@ -25,7 +25,7 @@ import { describe, expect, it } from "vitest";
 import { getBandNoun, getBandStats, pickBands } from "../bandStats";
 import { StationType } from "@/enums/StationType";
 
-const row = (band, distance = 0, type = StationType.SPOT) => ({
+const row = (band, distance = 0, type = StationType.TX) => ({
     band,
     distance,
     type,
@@ -50,9 +50,9 @@ describe("getBandStats", () => {
 
 describe("getBandNoun", () => {
     it("depends on what is counted", () => {
-        expect(getBandNoun({ count: 2, spots: 2 })).toBe("spots");
-        expect(getBandNoun({ count: 2, spots: 0 })).toBe("stations");
-        expect(getBandNoun({ count: 2, spots: 1 })).toBe("entries");
+        expect(getBandNoun({ count: 2, txCount: 2 })).toBe("spots");
+        expect(getBandNoun({ count: 2, txCount: 0 })).toBe("stations");
+        expect(getBandNoun({ count: 2, txCount: 1 })).toBe("entries");
     });
 });
 

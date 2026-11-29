@@ -38,18 +38,17 @@ export function useStationTypes() {
 //which types are turned on, as { [StationType]: boolean }. The only place
 //that knows which piece of app state belongs to which type
 export function useShownTypes() {
-    const { appState, setShowSpotMarkers, setShowHeard, setShowCQ } =
-        useAppState();
+    const { appState, setShowTx, setShowRx, setShowCQ } = useAppState();
 
     const show = {
-        [StationType.SPOT]: appState.showSpotMarkers,
-        [StationType.HEARD]: appState.showHeard,
+        [StationType.TX]: appState.showTx,
+        [StationType.RX]: appState.showRx,
         [StationType.CQ]: appState.showCQ,
     };
 
     const setters = {
-        [StationType.SPOT]: setShowSpotMarkers,
-        [StationType.HEARD]: setShowHeard,
+        [StationType.TX]: setShowTx,
+        [StationType.RX]: setShowRx,
         [StationType.CQ]: setShowCQ,
     };
 
@@ -62,11 +61,11 @@ export function useShownTypes() {
     return { show, setShow, setTypeShown };
 }
 
-//the filter on type (spot, heard, CQ). It is the same app state as the map's
+//the filter on type (TX, RX, CQ). It is the same app state as the map's
 //toggle buttons and the table's tabs
 export function useTypeFilter() {
     const { show, setShow } = useShownTypes();
-    const { filteredSeenSpots } = useSpotData();
+    const { filteredTxSpots } = useSpotData();
     const types = useStationTypes();
 
     const all = (on) => Object.fromEntries(types.map((t) => [t, on]));
@@ -77,7 +76,7 @@ export function useTypeFilter() {
         setShow,
         isFiltered: !types.every((t) => show[t]),
         reset: () => setShow(all(true)),
-        //the spots to list and count
-        shownSpots: show[StationType.SPOT] ? filteredSeenSpots : [],
+        //the TX spots to list and count
+        shownTxSpots: show[StationType.TX] ? filteredTxSpots : [],
     };
 }

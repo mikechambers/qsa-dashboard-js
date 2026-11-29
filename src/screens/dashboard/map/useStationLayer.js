@@ -35,7 +35,7 @@ const getOrder = ({ type, working, callingYou }) => {
     return type === StationType.CQ ? 1 : 0;
 };
 
-//hook that draws the stations from getActiveStations, with lines from home to
+//hook that draws the stations from getRxStations, with lines from home to
 //those calling us or being worked
 export function useStationLayer(map, ready, stations, location) {
     const getIcon = ({ type, spot }) =>

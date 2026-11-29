@@ -27,11 +27,11 @@ import {
     SHOW_CQ_DEFAULT,
     SHOW_FILTERS_DEFAULT,
     SHOW_FILTERS_PHONE_DEFAULT,
-    SHOW_HEARD_DEFAULT,
+    SHOW_RX_DEFAULT,
     SHOW_PODS_DEFAULT,
     SHOW_SPOTS_DEFAULT,
     SHOW_SPOT_DETAIL_DEFAULT,
-    SHOW_SPOT_MARKERS_DEFAULT,
+    SHOW_TX_DEFAULT,
 } from "@/consts/appState";
 import { getStorageKey } from "@/utils/storage";
 
@@ -82,15 +82,15 @@ export function AppStateProvider({ children }) {
     });
 
     //which markers are on the map
-    const [showSpotMarkers, setShowSpotMarkers] = useLocalStorage({
-        key: getStorageKey("showSpotMarkers"),
-        defaultValue: SHOW_SPOT_MARKERS_DEFAULT,
+    const [showTx, setShowTx] = useLocalStorage({
+        key: getStorageKey("showTx"),
+        defaultValue: SHOW_TX_DEFAULT,
         getInitialValueInEffect: false,
     });
 
-    const [showHeard, setShowHeard] = useLocalStorage({
-        key: getStorageKey("showHeard"),
-        defaultValue: SHOW_HEARD_DEFAULT,
+    const [showRx, setShowRx] = useLocalStorage({
+        key: getStorageKey("showRx"),
+        defaultValue: SHOW_RX_DEFAULT,
         getInitialValueInEffect: false,
     });
 
@@ -105,8 +105,8 @@ export function AppStateProvider({ children }) {
         showSpots,
         showPods,
         showSpotDetail,
-        showSpotMarkers,
-        showHeard,
+        showTx,
+        showRx,
         showCQ,
     };
 
@@ -118,8 +118,8 @@ export function AppStateProvider({ children }) {
                 setShowSpots,
                 setShowPods,
                 setShowSpotDetail,
-                setShowSpotMarkers,
-                setShowHeard,
+                setShowTx,
+                setShowRx,
                 setShowCQ,
             }}
         >

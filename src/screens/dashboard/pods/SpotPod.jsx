@@ -28,7 +28,7 @@ import { MAP_DISTANCE_RING_PALETTE } from "@/consts/config";
 import { SummaryBase } from "@/screens/dashboard/pods/PodBase";
 import { convertAndFormatDistance } from "@/utils/view";
 
-//row is from getTableRows: a spot, or a heard / CQ station
+//row is from getTableRows: a TX spot, or an RX / CQ station
 //ring is which of the map's distance rings this pod goes with, if any, to
 //show its color. tooltip says what the pod is
 export const SpotPod = ({ row, title, ring, compact, tooltip }) => {

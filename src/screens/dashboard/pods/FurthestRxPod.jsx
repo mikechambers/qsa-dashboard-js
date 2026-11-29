@@ -21,14 +21,16 @@
  * SOFTWARE.
  */
 
-import { useSpotData } from "@/contexts/SpotDataContext";
-import { useWsjtx } from "@/contexts/WsjtxContext";
+import { SpotPod } from "./SpotPod";
 
-//the heard spots, newest first, before any filters: the latest of each station
-//on each band. From WSJT-X if it is turned on, otherwise from PSK Reporter
-export function useHeardSpots() {
-    const { available, heardSpots: wsjtxSpots } = useWsjtx();
-    const { heardSpots: pskSpots } = useSpotData();
-
-    return available ? wsjtxSpots : pskSpots;
-}
+export const FurthestRxPod = ({ row, compact }) => {
+    return (
+        <SpotPod
+            row={row}
+            title={compact ? "RX" : "Furthest RX"}
+            ring="furthestRx"
+            tooltip="Furthest station you heard"
+            compact={compact}
+        />
+    );
+};

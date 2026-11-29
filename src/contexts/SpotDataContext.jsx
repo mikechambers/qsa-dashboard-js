@@ -36,19 +36,19 @@ import Spot from "../models/Spot";
 import { SpotFilter } from "../models/SpotFilter";
 import {
     AGE_FILTER_REFRESH_MS,
-    HEARD_LIMIT,
+    RX_LIMIT,
     SPOT_BATCH_INTERVAL_MS,
-    SPOT_LIMIT,
+    TX_LIMIT,
 } from "@/consts/config";
 import { ALL_CASES } from "@/consts";
 import { useSettings } from "./SettingsContext";
-import { MOCK_HEARD_SPOTS, MOCK_SPOTS } from "@/debug";
+import { MOCK_RX_SPOTS, MOCK_TX_SPOTS } from "@/debug";
 import { Mode } from "@/enums/Mode";
 import { gridStore } from "@/utils/gridStore";
 import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
-import { mergeLateHeard } from "@/utils/activeStations";
-import { addSeenSpots, withSeenDistance } from "@/utils/spots";
+import { mergeLateRx } from "@/utils/rxStations";
+import { addTxSpots, withTxDistance } from "@/utils/spots";
 import { gridToLocation } from "@/utils/geo";
 import { isValidMaidenHeadGrid } from "@/utils/radio";
 
@@ -61,7 +61,9 @@ export function SpotDataProvider({ children }) {
     const { settings } = useSettings();
 
     //every report of someone hearing us, newest first
-    const [reports, setReports] = useState(settings.demoMode ? MOCK_SPOTS : []);
+    const [reports, setReports] = useState(
+        settings.demoMode ? MOCK_TX_SPOTS : [],
+    );
 
     //where we are now, from the grid the dashboard is showing. Distances are
     //measured from it
@@ -74,8 +76,8 @@ export function SpotDataProvider({ children }) {
         [homeGrid],
     );
 
-    const seenSpots = useMemo(
-        () => reports.map((spot) => withSeenDistance(spot, home)),
+    const txSpots = useMemo(
+        () => reports.map((spot) => withTxDistance(spot, home)),
         [reports, home],
     );
 
@@ -84,12 +86,12 @@ export function SpotDataProvider({ children }) {
     //stations we have heard according to PSK Reporter, newest first: the
     //latest of each station on each band. Only collected while WSJT-X isn't
     //the source
-    const [heardSpots, setHeardSpots] = useState(
-        settings.demoMode ? MOCK_HEARD_SPOTS : [],
+    const [rxSpots, setRxSpots] = useState(
+        settings.demoMode ? MOCK_RX_SPOTS : [],
     );
-    const heardBatchRef = useRef([]);
-    const collectingHeardRef = useRef(false);
-    const usePskHeard = PLATFORM !== Platform.DESKTOP || !settings.wsjtxEnabled;
+    const rxBatchRef = useRef([]);
+    const collectingRxRef = useRef(false);
+    const usePskRx = PLATFORM !== Platform.DESKTOP || !settings.wsjtxEnabled;
 
     const [status, setStatus] = useState(
         settings.demoMode
@@ -112,9 +114,9 @@ export function SpotDataProvider({ children }) {
         return () => clearInterval(timer);
     }, [filteringByAge]);
 
-    const filteredSeenSpots = useMemo(
-        () => filter.filterSeen(seenSpots),
-        [filter, seenSpots, ageTick],
+    const filteredTxSpots = useMemo(
+        () => filter.filterTx(txSpots),
+        [filter, txSpots, ageTick],
     );
 
     const clientRef = useRef(null);
@@ -127,21 +129,21 @@ export function SpotDataProvider({ children }) {
     const clearSpots = () => {
         batchRef.current = [];
         setReports([]);
-        heardBatchRef.current = [];
-        setHeardSpots([]);
+        rxBatchRef.current = [];
+        setRxSpots([]);
     };
 
-    const mostRecentSpot = useMemo(() => {
-        return filteredSeenSpots[0];
-    }, [filteredSeenSpots]);
+    const mostRecentTxSpot = useMemo(() => {
+        return filteredTxSpots[0];
+    }, [filteredTxSpots]);
 
-    const furthestSpot = useMemo(() => {
+    const furthestTxSpot = useMemo(() => {
         //loop through, check for larger distance on each spot, return largest
-        return filteredSeenSpots.reduce(
+        return filteredTxSpots.reduce(
             (max, s) => (!max || s.distance > max.distance ? s : max),
             undefined,
         );
-    }, [filteredSeenSpots]);
+    }, [filteredTxSpots]);
 
     const updateState = () => {
         if (settings.demoMode) return;
@@ -167,13 +169,13 @@ export function SpotDataProvider({ children }) {
     useEffect(() => {
         if (!settings.demoMode) return;
 
-        for (const spot of MOCK_SPOTS.toReversed()) {
+        for (const spot of MOCK_TX_SPOTS.toReversed()) {
             gridStore.addReported(
                 spot.receiverCall,
                 spot.receiverLocation?.grid,
             );
         }
-        for (const spot of MOCK_HEARD_SPOTS.toReversed()) {
+        for (const spot of MOCK_RX_SPOTS.toReversed()) {
             gridStore.addReported(spot.senderCall, spot.senderLocation?.grid);
         }
     }, [settings.demoMode]);
@@ -223,12 +225,12 @@ export function SpotDataProvider({ children }) {
                     spot.receiverLocation?.grid,
                 );
                 batchRef.current.push(spot);
-            } else if (heardByUs && collectingHeardRef.current) {
+            } else if (heardByUs && collectingRxRef.current) {
                 gridStore.addReported(
                     spot.senderCall,
                     spot.senderLocation?.grid,
                 );
-                heardBatchRef.current.push(spot);
+                rxBatchRef.current.push(spot);
             }
         });
 
@@ -240,19 +242,17 @@ export function SpotDataProvider({ children }) {
         client.on("error", errHandler);
 
         const timer = setInterval(() => {
-            if (heardBatchRef.current.length > 0) {
-                const heardBatch = heardBatchRef.current;
-                heardBatchRef.current = [];
-                setHeardSpots((prev) =>
-                    mergeLateHeard(heardBatch, prev, HEARD_LIMIT),
-                );
+            if (rxBatchRef.current.length > 0) {
+                const rxBatch = rxBatchRef.current;
+                rxBatchRef.current = [];
+                setRxSpots((prev) => mergeLateRx(rxBatch, prev, RX_LIMIT));
             }
 
             if (batchRef.current.length < 1) return;
 
             const batch = batchRef.current;
             batchRef.current = [];
-            setReports((prev) => addSeenSpots(batch, prev, SPOT_LIMIT));
+            setReports((prev) => addTxSpots(batch, prev, TX_LIMIT));
         }, SPOT_BATCH_INTERVAL_MS);
 
         return () => {
@@ -323,7 +323,7 @@ export function SpotDataProvider({ children }) {
     useEffect(() => {
         const client = clientRef.current;
 
-        if (!client || !activeCallsign || !usePskHeard) return;
+        if (!client || !activeCallsign || !usePskRx) return;
 
         //the same as above, but with us as the receiver
         const c = activeCallsign.toUpperCase().replace(/\//g, ".");
@@ -334,7 +334,7 @@ export function SpotDataProvider({ children }) {
             });
         };
 
-        collectingHeardRef.current = true;
+        collectingRxRef.current = true;
 
         if (client.connected) {
             subscribe();
@@ -343,30 +343,30 @@ export function SpotDataProvider({ children }) {
         client.on("connect", subscribe);
 
         return () => {
-            collectingHeardRef.current = false;
+            collectingRxRef.current = false;
             client.off("connect", subscribe);
             client.unsubscribe(topic);
-            heardBatchRef.current = [];
+            rxBatchRef.current = [];
             //as for spots, the mock ones are kept
-            if (!settings.demoMode) setHeardSpots([]);
+            if (!settings.demoMode) setRxSpots([]);
         };
-    }, [activeCallsign, usePskHeard]);
+    }, [activeCallsign, usePskRx]);
 
     return (
         <SpotDataContext.Provider
             value={{
-                seenSpots,
+                txSpots,
                 clearSpots,
-                heardSpots,
+                rxSpots,
                 home,
                 setHomeGrid,
-                filteredSeenSpots,
+                filteredTxSpots,
                 ageTick,
                 filter,
                 setFilter,
                 status,
-                furthestSpot,
-                mostRecentSpot,
+                furthestTxSpot,
+                mostRecentTxSpot,
                 activeCallsign,
                 setActiveCallsign,
             }}

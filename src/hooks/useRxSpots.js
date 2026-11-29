@@ -21,12 +21,14 @@
  * SOFTWARE.
  */
 
-import { createContext, useContext } from "react";
+import { useSpotData } from "@/contexts/SpotDataContext";
+import { useWsjtx } from "@/contexts/WsjtxContext";
 
-//filled in by ActiveStationsProvider
-export const ActiveStationsContext = createContext([]);
+//the RX spots, newest first, before any filters: the latest of each station
+//on each band. From WSJT-X if it is turned on, otherwise from PSK Reporter
+export function useRxSpots() {
+    const { available, rxSpots: wsjtxSpots } = useWsjtx();
+    const { rxSpots: pskSpots } = useSpotData();
 
-//every station we have heard, before any filters (see useStations)
-export function useActiveStations() {
-    return useContext(ActiveStationsContext);
+    return available ? wsjtxSpots : pskSpots;
 }

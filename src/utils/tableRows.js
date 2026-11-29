@@ -31,11 +31,11 @@ import {
 import { TableTab } from "@/enums/TableTab";
 import { spotKey, stationKey } from "@/utils/selection";
 
-//a row is the same shape whether it came from the seen spots or the heard
+//a row is the same shape whether it came from the TX spots or the RX
 //spots, so that what shows one doesn't need to know which:
 //
 //  key, type, call, date
-//  dx: a CQ DX (heard stations only)
+//  dx: a CQ DX (RX stations only)
 //  dxcc, countryCode, location (has the grid), distance
 //  band, frequency, mode
 //  snr: of the report this row itself is, which is also in one of
@@ -46,7 +46,7 @@ import { spotKey, stationKey } from "@/utils/selection";
 
 export const spotRow = (spot) => ({
     key: spotKey(spot.sequence),
-    type: StationType.SPOT,
+    type: StationType.TX,
     call: spot.receiverCall,
     date: spot.date,
     dxcc: spot.receiverDXCC,
@@ -61,7 +61,7 @@ export const spotRow = (spot) => ({
     spot,
 });
 
-//station is from getActiveStations
+//station is from getRxStations
 export const stationRow = ({ type, spot }) => ({
     key: stationKey(spot.senderCall, spot.band),
     type,
@@ -95,8 +95,8 @@ export function getTabCounts(spots, stations) {
 
     return {
         [TableTab.ALL]: spots.length + stations.length,
-        [TableTab.SPOTS]: spots.length,
-        [TableTab.HEARD]: ofType(StationType.HEARD),
+        [TableTab.TX]: spots.length,
+        [TableTab.RX]: ofType(StationType.RX),
         [TableTab.CQ]: ofType(StationType.CQ),
     };
 }
