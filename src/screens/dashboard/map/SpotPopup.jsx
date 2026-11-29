@@ -43,7 +43,7 @@ import { ReplyButton } from "./ReplyButton";
 import { SpotCard } from "./SpotCard";
 
 import classes from "./SpotPopup.module.css";
-import { LocationSource } from "@/enums/LocationSource";
+import { ReportSource } from "@/enums/ReportSource";
 
 const formatDetails = (grid, dxcc) =>
     [
@@ -69,7 +69,7 @@ const reportNote = (report) => {
     if (!report) return "No report of your signal yet";
 
     const source =
-        report.source === LocationSource.MESSAGE
+        report.source === ReportSource.MESSAGE
             ? "their message"
             : "PSK Reporter";
 

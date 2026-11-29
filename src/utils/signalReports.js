@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { LocationSource } from "@/enums/LocationSource";
+import { ReportSource } from "@/enums/ReportSource";
 
 //pairs up how a station hears us with how we hear them
 
@@ -42,7 +42,7 @@ export function getYouHearThem({ call, band, rxSpots = [] }) {
 }
 
 //how they hear us: the newest of a report they sent us over the air, or a PSK
-//Reporter spot. { snr, date, source: "message" | "pskreporter" } or undefined
+//Reporter spot. { snr, date, source (ReportSource) } or undefined
 export function getTheyHearYou({
     call,
     band,
@@ -63,7 +63,7 @@ export function getTheyHearYou({
         reports.push({
             snr: rxSpot.report,
             date: rxSpot.date,
-            source: LocationSource.MESSAGE,
+            source: ReportSource.MESSAGE,
         });
     }
 
@@ -72,7 +72,7 @@ export function getTheyHearYou({
             reports.push({
                 snr: spot.snr,
                 date: spot.date,
-                source: "pskreporter",
+                source: ReportSource.PSK_REPORTER,
             });
         }
     }

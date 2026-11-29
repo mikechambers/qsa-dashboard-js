@@ -34,6 +34,5 @@ import Spot from "./Spot";
 //  text: the message as decoded
 //  lowConfidence
 //  raw: the original WSJT-X event, needed to send a Reply
-//  locationSource, of senderLocation: "message", "history" (decoded earlier),
-//  "spot" (from PSK Reporter) or "country" (approximate)
+//  locationSource: where senderLocation came from (LocationSource)
 export default class WsjtxSpot extends Spot {}

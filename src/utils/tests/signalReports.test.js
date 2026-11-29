@@ -23,7 +23,7 @@
 
 import { describe, expect, it } from "vitest";
 import { getTheyHearYou, getYouHearThem } from "../signalReports";
-import { LocationSource } from "@/enums/LocationSource";
+import { ReportSource } from "@/enums/ReportSource";
 
 const at = (seconds) => new Date(Date.UTC(2026, 0, 1, 12, 0, seconds));
 
@@ -49,7 +49,7 @@ describe("signal reports", () => {
     it("uses a PSK Reporter spot", () => {
         expect(getTheyHearYou({ ...query, txSpots: [spot] })).toMatchObject({
             snr: -14,
-            source: "pskreporter",
+            source: ReportSource.PSK_REPORTER,
         });
     });
 
@@ -62,7 +62,7 @@ describe("signal reports", () => {
 
         expect(found).toMatchObject({
             snr: -7,
-            source: LocationSource.MESSAGE,
+            source: ReportSource.MESSAGE,
         });
     });
 
