@@ -31,7 +31,7 @@ import { addProtocol } from "maplibre-gl";
 import { Protocol } from "pmtiles";
 
 //Protomaps data visualization styles for our light and dark themes. The name
-//picks both the colors and the sprites (which fetch-map.sh has to download)
+//picks both the colors and the sprites (which fetch-map.mjs has to download)
 const FLAVORS = { light: "white", dark: "black" };
 
 //lets maplibre read pmtiles:// URLs. Runs once, when this file is first loaded

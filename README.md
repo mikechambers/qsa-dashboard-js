@@ -112,7 +112,7 @@ You can only build for the system you are on.
 - [Node.js](https://nodejs.org) 22.22 or newer (24 LTS recommended)
 - [Rust](https://rustup.rs) 1.90 or newer
 - The [Tauri system requirements](https://v2.tauri.app/start/prerequisites/) for your system (Xcode Command Line Tools on Mac, C++ Build Tools and WebView2 on Windows, WebKitGTK and other packages on Linux)
-- `git`, `bash` and the [pmtiles command line tool](https://github.com/protomaps/go-pmtiles/releases), to download the maps
+- `git` and the [pmtiles command line tool](https://github.com/protomaps/go-pmtiles/releases), to download the maps (see [Offline maps](#offline-maps-desktop-app))
 - Online connection
 
 ##### Download the source and maps
@@ -323,7 +323,10 @@ The web version loads its map from [Maptoolkit](https://maptoolkit.org). The des
 #### Requirements
 
 - Online connection (only while downloading)
-- The [pmtiles command line tool](https://github.com/protomaps/go-pmtiles/releases) (on macOS: `brew install pmtiles`)
+- `git`
+- The [pmtiles command line tool](https://github.com/protomaps/go-pmtiles/releases), on your PATH
+  - macOS: `brew install pmtiles`
+  - Windows and Linux: download the file for your system from the releases page, and put `pmtiles` (`pmtiles.exe` on Windows) in a folder on your PATH. Then open a new terminal.
 
 #### Download or update the maps
 
@@ -338,7 +341,7 @@ $ npm run fetch-map -- 20261125
 
 The files are saved to `src-tauri/resources/map`. Running the script again replaces the tiles.
 
-To change how much detail is included, edit `MAXZOOM` in `scripts/fetch-map.sh`. The default is 6, and each additional level roughly doubles the size of the tiles.
+To change how much detail is included, edit `MAXZOOM` in `scripts/fetch-map.mjs`. The default is 6, and each additional level roughly doubles the size of the tiles.
 
 Fonts and icons come from [basemaps-assets](https://github.com/protomaps/basemaps-assets), pinned to a specific commit (`ASSETS_COMMIT` in the same script), so they only change if you update it.
 

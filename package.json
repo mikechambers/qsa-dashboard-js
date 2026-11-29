@@ -4,7 +4,7 @@
   "version": "0.85.0",
   "type": "module",
   "scripts": {
-    "fetch-map": "bash scripts/fetch-map.sh",
+    "fetch-map": "node scripts/fetch-map.mjs",
     "icons": "node scripts/make-icons.mjs",
     "licenses": "node scripts/make-licenses.mjs",
     "predev": "npm run licenses",
