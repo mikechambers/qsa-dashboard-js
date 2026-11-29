@@ -25,7 +25,6 @@ export const SETTINGS_PATH = "/settings";
 export const ABOUT_PATH = "/about";
 export const DASHBOARD_PATH = "/dashboard";
 export const MIN_SNR = -30;
-export const SETTINGS_NAMESPACE = "qsa.setting";
 
 //whether we add a random offset to spot location to prevent
 //stacking

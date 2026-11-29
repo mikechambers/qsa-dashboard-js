@@ -164,7 +164,7 @@ export default function ConfigScreen() {
         setCallsign(c);
         setGrid(g);
 
-        navigate(DASHBOARD_PATH);
+        //navigate(DASHBOARD_PATH);
     };
 
     const hasCallsign =

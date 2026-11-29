@@ -21,6 +21,31 @@
  * SOFTWARE.
  */
 
-//what WSJT-X uses unless changed (Settings > Reporting > UDP Server)
-export const DEFAULT_WSJTX_ADDRESS = "127.0.0.1";
-export const DEFAULT_WSJTX_PORT = 2237;
+import { DisplayMode } from "@/enums/DisplayMode";
+import { TimeMode } from "@/enums/TimeMode";
+import { UnitType } from "@/enums/UnitType";
+import { ElevationValue } from "@/lib/twilight";
+
+export const SETTINGS_NAMESPACE = "qsa.setting";
+
+export const CALLSIGN_DEFAULT = "";
+export const GRID_DEFAULT = "";
+export const UNIT_TYPE_DEFAULT = UnitType.METRIC;
+export const TIME_MODE_DEFAULT = TimeMode.UTC;
+export const DISPLAY_MODE_DEFAULT = DisplayMode.LIGHT;
+
+export const GREYLINE_ENABLED_DEFAULT = true;
+export const GREYLINE_ELEVATION_VALUES_DEFAULT = [
+    ElevationValue.HORIZON,
+    ElevationValue.CIVIL,
+    ElevationValue.NAUTICAL,
+];
+
+export const DISTANCE_RINGS_ENABLED_DEFAULT = true;
+export const DISPLAY_MAX_DISTANCE_DEFAULT = true;
+
+export const WSJTX_ENABLED_DEFAULT = false;
+export const WSJTX_ADDRESS_DEFAULT = "127.0.0.1";
+export const WSJTX_PORT_DEFAULT = 2237;
+
+export const DEMO_MODE_ENABLED_DEFAULT = false;

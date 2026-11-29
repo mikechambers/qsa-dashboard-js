@@ -27,8 +27,23 @@ import { UnitType } from "../enums/UnitType";
 import { TimeMode } from "../enums/TimeMode";
 import { DisplayMode } from "../enums/DisplayMode";
 import { ElevationValue } from "@/lib/twilight";
-import { SETTINGS_NAMESPACE } from "@/consts/config";
-import { DEFAULT_WSJTX_ADDRESS, DEFAULT_WSJTX_PORT } from "@/consts/wsjtx";
+
+import {
+    CALLSIGN_DEFAULT,
+    DEMO_MODE_ENABLED_DEFAULT,
+    DISPLAY_MAX_DISTANCE_DEFAULT,
+    DISPLAY_MODE_DEFAULT,
+    DISTANCE_RINGS_ENABLED_DEFAULT,
+    GREYLINE_ELEVATION_VALUES_DEFAULT,
+    GREYLINE_ENABLED_DEFAULT,
+    GRID_DEFAULT,
+    SETTINGS_NAMESPACE,
+    TIME_MODE_DEFAULT,
+    UNIT_TYPE_DEFAULT,
+    WSJTX_ADDRESS_DEFAULT,
+    WSJTX_ENABLED_DEFAULT,
+    WSJTX_PORT_DEFAULT,
+} from "@/consts/settings";
 
 const SettingsContext = createContext(null);
 
@@ -39,62 +54,68 @@ const getSettingKey = (name) => {
 export function SettingsProvider({ children }) {
     const [callsign, setCallsign] = useLocalStorage({
         key: getSettingKey("callsign"),
-        defaultValue: "",
+        defaultValue: CALLSIGN_DEFAULT,
         getInitialValueInEffect: false,
     });
 
     const [grid, setGrid] = useLocalStorage({
         key: getSettingKey("grid"),
-        defaultValue: "",
+        defaultValue: GRID_DEFAULT,
         getInitialValueInEffect: false,
     });
 
     //the connection to WSJT-X. Desktop only
     const [wsjtxEnabled, setWsjtxEnabled] = useLocalStorage({
         key: getSettingKey("wsjtxEnabled"),
-        defaultValue: false,
+        defaultValue: WSJTX_ENABLED_DEFAULT,
         getInitialValueInEffect: false,
     });
 
     const [wsjtxAddress, setWsjtxAddress] = useLocalStorage({
         key: getSettingKey("wsjtxAddress"),
-        defaultValue: DEFAULT_WSJTX_ADDRESS,
+        defaultValue: WSJTX_ADDRESS_DEFAULT,
         getInitialValueInEffect: false,
     });
 
     const [wsjtxPort, setWsjtxPort] = useLocalStorage({
         key: getSettingKey("wsjtxPort"),
-        defaultValue: DEFAULT_WSJTX_PORT,
+        defaultValue: WSJTX_PORT_DEFAULT,
         getInitialValueInEffect: false,
     });
 
     const [unitType, setUnitType] = useLocalStorage({
         key: getSettingKey("unitType"),
-        defaultValue: UnitType.METRIC,
+        defaultValue: UNIT_TYPE_DEFAULT,
         getInitialValueInEffect: false,
     });
 
     const [timeMode, setTimeMode] = useLocalStorage({
         key: getSettingKey("timeMode"),
-        defaultValue: TimeMode.UTC,
+        defaultValue: TIME_MODE_DEFAULT,
         getInitialValueInEffect: false,
     });
 
     const [displayMode, setDisplayMode] = useLocalStorage({
         key: getSettingKey("displayMode"),
-        defaultValue: DisplayMode.LIGHT,
+        defaultValue: DISPLAY_MODE_DEFAULT,
         getInitialValueInEffect: false,
     });
 
     const [showGreyline, setShowGreyline] = useLocalStorage({
         key: getSettingKey("showGreyline"),
-        defaultValue: true,
+        defaultValue: GREYLINE_ENABLED_DEFAULT,
+        getInitialValueInEffect: false,
+    });
+
+    const [elevationValues, setElevationValues] = useLocalStorage({
+        key: getSettingKey("elevationValues"),
+        defaultValue: GREYLINE_ELEVATION_VALUES_DEFAULT,
         getInitialValueInEffect: false,
     });
 
     const [demoMode, setDemoMode] = useLocalStorage({
         key: getSettingKey("demoMode"),
-        defaultValue: false,
+        defaultValue: DEMO_MODE_ENABLED_DEFAULT,
         getInitialValueInEffect: false,
     });
 
@@ -107,13 +128,13 @@ export function SettingsProvider({ children }) {
 
     const [showDistanceRings, setShowDistanceRings] = useLocalStorage({
         key: getSettingKey("showDistanceRings"),
-        defaultValue: true,
+        defaultValue: DISTANCE_RINGS_ENABLED_DEFAULT,
         getInitialValueInEffect: false,
     });
 
     const [showMaxDistance, setShowMaxDistance] = useLocalStorage({
         key: getSettingKey("showMaxDistance"),
-        defaultValue: true,
+        defaultValue: DISPLAY_MAX_DISTANCE_DEFAULT,
         getInitialValueInEffect: false,
     });
 
@@ -174,16 +195,6 @@ export function SettingsProvider({ children }) {
     const [showCQ, setShowCQ] = useLocalStorage({
         key: getSettingKey("showCQ"),
         defaultValue: true,
-        getInitialValueInEffect: false,
-    });
-
-    const [elevationValues, setElevationValues] = useLocalStorage({
-        key: getSettingKey("elevationValues"),
-        defaultValue: [
-            ElevationValue.HORIZON,
-            ElevationValue.CIVIL,
-            ElevationValue.NAUTICAL,
-        ],
         getInitialValueInEffect: false,
     });
 
