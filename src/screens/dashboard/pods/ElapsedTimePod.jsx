@@ -21,38 +21,34 @@
  * SOFTWARE.
  */
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { PodBase } from "./PodBase";
 import { formatHMS } from "@/utils/view";
 import { timeAgo } from "@/utils/date";
-import { useInterval } from "@mantine/hooks";
+import { useTick } from "@/hooks/useTick";
 import { Tooltip } from "@mantine/core";
 
 //outside the component, so the session carries on when the summary is
-//collapsed
+//collapsed. On a whole second, so it counts up with the clock
 let sessionStart = null;
 
-const elapsedSeconds = () => {
-    sessionStart ??= Date.now();
-    return Math.floor((Date.now() - sessionStart) / 1000);
-};
+const startOfSecond = () => Math.floor(Date.now() / 1000) * 1000;
 
 export const ElapsedTimePod = ({ mostRecentTxSpot, compact }) => {
-    const [seconds, setSeconds] = useState(elapsedSeconds);
-    const interval = useInterval(() => setSeconds(elapsedSeconds()), 1000);
+    const now = useTick();
+    //rerenders straight away on a reset, without waiting for the next tick
+    const [, setResets] = useState(0);
+
+    sessionStart ??= startOfSecond();
+    const seconds = Math.max(0, Math.floor((now - sessionStart) / 1000));
 
     const subvalue = mostRecentTxSpot
         ? `last TX spot ${timeAgo(mostRecentTxSpot.date)}`
         : "";
 
-    useEffect(() => {
-        interval.start();
-        return interval.stop;
-    }, []);
-
     const onClick = () => {
-        sessionStart = Date.now();
-        setSeconds(0);
+        sessionStart = startOfSecond();
+        setResets((n) => n + 1);
     };
 
     const f = formatHMS(seconds);

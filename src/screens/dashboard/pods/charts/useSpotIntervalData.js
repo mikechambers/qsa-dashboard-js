@@ -21,7 +21,8 @@
  * SOFTWARE.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useTick } from "@/hooks/useTick";
 const MINUTE = 60 * 1000;
 const MINUTES = 30;
 
@@ -82,19 +83,9 @@ export const buildBuckets = (spots, now) => {
     );
 };
 
-const currentMinute = () => Math.floor(Date.now() / MINUTE);
-
 export const useSpotIntervalData = (spots) => {
-    const [minute, setMinute] = useState(currentMinute);
+    const minute = useTick(MINUTE);
 
-    useEffect(() => {
-        const id = setInterval(() => setMinute(currentMinute()), 1000);
-        return () => clearInterval(id);
-    }, []);
-
-    //updates when. new spots or the minute changes
-    return useMemo(
-        () => buildBuckets(spots ?? [], minute * MINUTE),
-        [spots, minute],
-    );
+    //updates when there are new spots or the minute changes
+    return useMemo(() => buildBuckets(spots ?? [], minute), [spots, minute]);
 };

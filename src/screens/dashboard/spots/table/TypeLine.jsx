@@ -23,13 +23,13 @@
 
 import { Group, Text } from "@mantine/core";
 import { SPOT_TYPE_INFO } from "@/enums/SpotType";
-import { useSecondTick } from "@/hooks/useSecondTick";
+import { useTick } from "@/hooks/useTick";
 import { shortAge } from "@/utils/tableRows";
 import { SPOT_TYPE_COLORS } from "../../map/config";
 import { TypeIcon } from "../../map/TypeIcon";
 
 //only this rerenders on each tick, not the table
-const Age = ({ date }) => shortAge(date, useSecondTick());
+const Age = ({ date }) => shortAge(date, useTick());
 
 //under the callsign: what the row is, and how old
 export const TypeLine = ({ type, dx, date }) => (

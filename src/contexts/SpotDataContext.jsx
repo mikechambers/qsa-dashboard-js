@@ -51,6 +51,7 @@ import { mergeLateRx } from "@/utils/rxSpotStatus";
 import { addTxSpots, withTxDistance } from "@/utils/spots";
 import { gridToLocation } from "@/utils/geo";
 import { isValidMaidenheadGrid } from "@/utils/radio";
+import { useTick } from "@/hooks/useTick";
 
 //portable calls have a "." in place of "/" in topics
 const normalizeCall = (c) => c?.toUpperCase().replace(/\./g, "/");
@@ -101,17 +102,7 @@ export function SpotDataProvider({ children }) {
     const [filter, setFilter] = useState(new SpotFilter());
 
     //changes now and then while filtering by age, as spots age out
-    const [ageTick, setAgeTick] = useState(0);
-    const filteringByAge = filter.age !== ALL_CASES;
-    useEffect(() => {
-        if (!filteringByAge) return;
-
-        const timer = setInterval(
-            () => setAgeTick((t) => t + 1),
-            AGE_FILTER_REFRESH_MS,
-        );
-        return () => clearInterval(timer);
-    }, [filteringByAge]);
+    const ageTick = useTick(AGE_FILTER_REFRESH_MS, filter.age !== ALL_CASES);
 
     const filteredTxSpots = useMemo(
         () => filter.filterTx(txSpots),

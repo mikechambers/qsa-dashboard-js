@@ -26,7 +26,7 @@ import { useEffect, useRef, useState } from "react";
 import { ActionIcon, Box, Group, Text } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { getBandStats } from "@/utils/bandStats";
-import { useInterval } from "@mantine/hooks";
+import { useTick } from "@/hooks/useTick";
 import classes from "./BandsPod.module.css";
 import { BandTile } from "./BandTile";
 import { useBandFilter } from "./useBandFilter";
@@ -42,12 +42,7 @@ export const BandsPod = ({ rows, tileWidth, unitType }) => {
     const { selected, toggle } = useBandFilter();
 
     //times in the tiles are relative, so redraw every so often
-    const [, setTick] = useState(0);
-    const interval = useInterval(() => setTick((t) => t + 1), BANDS_REFRESH_MS);
-    useEffect(() => {
-        interval.start();
-        return interval.stop;
-    }, []);
+    useTick(BANDS_REFRESH_MS);
 
     //not memoized: rows is a new array each render, as stations expire with time
     const bands = getBandStats(rows);

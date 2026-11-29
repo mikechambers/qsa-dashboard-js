@@ -22,9 +22,9 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getNow, subscribe } from "../useSecondTick";
+import { getNow, getTick, subscribe } from "../useTick";
 
-describe("shared second tick", () => {
+describe("shared tick", () => {
     beforeEach(() => vi.useFakeTimers({ now: 10_000 }));
     afterEach(() => vi.useRealTimers());
 
@@ -53,5 +53,31 @@ describe("shared second tick", () => {
         expect(vi.getTimerCount()).toBe(1);
         stopB();
         expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("ticks when the second changes, even if started part way through", () => {
+        vi.setSystemTime(10_400);
+        const seen = [];
+        const stop = subscribe(() => seen.push(getNow()));
+
+        vi.advanceTimersByTime(600);
+        expect(seen).toEqual([11_000]);
+        vi.advanceTimersByTime(1000);
+        expect(seen).toEqual([11_000, 12_000]);
+
+        stop();
+    });
+
+    it("rounds down to a slower rate", () => {
+        const stop = subscribe(() => {});
+        const seen = new Set();
+
+        for (let i = 0; i < 10; i++) {
+            vi.advanceTimersByTime(1000);
+            seen.add(getTick(5000));
+        }
+        expect([...seen]).toEqual([10_000, 15_000, 20_000]);
+
+        stop();
     });
 });

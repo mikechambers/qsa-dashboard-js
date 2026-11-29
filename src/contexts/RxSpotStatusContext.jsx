@@ -21,12 +21,13 @@
  * SOFTWARE.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { RX_STATUS_REFRESH_MS } from "@/consts/config";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { Band } from "@/enums/Band";
 import { RxSpotStatusContext } from "@/hooks/useRxSpotStatuses";
 import { useRxSpots } from "@/hooks/useRxSpots";
+import { useTick } from "@/hooks/useTick";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import {
     getRxSpotStatuses,
@@ -44,17 +45,7 @@ export function RxSpotStatusProvider({ children }) {
     const rxSpots = useRxSpots();
 
     //recalculate now and then so CQs expire and ages stay current
-    const [tick, setTick] = useState(0);
-    const any = rxSpots.length > 0;
-    useEffect(() => {
-        if (!any) return;
-
-        const timer = setInterval(
-            () => setTick((t) => t + 1),
-            RX_STATUS_REFRESH_MS,
-        );
-        return () => clearInterval(timer);
-    }, [any]);
+    const tick = useTick(RX_STATUS_REFRESH_MS, rxSpots.length > 0);
 
     const band = status
         ? Band.fromFrequency(status.dialFrequency)

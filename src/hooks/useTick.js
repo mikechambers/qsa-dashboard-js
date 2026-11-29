@@ -21,8 +21,10 @@
  * SOFTWARE.
  */
 
-//one clock shared by whatever needs to show an age, so that they all change at
-//the same moment. It only runs while something is using it
+//one clock shared by whatever changes as time passes, so that they all change
+//at the same moment. It ticks once a second, on the second, and only runs while
+//something is using it. Things that change less often ask for a slower rate,
+//and only rerender at that rate
 
 import { useSyncExternalStore } from "react";
 import { SECOND_TICK_MS } from "@/consts/config";
@@ -31,26 +33,47 @@ const listeners = new Set();
 let timer;
 let now;
 
+//each tick is timed to land when the second changes, which also stops it
+//drifting
+const schedule = () => {
+    timer = setTimeout(
+        () => {
+            now = Date.now();
+            listeners.forEach((l) => l());
+            schedule();
+        },
+        SECOND_TICK_MS - (Date.now() % SECOND_TICK_MS),
+    );
+};
+
 export function subscribe(listener) {
     if (!listeners.size) {
         now = Date.now();
-        timer = setInterval(() => {
-            now = Date.now();
-            listeners.forEach((l) => l());
-        }, SECOND_TICK_MS);
+        schedule();
     }
     listeners.add(listener);
 
     return () => {
         listeners.delete(listener);
-        if (!listeners.size) clearInterval(timer);
+        if (!listeners.size) clearTimeout(timer);
     };
 }
+
+const noSubscribe = () => () => {};
 
 //the time of the last tick. While stopped, the current time to the second, as
 //React needs the same answer when it asks twice in a row
 export const getNow = () =>
     listeners.size ? now : Math.floor(Date.now() / 1000) * 1000;
 
-//the current time in ms, rerendering the caller on each tick
-export const useSecondTick = () => useSyncExternalStore(subscribe, getNow);
+//the time rounded down to a multiple of every, which only changes once per
+//every ms
+export const getTick = (every) => Math.floor(getNow() / every) * every;
+
+//the current time in ms, rounded down to a multiple of every. The caller
+//rerenders when it changes. With enabled false it doesn't tick, and returns 0
+export function useTick(every = SECOND_TICK_MS, enabled = true) {
+    return useSyncExternalStore(enabled ? subscribe : noSubscribe, () =>
+        enabled ? getTick(every) : 0,
+    );
+}
