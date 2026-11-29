@@ -42,7 +42,7 @@ import {
 } from "@/consts/config";
 import { ALL_CASES } from "@/consts";
 import { useSettings } from "./SettingsContext";
-import { MOCK_SPOTS } from "@/debug";
+import { MOCK_HEARD_SPOTS, MOCK_SPOTS } from "@/debug";
 import { Mode } from "@/enums/Mode";
 import { gridStore } from "@/utils/gridStore";
 import { Platform } from "@/enums/Platform";
@@ -84,7 +84,9 @@ export function SpotDataProvider({ children }) {
     //stations we have heard according to PSK Reporter, newest first: the
     //latest of each station on each band. Only collected while WSJT-X isn't
     //the source
-    const [heardSpots, setHeardSpots] = useState([]);
+    const [heardSpots, setHeardSpots] = useState(
+        settings.demoMode ? MOCK_HEARD_SPOTS : [],
+    );
     const heardBatchRef = useRef([]);
     const collectingHeardRef = useRef(false);
     const usePskHeard = PLATFORM !== Platform.DESKTOP || !settings.wsjtxEnabled;
@@ -170,6 +172,9 @@ export function SpotDataProvider({ children }) {
                 spot.receiverCall,
                 spot.receiverLocation?.grid,
             );
+        }
+        for (const spot of MOCK_HEARD_SPOTS.toReversed()) {
+            gridStore.addReported(spot.senderCall, spot.senderLocation?.grid);
         }
     }, [settings.demoMode]);
 
@@ -342,7 +347,8 @@ export function SpotDataProvider({ children }) {
             client.off("connect", subscribe);
             client.unsubscribe(topic);
             heardBatchRef.current = [];
-            setHeardSpots([]);
+            //as for spots, the mock ones are kept
+            if (!settings.demoMode) setHeardSpots([]);
         };
     }, [activeCallsign, usePskHeard]);
 
