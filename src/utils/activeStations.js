@@ -31,12 +31,15 @@ import { StationType } from "@/enums/StationType";
 //messages that end a contact, so aren't calling us
 const SIGN_OFFS = [DecodeKind.RR73, DecodeKind.SEVENTY_THREE];
 
+//whether the next thing WSJT-X will send is a CQ
+export const isCallingCq = (status) => /^CQ\b/.test(status.txMessage ?? "");
+
 //the station WSJT-X is working, from its status
 export function getWorkingCall(status) {
     if (!status || !(status.txEnabled || status.transmitting)) return;
 
     //while calling CQ, the DX call can be left over from the last contact
-    if (/^CQ\b/.test(status.txMessage ?? "")) return;
+    if (isCallingCq(status)) return;
 
     return status.dxCall || undefined;
 }

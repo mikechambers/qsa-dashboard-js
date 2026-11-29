@@ -61,6 +61,23 @@ describe("getReplyState", () => {
         expect(result.reason).toBe("WSJT-X is working EA2BFM.");
     });
 
+    it("ignores a DX call left over while calling CQ", () => {
+        const status = {
+            ...idle,
+            txEnabled: true,
+            txMessage: "CQ W6MSH CM87",
+        };
+
+        //whether or not the leftover call is this station
+        for (const dxCall of ["EA2BFM", call]) {
+            expect(state({ ...status, dxCall })).toMatchObject({
+                enabled: false,
+                label: "Reply",
+                reason: "WSJT-X is calling CQ.",
+            });
+        }
+    });
+
     it("is disabled while transmitting", () => {
         expect(state({ ...idle, transmitting: true }).enabled).toBe(false);
     });

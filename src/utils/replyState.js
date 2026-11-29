@@ -21,6 +21,8 @@
  * SOFTWARE.
  */
 
+import { getWorkingCall, isCallingCq } from "./activeStations";
+
 //how long to give WSJT-X to react to a reply
 export const REPLY_WAIT_MS = 4_000;
 
@@ -35,7 +37,9 @@ export function getReplyState({ call, status, attempt }) {
 
     if (!status) return disabled("Waiting for WSJT-X status.");
 
-    if (status.txEnabled && status.dxCall === call) {
+    const working = getWorkingCall(status);
+
+    if (status.txEnabled && working === call) {
         return disabled(
             status.transmitting ? "Transmitting." : "Waiting on WSJT-X.",
             `Calling ${call}`,
@@ -45,9 +49,11 @@ export function getReplyState({ call, status, attempt }) {
     if (status.transmitting) return disabled("WSJT-X is transmitting.");
 
     if (status.txEnabled) {
+        if (isCallingCq(status)) return disabled("WSJT-X is calling CQ.");
+
         return disabled(
-            status.dxCall
-                ? `WSJT-X is working ${status.dxCall}.`
+            working
+                ? `WSJT-X is working ${working}.`
                 : "WSJT-X has Tx enabled.",
         );
     }
