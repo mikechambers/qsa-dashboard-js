@@ -23,7 +23,7 @@
 
 import { useEffect } from "react";
 import { useLocation } from "react-router";
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotifications } from "@/contexts/NotificationContext";
 import { NotificationType } from "@/enums/NotificationType";
 import { SETTINGS_PATH } from "@/consts/config";
 

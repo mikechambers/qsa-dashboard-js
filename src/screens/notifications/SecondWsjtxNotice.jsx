@@ -22,7 +22,7 @@
  */
 
 import { useEffect } from "react";
-import { useNotifications } from "@/hooks/useNotifications";
+import { useNotifications } from "@/contexts/NotificationContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { NotificationType } from "@/enums/NotificationType";
 

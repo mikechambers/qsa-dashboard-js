@@ -22,7 +22,7 @@
  */
 
 import { useSpotData } from "@/contexts/SpotDataContext";
-import { useRxSpotStatuses } from "@/hooks/useRxSpotStatuses";
+import { useRxSpotStatuses } from "@/contexts/RxSpotStatusContext";
 import { useShownRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
 

@@ -23,7 +23,7 @@
 
 import { useMemo } from "react";
 import { useSpotData } from "@/contexts/SpotDataContext";
-import { useRxSpotStatuses } from "@/hooks/useRxSpotStatuses";
+import { useRxSpotStatuses } from "@/contexts/RxSpotStatusContext";
 import { useShownTypes } from "@/hooks/useTypeFilter";
 import { getShownRxSpotStatuses } from "@/utils/rxSpotStatus";
 

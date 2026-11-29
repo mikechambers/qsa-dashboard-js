@@ -21,7 +21,13 @@
  * SOFTWARE.
  */
 
-import { createContext, useCallback, useContext, useState } from "react";
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useMemo,
+    useState,
+} from "react";
 import {
     NO_SELECTION,
     getSpotSequence,
@@ -75,19 +81,22 @@ export function SelectedSpotProvider({ children }) {
         [pin],
     );
 
+    const value = useMemo(
+        () => ({
+            selectedKey: selection.key,
+            pinned: selection.pinned,
+            selectedSpot,
+            hover,
+            pin,
+            unpin,
+            focus,
+            focusRequest,
+        }),
+        [selection, selectedSpot, hover, pin, unpin, focus, focusRequest],
+    );
+
     return (
-        <SelectedSpotContext.Provider
-            value={{
-                selectedKey: selection.key,
-                pinned: selection.pinned,
-                selectedSpot,
-                hover,
-                pin,
-                unpin,
-                focus,
-                focusRequest,
-            }}
-        >
+        <SelectedSpotContext.Provider value={value}>
             {children}
         </SelectedSpotContext.Provider>
     );

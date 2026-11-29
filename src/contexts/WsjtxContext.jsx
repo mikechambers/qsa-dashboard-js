@@ -21,7 +21,15 @@
  * SOFTWARE.
  */
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
 import {
@@ -178,31 +186,45 @@ export function WsjtxProvider({ children }) {
     }, [desktop, wsjtxEnabled, wsjtxAddress, wsjtxPort]);
 
     //forget everything heard so far
-    const clearRxSpots = () => {
+    const clearRxSpots = useCallback(() => {
         rxBatchRef.current = [];
         setRxSpotLog([]);
         setRxSpots([]);
-    };
+    }, []);
+
+    //try to listen again, after an error
+    const retry = useCallback(() => setAttempt((n) => n + 1), []);
+
+    const value = useMemo(
+        () => ({
+            //false in the web version or when turned off, so UI can hide
+            //itself
+            available: desktop && wsjtxEnabled,
+            error,
+            retry,
+            connected,
+            status,
+            ignored,
+            rxSpotLog,
+            rxSpots,
+            clearRxSpots,
+        }),
+        [
+            desktop,
+            wsjtxEnabled,
+            error,
+            retry,
+            connected,
+            status,
+            ignored,
+            rxSpotLog,
+            rxSpots,
+            clearRxSpots,
+        ],
+    );
 
     return (
-        <WsjtxContext.Provider
-            value={{
-                //false in the web version or when turned off, so UI can hide
-                //itself
-                available: desktop && wsjtxEnabled,
-                error,
-                //try to listen again, after an error
-                retry: () => setAttempt((n) => n + 1),
-                connected,
-                status,
-                ignored,
-                rxSpotLog,
-                rxSpots,
-                clearRxSpots,
-            }}
-        >
-            {children}
-        </WsjtxContext.Provider>
+        <WsjtxContext.Provider value={value}>{children}</WsjtxContext.Provider>
     );
 }
 

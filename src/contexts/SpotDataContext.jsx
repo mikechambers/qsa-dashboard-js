@@ -23,6 +23,7 @@
 
 import {
     createContext,
+    useCallback,
     useContext,
     useEffect,
     useRef,
@@ -116,12 +117,12 @@ export function SpotDataProvider({ children }) {
     //there is nothing to connect for until there is a callsign
     const hasCallsign = Boolean(activeCallsign);
 
-    const clearSpots = () => {
+    const clearSpots = useCallback(() => {
         txBatchRef.current = [];
         setRawTxSpots([]);
         rxBatchRef.current = [];
         setRxSpots([]);
-    };
+    }, []);
 
     const mostRecentTxSpot = useMemo(() => {
         return filteredTxSpots[0];
@@ -341,25 +342,43 @@ export function SpotDataProvider({ children }) {
         };
     }, [activeCallsign, usePskRx]);
 
+    const value = useMemo(
+        () => ({
+            txSpots,
+            clearSpots,
+            rxSpots,
+            home,
+            setHomeGrid,
+            filteredTxSpots,
+            ageTick,
+            filter,
+            setFilter,
+            status,
+            furthestTxSpot,
+            mostRecentTxSpot,
+            activeCallsign,
+            setActiveCallsign,
+        }),
+        [
+            txSpots,
+            clearSpots,
+            rxSpots,
+            home,
+            setHomeGrid,
+            filteredTxSpots,
+            ageTick,
+            filter,
+            setFilter,
+            status,
+            furthestTxSpot,
+            mostRecentTxSpot,
+            activeCallsign,
+            setActiveCallsign,
+        ],
+    );
+
     return (
-        <SpotDataContext.Provider
-            value={{
-                txSpots,
-                clearSpots,
-                rxSpots,
-                home,
-                setHomeGrid,
-                filteredTxSpots,
-                ageTick,
-                filter,
-                setFilter,
-                status,
-                furthestTxSpot,
-                mostRecentTxSpot,
-                activeCallsign,
-                setActiveCallsign,
-            }}
-        >
+        <SpotDataContext.Provider value={value}>
             {children}
         </SpotDataContext.Provider>
     );

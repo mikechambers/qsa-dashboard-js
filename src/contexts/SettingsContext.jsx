@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { UnitType } from "../enums/UnitType";
 import { TimeMode } from "../enums/TimeMode";
 import { DisplayMode } from "../enums/DisplayMode";
@@ -108,43 +108,80 @@ export function SettingsProvider({ children }) {
         DISPLAY_MAX_DISTANCE_DEFAULT,
     );
 
-    const settings = {
-        timeMode,
-        grid,
-        callsign,
-        wsjtxEnabled,
-        wsjtxAddress,
-        wsjtxPort,
-        unitType,
-        displayMode,
-        showGreyline,
-        showDistanceOverlay,
-        showDistanceRings,
-        demoMode,
-        showMaxDistance,
-        elevationValues,
-    };
+    const settings = useMemo(
+        () => ({
+            timeMode,
+            grid,
+            callsign,
+            wsjtxEnabled,
+            wsjtxAddress,
+            wsjtxPort,
+            unitType,
+            displayMode,
+            showGreyline,
+            showDistanceOverlay,
+            showDistanceRings,
+            demoMode,
+            showMaxDistance,
+            elevationValues,
+        }),
+        [
+            timeMode,
+            grid,
+            callsign,
+            wsjtxEnabled,
+            wsjtxAddress,
+            wsjtxPort,
+            unitType,
+            displayMode,
+            showGreyline,
+            showDistanceOverlay,
+            showDistanceRings,
+            demoMode,
+            showMaxDistance,
+            elevationValues,
+        ],
+    );
+
+    const value = useMemo(
+        () => ({
+            settings,
+            setCallsign,
+            setGrid,
+            setWsjtxEnabled,
+            setWsjtxAddress,
+            setWsjtxPort,
+            setUnitType,
+            setTimeMode,
+            setDisplayMode,
+            setShowGreyline,
+            setShowDistanceOverlay,
+            setShowDistanceRings,
+            setShowMaxDistance,
+            setElevationValues,
+            setDemoMode,
+        }),
+        [
+            settings,
+            setCallsign,
+            setGrid,
+            setWsjtxEnabled,
+            setWsjtxAddress,
+            setWsjtxPort,
+            setUnitType,
+            setTimeMode,
+            setDisplayMode,
+            setShowGreyline,
+            setShowDistanceOverlay,
+            setShowDistanceRings,
+            setShowMaxDistance,
+            setElevationValues,
+            setDemoMode,
+        ],
+    );
 
     return (
-        <SettingsContext.Provider
-            value={{
-                settings,
-                setCallsign,
-                setGrid,
-                setWsjtxEnabled,
-                setWsjtxAddress,
-                setWsjtxPort,
-                setUnitType,
-                setTimeMode,
-                setDisplayMode,
-                setShowGreyline,
-                setShowDistanceOverlay,
-                setShowDistanceRings,
-                setShowMaxDistance,
-                setElevationValues,
-                setDemoMode,
-            }}
-        >
+        <SettingsContext.Provider value={value}>
             {children}
         </SettingsContext.Provider>
     );

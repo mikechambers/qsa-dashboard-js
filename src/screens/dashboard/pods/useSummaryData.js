@@ -23,7 +23,7 @@
 
 import { useMemo } from "react";
 import { useSpotData } from "@/contexts/SpotDataContext";
-import { useRxSpotStatuses } from "@/hooks/useRxSpotStatuses";
+import { useRxSpotStatuses } from "@/contexts/RxSpotStatusContext";
 import { useFilteredRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
 import { ALL_CASES } from "@/consts";

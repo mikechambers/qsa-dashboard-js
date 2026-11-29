@@ -21,11 +21,10 @@
  * SOFTWARE.
  */
 
-import { useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { RX_STATUS_REFRESH_MS } from "@/consts/config";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { Band } from "@/enums/Band";
-import { RxSpotStatusContext } from "@/hooks/useRxSpotStatuses";
 import { useRxSpots } from "@/hooks/useRxSpots";
 import { useTick } from "@/hooks/useTick";
 import { useSpotData } from "@/contexts/SpotDataContext";
@@ -37,6 +36,8 @@ import {
 import { gridStore, withKnownGrid } from "@/utils/gridStore";
 import { withRxDistance } from "@/utils/spots";
 
+const RxSpotStatusContext = createContext([]);
+
 //works out the RX spot statuses, once for everything that shows them.
 //Must be inside SpotDataProvider and WsjtxProvider
 export function RxSpotStatusProvider({ children }) {
@@ -47,9 +48,7 @@ export function RxSpotStatusProvider({ children }) {
     //recalculate now and then so CQs expire and ages stay current
     const tick = useTick(RX_STATUS_REFRESH_MS, rxSpots.length > 0);
 
-    const band = status
-        ? Band.fromFrequency(status.dialFrequency)
-        : undefined;
+    const band = status ? Band.fromFrequency(status.dialFrequency) : undefined;
     const myCall = status?.deCall;
     const workingCall = getWorkingCall(status);
 
@@ -78,4 +77,9 @@ export function RxSpotStatusProvider({ children }) {
             {children}
         </RxSpotStatusContext.Provider>
     );
+}
+
+//every RX spot status, before any filters (see useFilteredRxSpotStatuses)
+export function useRxSpotStatuses() {
+    return useContext(RxSpotStatusContext);
 }

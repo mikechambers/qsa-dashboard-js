@@ -21,9 +21,15 @@
  * SOFTWARE.
  */
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 import { NotificationType } from "@/enums/NotificationType";
-import { NotificationContext } from "@/hooks/useNotifications";
 import { Notification } from "@/screens/notifications/Notification";
 import classes from "@/screens/notifications/Notification.module.css";
 import {
@@ -32,7 +38,28 @@ import {
     removeNotification,
 } from "@/utils/notificationList";
 
-//holds and draws the notifications. See useNotifications for how to show one.
+//shows notifications that slide up from the bottom, over whatever is on screen.
+//Use from anywhere inside NotificationProvider:
+//
+//  const { notify, dismiss } = useNotifications();
+//
+//  notify({
+//      id,           //optional. Replaces one with the same id
+//      type,         //NotificationType, info if not set
+//      title,
+//      message,
+//      showSettings, //true to have an Open Settings button
+//      showReload,   //true to have a Reload button
+//      persistent,   //true to have no close button
+//  }); //returns the id
+//
+//  dismiss(id); //for when it no longer applies
+//
+//Info closes itself. Warnings and errors stay until closed. One that the user
+//closes isn't shown again with the same id until the app restarts
+const NotificationContext = createContext(null);
+
+//holds and draws the notifications. See above for how to show one.
 //Must be inside MantineProvider and the router
 export function NotificationProvider({ children }) {
     const [notifications, setNotifications] = useState([]);
@@ -85,4 +112,8 @@ export function NotificationProvider({ children }) {
             </div>
         </NotificationContext.Provider>
     );
+}
+
+export function useNotifications() {
+    return useContext(NotificationContext);
 }

@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, useMemo } from "react";
 import {
     SHOW_CQ_DEFAULT,
     SHOW_FILTERS_DEFAULT,
@@ -79,29 +79,52 @@ export function AppStateProvider({ children }) {
 
     const [showCQ, setShowCQ] = usePersisted("showCQ", SHOW_CQ_DEFAULT);
 
-    const appState = {
-        showFilters,
-        showSpots,
-        showPods,
-        showSpotDetail,
-        showTx,
-        showRx,
-        showCQ,
-    };
+    const appState = useMemo(
+        () => ({
+            showFilters,
+            showSpots,
+            showPods,
+            showSpotDetail,
+            showTx,
+            showRx,
+            showCQ,
+        }),
+        [
+            showFilters,
+            showSpots,
+            showPods,
+            showSpotDetail,
+            showTx,
+            showRx,
+            showCQ,
+        ],
+    );
+
+    const value = useMemo(
+        () => ({
+            appState,
+            setShowFilters,
+            setShowSpots,
+            setShowPods,
+            setShowSpotDetail,
+            setShowTx,
+            setShowRx,
+            setShowCQ,
+        }),
+        [
+            appState,
+            setShowFilters,
+            setShowSpots,
+            setShowPods,
+            setShowSpotDetail,
+            setShowTx,
+            setShowRx,
+            setShowCQ,
+        ],
+    );
 
     return (
-        <AppStateContext.Provider
-            value={{
-                appState,
-                setShowFilters,
-                setShowSpots,
-                setShowPods,
-                setShowSpotDetail,
-                setShowTx,
-                setShowRx,
-                setShowCQ,
-            }}
-        >
+        <AppStateContext.Provider value={value}>
             {children}
         </AppStateContext.Provider>
     );
