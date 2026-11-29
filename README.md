@@ -178,24 +178,47 @@ You can hover over a spot in the table or on the map to select it, and its detai
 
 Connect the desktop app to WSJT-X to see the stations you are hearing, along with who hears you.
 
-#### Set up WSJT-X
+#### Choose direct or multicast
 
-In WSJT-X, open **Settings** > **Reporting**, and under **UDP Server**:
+- **Direct** (the default): the dashboard is the only program receiving from WSJT-X.
+- **Multicast**: the dashboard shares WSJT-X with other programs, such as a logger.
 
-- Note the server address and port. The defaults are `127.0.0.1` and `2237`.
-- Turn on **Accept UDP requests** if you want to reply to CQs from the dashboard.
+In both cases, the address and port must be the same in WSJT-X and in the dashboard. The WSJT-X settings are under **Settings** > **Reporting** > **UDP Server**. Turn on **Accept UDP requests** there if you want to reply to CQs from the dashboard.
+
+#### Direct
+
+| SETTING | WSJT-X | DASHBOARD |
+| ------: | ------ | --------- |
+| **Address** | **UDP Server**: `127.0.0.1` | **Address**: `127.0.0.1` |
+| **Port** | **UDP Server port number**: `2237` | **Port**: `2237` |
+
+If WSJT-X is on another computer, use the network address of the computer running the dashboard in both places, instead of `127.0.0.1`.
+
+Only one program can listen on a direct address and port. If another already is, the dashboard shows that the port is in use.
+
+#### Multicast
+
+Pick a multicast address, such as `239.255.0.1`, and use it everywhere.
+
+| SETTING | WSJT-X | DASHBOARD |
+| ------: | ------ | --------- |
+| **Address** | **UDP Server**: `239.255.0.1` | **Address**: `239.255.0.1` |
+| **Port** | **UDP Server port number**: `2237` | **Port**: `2237` |
+
+Also in WSJT-X:
+
+- **Outgoing interfaces**: select the loopback interface (such as `loopback_0`) if all of the programs are on the same computer. If any are on another computer, also select your Ethernet or Wi-Fi interface.
+- **Multicast TTL**: `1` keeps the messages on your local network.
+
+Set each of the other programs to the same address and port. For example, in [QLog](https://github.com/foldynl/QLog), open **Settings** > **Network**, and under **Wsjtx** turn on **Join Multicast**, set **Multicast Address** to `239.255.0.1` and **Port** to `2237`.
 
 #### Connect the dashboard
 
 1. Open **Settings** and select **WSJT-X**.
-2. Check that **Connect to WSJT-X** is on (it is by default).
-3. If you changed the address or port in WSJT-X, enter them and click **Update connection**.
+2. Turn on **Connect to WSJT-X** (it is off by default).
+3. If your address or port are not the defaults (`127.0.0.1` and `2237`), enter them and click **Update connection**.
 
-The status below the button shows **Connected** once messages arrive from WSJT-X.
-
-- **Same computer:** the default address, `127.0.0.1`, works.
-- **WSJT-X on another computer:** in the dashboard, enter the network address of the computer running the dashboard, and set the UDP server in WSJT-X to that same address.
-- **Sharing with other programs:** to use another program that listens to WSJT-X (such as a logger) at the same time, use a multicast address (for example `239.255.0.1`) in WSJT-X and in each program.
+The status below the button shows **Connected** once messages arrive from WSJT-X. If it stays on **Waiting for WSJT-X**, check that WSJT-X is running, that the address and port match, and that a firewall is not blocking the messages.
 
 #### What you will see
 
