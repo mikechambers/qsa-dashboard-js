@@ -21,6 +21,8 @@
  * SOFTWARE.
  */
 
+import { LocationSource } from "@/enums/LocationSource";
+
 //pairs up how a station hears us with how we hear them
 
 //if we don't know one of the bands (no radio connected), assume they match
@@ -61,7 +63,7 @@ export function getTheyHearYou({
         reports.push({
             snr: rxSpot.report,
             date: rxSpot.date,
-            source: "message",
+            source: LocationSource.MESSAGE,
         });
     }
 

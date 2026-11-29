@@ -43,6 +43,7 @@ import { ReplyButton } from "./ReplyButton";
 import { SpotCard } from "./SpotCard";
 
 import classes from "./SpotPopup.module.css";
+import { LocationSource } from "@/enums/LocationSource";
 
 const formatDetails = (grid, dxcc) =>
     [
@@ -68,7 +69,9 @@ const reportNote = (report) => {
     if (!report) return "No report of your signal yet";
 
     const source =
-        report.source === "message" ? "their message" : "PSK Reporter";
+        report.source === LocationSource.MESSAGE
+            ? "their message"
+            : "PSK Reporter";
 
     return `Their report of you: ${source}, ${timeAgo(report.date)}`;
 };
@@ -203,11 +206,7 @@ export const SpotPopup = ({
             title={open ? "Collapse" : "Expand"}
             onClick={() => onOpenChange(!open)}
         >
-            {open ? (
-                <IconChevronUp size={16} />
-            ) : (
-                <IconChevronDown size={16} />
-            )}
+            {open ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
         </ActionIcon>
     );
 

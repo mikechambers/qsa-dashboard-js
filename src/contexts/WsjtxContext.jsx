@@ -39,6 +39,7 @@ import {
 } from "@/consts/config";
 import { mergeRx } from "@/utils/rxSpotStatus";
 import { IS_DEV } from "@/consts";
+import { LocationSource } from "@/enums/LocationSource";
 
 const WsjtxContext = createContext(null);
 
@@ -94,7 +95,7 @@ export function WsjtxProvider({ children }) {
         const stopListening = listenToWsjtxSpots((message, spot) => {
             //not in release builds, as a busy band is a steady stream
             if (IS_DEV) {
-                if (spot) console.log("spot", spot.text, spot);
+                if (spot) console.log(LocationSource.SPOT, spot.text, spot);
                 else console.log("wsjtx", message);
             }
 

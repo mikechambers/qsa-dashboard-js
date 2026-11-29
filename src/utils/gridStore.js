@@ -25,6 +25,7 @@
 //and from PSK Reporter spots. Used to place a station whose latest message had
 //no grid. Kept in memory only
 
+import { LocationSource } from "@/enums/LocationSource";
 import { gridToLocation } from "./geo";
 import { isValidMaidenHeadGrid } from "./radio";
 
@@ -64,10 +65,16 @@ export function createGridStore() {
             const key = call?.toUpperCase();
 
             if (fromMessages.has(key)) {
-                return { grid: fromMessages.get(key), source: "history" };
+                return {
+                    grid: fromMessages.get(key),
+                    source: LocationSource.HISTORY,
+                };
             }
             if (fromSpots.has(key)) {
-                return { grid: fromSpots.get(key), source: "spot" };
+                return {
+                    grid: fromSpots.get(key),
+                    source: LocationSource.SPOT,
+                };
             }
         },
     };
@@ -81,13 +88,17 @@ export const gridStore = createGridStore();
 //have a longer one. Otherwise the same spot
 export function withKnownGrid(spot, grids) {
     const known =
-        spot.locationSource === "message"
-            ? { grid: spot.senderLocation?.grid, source: "message" }
+        spot.locationSource === LocationSource.MESSAGE
+            ? {
+                  grid: spot.senderLocation?.grid,
+                  source: LocationSource.MESSAGE,
+              }
             : grids.find(spot.senderCall);
     if (!known) return spot;
 
     const grid = grids.refine(spot.senderCall, known.grid);
-    if (known.source === "message" && grid === known.grid) return spot;
+    if (known.source === LocationSource.MESSAGE && grid === known.grid)
+        return spot;
 
     return spot.with({
         senderLocation: gridToLocation(grid),

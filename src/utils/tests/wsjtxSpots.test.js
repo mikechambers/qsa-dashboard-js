@@ -30,6 +30,7 @@ import {
 import { loadCallsignLookup } from "@/utils/callsignLookup";
 import { createGridStore } from "@/utils/gridStore";
 import { Band } from "@/enums/Band";
+import { LocationSource } from "@/enums/LocationSource";
 
 const status = {
     type: "status",
@@ -71,7 +72,7 @@ describe("createSpotBuilder", () => {
             frequency: 14_075_500,
             band: Band.B20M,
             mode: "FT8",
-            locationSource: "message",
+            locationSource: LocationSource.MESSAGE,
         });
         expect(d.senderDXCC.countryCode).toBeTruthy();
         expect(d.raw.message).toBe("CQ K1ABC FN42");
@@ -83,14 +84,14 @@ describe("createSpotBuilder", () => {
 
         expect(grids.find("K1ABC")).toEqual({
             grid: "FN42",
-            source: "history",
+            source: LocationSource.HISTORY,
         });
     });
 
     it("falls back to the country", () => {
         const d = setup().handle(decode("W6MSH DL2XYZ -10"));
 
-        expect(d.locationSource).toBe("country");
+        expect(d.locationSource).toBe(LocationSource.COUNTRY);
         expect(d.senderLocation.longitude).toBeGreaterThan(0);
     });
 

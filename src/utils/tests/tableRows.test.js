@@ -31,6 +31,7 @@ import {
     getTableRows,
     shortAge,
 } from "../tableRows";
+import { LocationSource } from "@/enums/LocationSource";
 
 const at = (seconds) => new Date(seconds * 1000);
 
@@ -78,7 +79,11 @@ describe("getTableRows", () => {
     });
 
     it("gives every row its own key", () => {
-        const rows = getTableRows(spots, rxSpotStatuses, show(true, true, true));
+        const rows = getTableRows(
+            spots,
+            rxSpotStatuses,
+            show(true, true, true),
+        );
         const keys = rows.map((r) => r.key);
         expect(new Set(keys).size).toBe(keys.length);
     });
@@ -106,7 +111,7 @@ describe("getTableRows", () => {
                         date: at(1),
                         senderDXCC: dxcc,
                         senderLocation: location,
-                        locationSource: "country",
+                        locationSource: LocationSource.COUNTRY,
                         snr: -9,
                         mode: "FT8",
                     },

@@ -33,6 +33,7 @@ import {
 import { CQ_EXPIRY_MS } from "@/consts/config";
 import { DecodeType } from "@/enums/DecodeType";
 import { SpotType } from "@/enums/SpotType";
+import { LocationSource } from "@/enums/LocationSource";
 
 const NOW = Date.UTC(2026, 0, 1, 12, 0, 0);
 
@@ -195,13 +196,22 @@ describe("isMappable", () => {
         const location = {};
 
         expect(
-            isMappable({ senderLocation: location, locationSource: "message" }),
+            isMappable({
+                senderLocation: location,
+                locationSource: LocationSource.MESSAGE,
+            }),
         ).toBe(true);
         expect(
-            isMappable({ senderLocation: location, locationSource: "history" }),
+            isMappable({
+                senderLocation: location,
+                locationSource: LocationSource.HISTORY,
+            }),
         ).toBe(true);
         expect(
-            isMappable({ senderLocation: location, locationSource: "country" }),
+            isMappable({
+                senderLocation: location,
+                locationSource: LocationSource.COUNTRY,
+            }),
         ).toBe(false);
         expect(isMappable({})).toBe(false);
     });

@@ -26,6 +26,7 @@
 
 import { CQ_EXPIRY_MS } from "@/consts/config";
 import { DecodeType } from "@/enums/DecodeType";
+import { LocationSource } from "@/enums/LocationSource";
 import { SpotType } from "@/enums/SpotType";
 
 //messages that end a contact, so aren't calling us
@@ -120,7 +121,8 @@ export function getRxSpotStatuses(
 //whether we know where an RX spot's station is. The middle of its country isn't
 //good enough to put it on the map
 export const isMappable = (spot) =>
-    Boolean(spot.senderLocation) && spot.locationSource !== "country";
+    Boolean(spot.senderLocation) &&
+    spot.locationSource !== LocationSource.COUNTRY;
 
 //the RX spot statuses to show, given the type filter ({ [SpotType]: boolean })
 export const getShownRxSpotStatuses = (rxSpotStatuses, show) =>

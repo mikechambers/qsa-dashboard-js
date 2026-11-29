@@ -32,6 +32,7 @@ import { getDXCCEntity, gridToLocation } from "./geo";
 import { createGridStore } from "./gridStore";
 import { isValidMaidenHeadGrid } from "./radio";
 import { parseWsjtxMessage } from "./wsjtxMessage";
+import { LocationSource } from "@/enums/LocationSource";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -109,14 +110,14 @@ export function createSpotBuilder({ grids = createGridStore() } = {}) {
             //where this message says they are, otherwise the middle of their
             //country. Grids from elsewhere are filled in later (gridStore)
             let location = toLocation(grid);
-            let locationSource = location && "message";
+            let locationSource = location && LocationSource.MESSAGE;
 
             if (!location && info?.lat !== undefined) {
                 location = new Location({
                     latitude: info.lat,
                     longitude: info.lon,
                 });
-                locationSource = "country";
+                locationSource = LocationSource.COUNTRY;
             }
 
             //our own grid, as set in WSJT-X

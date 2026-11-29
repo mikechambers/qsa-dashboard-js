@@ -23,6 +23,7 @@
 
 import { describe, expect, it } from "vitest";
 import { getTheyHearYou, getYouHearThem } from "../signalReports";
+import { LocationSource } from "@/enums/LocationSource";
 
 const at = (seconds) => new Date(Date.UTC(2026, 0, 1, 12, 0, seconds));
 
@@ -59,7 +60,10 @@ describe("signal reports", () => {
             rxSpots: [reply],
         });
 
-        expect(found).toMatchObject({ snr: -7, source: "message" });
+        expect(found).toMatchObject({
+            snr: -7,
+            source: LocationSource.MESSAGE,
+        });
     });
 
     it("does not pair readings from different bands", () => {
