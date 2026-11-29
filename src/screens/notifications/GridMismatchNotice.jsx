@@ -26,7 +26,7 @@ import { useNotifications } from "@/hooks/useNotifications";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { NotificationType } from "@/enums/NotificationType";
-import { gridsDiffer, normalizeMaidenHeadGrid } from "@/utils/radio";
+import { gridsDiffer, normalizeMaidenheadGrid } from "@/utils/radio";
 
 //warns when WSJT-X is set to a different grid than the app. Draws nothing
 //itself, and does nothing in the web version, which has no status from WSJT-X
@@ -36,8 +36,8 @@ export const GridMismatchNotice = () => {
     const { notify, dismiss } = useNotifications();
 
     const differ = gridsDiffer(settings.grid, status?.deGrid);
-    const ours = differ ? normalizeMaidenHeadGrid(settings.grid) : "";
-    const theirs = differ ? normalizeMaidenHeadGrid(status.deGrid) : "";
+    const ours = differ ? normalizeMaidenheadGrid(settings.grid) : "";
+    const theirs = differ ? normalizeMaidenheadGrid(status.deGrid) : "";
 
     useEffect(() => {
         if (!ours) return;

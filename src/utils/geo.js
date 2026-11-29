@@ -25,7 +25,7 @@ import Location from "@/models/Location";
 import { gridToLocation as libGridToLocation } from "@ham2k/lib-geo-tools";
 import { DXCC_BY_CODE } from "@ham2k/lib-dxcc-data";
 import { mulberry32Random } from "./math";
-import { normalizeMaidenHeadGrid } from "./radio";
+import { normalizeMaidenheadGrid } from "./radio";
 
 //size of grid based on grid length
 const CELL_SIZE = {
@@ -56,7 +56,7 @@ export const getJitteredCoordinates = (location, jitterSeed) => {
 };
 
 export const gridToLocation = function (grid) {
-    const g = normalizeMaidenHeadGrid(grid);
+    const g = normalizeMaidenheadGrid(grid);
     let [lat, long] = libGridToLocation(g);
 
     return new Location({ grid: g, latitude: lat, longitude: long });

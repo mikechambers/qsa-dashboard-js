@@ -31,9 +31,9 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { useAppState } from "@/contexts/AppStateContext";
 import {
     isValidCallsign,
-    isValidMaidenHeadGrid,
+    isValidMaidenheadGrid,
     normalizeCallsign,
-    normalizeMaidenHeadGrid,
+    normalizeMaidenheadGrid,
 } from "@/utils/radio";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { dashboardPath } from "@/utils/routes";
@@ -71,8 +71,8 @@ export default function DashboardScreen() {
     }
 
     let location;
-    if (grid && isValidMaidenHeadGrid(grid)) {
-        grid = normalizeMaidenHeadGrid(grid);
+    if (grid && isValidMaidenheadGrid(grid)) {
+        grid = normalizeMaidenheadGrid(grid);
         location = gridToLocation(grid);
     } else {
         grid = "";

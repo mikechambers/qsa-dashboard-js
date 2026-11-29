@@ -50,7 +50,7 @@ import { PLATFORM } from "@/utils/platform";
 import { mergeLateRx } from "@/utils/rxSpotStatus";
 import { addTxSpots, withTxDistance } from "@/utils/spots";
 import { gridToLocation } from "@/utils/geo";
-import { isValidMaidenHeadGrid } from "@/utils/radio";
+import { isValidMaidenheadGrid } from "@/utils/radio";
 
 //portable calls have a "." in place of "/" in topics
 const normalizeCall = (c) => c?.toUpperCase().replace(/\./g, "/");
@@ -70,7 +70,7 @@ export function SpotDataProvider({ children }) {
     const [homeGrid, setHomeGrid] = useState(settings.grid);
     const home = useMemo(
         () =>
-            homeGrid && isValidMaidenHeadGrid(homeGrid)
+            homeGrid && isValidMaidenheadGrid(homeGrid)
                 ? gridToLocation(homeGrid)
                 : undefined,
         [homeGrid],

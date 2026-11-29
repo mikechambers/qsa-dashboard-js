@@ -40,7 +40,7 @@ import {
 import { useForm } from "@mantine/form";
 import { useSettings } from "@/contexts/SettingsContext";
 
-import { isValidCallsign, isValidMaidenHeadGrid } from "@/utils/radio";
+import { isValidCallsign, isValidMaidenheadGrid } from "@/utils/radio";
 
 import { useNavigate, useSearchParams } from "react-router";
 import NavBar from "../nav/NavBar";
@@ -150,7 +150,7 @@ export default function ConfigScreen() {
                     return null;
                 }
 
-                let o = isValidMaidenHeadGrid(g);
+                let o = isValidMaidenheadGrid(g);
 
                 return o ? null : "Invalid Maidenhead Grid";
             },

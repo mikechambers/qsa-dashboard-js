@@ -24,7 +24,7 @@
 import { Group, Text, Paper, Title } from "@mantine/core";
 import { ConnectionStatusBadge } from "./ConnectionStatusBadge";
 
-import { normalizeCallsign, normalizeMaidenHeadGrid } from "@/utils/radio";
+import { normalizeCallsign, normalizeMaidenheadGrid } from "@/utils/radio";
 
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 
@@ -40,7 +40,7 @@ export const HeaderContainer = ({ callsign, grid }) => {
 
     //todo: maybe normalize when we save?
     const cs = normalizeCallsign(callsign);
-    const g = normalizeMaidenHeadGrid(grid);
+    const g = normalizeMaidenheadGrid(grid);
 
     const compact = breakpoint === Breakpoint.COMPACT;
 

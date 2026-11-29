@@ -27,7 +27,7 @@
 
 import { LocationSource } from "@/enums/LocationSource";
 import { gridToLocation } from "./geo";
-import { isValidMaidenHeadGrid } from "./radio";
+import { isValidMaidenheadGrid } from "./radio";
 
 export function createGridStore() {
     const fromMessages = new Map(); //callsign -> grid they sent over the air
@@ -36,7 +36,7 @@ export function createGridStore() {
     const add = (grids, call, grid) => {
         //spots can have longer grids than we need
         const g = grid?.slice(0, 6);
-        if (call && g && isValidMaidenHeadGrid(g)) {
+        if (call && g && isValidMaidenheadGrid(g)) {
             grids.set(call.toUpperCase(), g);
         }
     };

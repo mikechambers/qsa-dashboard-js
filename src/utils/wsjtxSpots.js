@@ -30,7 +30,7 @@ import { Band } from "@/enums/Band";
 import { Mode } from "@/enums/Mode";
 import { getDXCCEntity, gridToLocation } from "./geo";
 import { createGridStore } from "./gridStore";
-import { isValidMaidenHeadGrid } from "./radio";
+import { isValidMaidenheadGrid } from "./radio";
 import { parseWsjtxMessage } from "./wsjtxMessage";
 import { LocationSource } from "@/enums/LocationSource";
 
@@ -49,7 +49,7 @@ export function wsjtxTimeToDate(msSinceMidnight, now = new Date()) {
 }
 
 const toLocation = (grid) =>
-    grid && isValidMaidenHeadGrid(grid) ? gridToLocation(grid) : undefined;
+    grid && isValidMaidenheadGrid(grid) ? gridToLocation(grid) : undefined;
 
 //a spot that arrived before the first status from its WSJT-X is missing what
 //comes from the status. Returns a copy with it filled in, or the same spot if

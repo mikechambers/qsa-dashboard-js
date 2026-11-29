@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-export const normalizeMaidenHeadGrid = (grid) => {
+export const normalizeMaidenheadGrid = (grid) => {
     if (typeof grid !== "string") {
         //todo: should this return string or undefined?
         return "";
@@ -36,7 +36,7 @@ export const normalizeMaidenHeadGrid = (grid) => {
     return g.slice(0, 4) + g.slice(4).toLowerCase();
 };
 
-export const isValidMaidenHeadGrid = (grid) => {
+export const isValidMaidenheadGrid = (grid) => {
     //ai helped with the regex
     return /^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$/.test(grid);
 };
@@ -116,9 +116,9 @@ export const isValidGlobalCallsign = (callsign) => {
 //other is the same place if they agree as far as the shorter one goes. false if
 //either isn't a grid
 export const gridsDiffer = (a, b) => {
-    const [first, second] = [a, b].map(normalizeMaidenHeadGrid);
+    const [first, second] = [a, b].map(normalizeMaidenheadGrid);
 
-    if (![first, second].every(isValidMaidenHeadGrid)) return false;
+    if (![first, second].every(isValidMaidenheadGrid)) return false;
 
     return !first.startsWith(second) && !second.startsWith(first);
 };
