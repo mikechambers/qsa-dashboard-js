@@ -23,25 +23,13 @@
 
 import { Box, Group, Text } from "@mantine/core";
 import { timeAgo } from "@/utils/date";
+import { convertAndFormatCompactDistance } from "@/utils/view";
 import { getBandColorVar } from "./useBandFilter";
-import { UnitType } from "@/enums/UnitType";
-import { kilometersToMiles } from "@/utils/geo";
 
 import classes from "./BandsPod.module.css";
 
 //1234 spots becomes 1.2k
 const compactCount = (n) => (n >= 1000 ? `${(n / 1000).toFixed(1)}k` : `${n}`);
-
-//12,649 km becomes 12.6k
-const compactDistance = (km, unitType) => {
-    const miles = unitType === UnitType.IMPERIAL;
-    const v = miles ? kilometersToMiles(km) : km;
-
-    return {
-        text: v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)}`,
-        unit: miles ? "mi" : "km",
-    };
-};
 
 //one band in the bands pod
 export const BandTile = ({
@@ -54,7 +42,7 @@ export const BandTile = ({
 }) => {
     const color = getBandColorVar(stat.band);
     const snr = Math.round(stat.snrTotal / stat.count);
-    const furthest = compactDistance(stat.furthest, unitType);
+    const furthest = convertAndFormatCompactDistance(stat.furthest, unitType);
     //TX spots are their report of us and RX spots ours of them, so there is
     //no one average for a mix of the two
     const mixed = stat.txCount > 0 && stat.txCount < stat.count;
@@ -83,7 +71,7 @@ export const BandTile = ({
                 "--band-color": color,
                 lineHeight: 1.15,
             }}
-            title={`${stat.band.toLowerCase()}: ${stat.count} spots, latest ${ago === "now" ? "now" : `${ago} ago`},${average} furthest ${furthest.text} ${furthest.unit}`}
+            title={`${stat.band.toLowerCase()}: ${stat.count} spots, latest ${ago === "now" ? "now" : `${ago} ago`},${average} furthest ${furthest.d} ${furthest.unit}`}
         >
             <Group gap={4} wrap="nowrap">
                 <Box
@@ -115,7 +103,7 @@ export const BandTile = ({
                 mt={2}
                 style={{ whiteSpace: "nowrap" }}
             >
-                {furthest.text} {furthest.unit}
+                {furthest.d} {furthest.unit}
             </Text>
         </Box>
     );

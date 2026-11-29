@@ -22,7 +22,7 @@
  */
 
 import { UnitType } from "@/enums/UnitType";
-import { kilometersToMiles } from "@/utils/geo";
+import { kilometersToMiles, milesToKilometers } from "@/utils/geo";
 import { TimeMode } from "../enums/TimeMode";
 import { SignalColor } from "../enums/SignalColor";
 
@@ -34,12 +34,32 @@ export const formatNumber = (n) => {
     return distanceFormatter.format(n);
 };
 
-export const convertAndFormatDistance = (km, unitType) => {
-    const miles = unitType === UnitType.IMPERIAL;
+//a distance in km, in the units being shown
+export const toDistanceUnit = (km, unitType) =>
+    unitType === UnitType.IMPERIAL ? kilometersToMiles(km) : km;
 
-    const d = formatNumber(miles ? kilometersToMiles(km) : km);
+//a distance in the units being shown, back in km
+export const fromDistanceUnit = (distance, unitType) =>
+    unitType === UnitType.IMPERIAL ? milesToKilometers(distance) : distance;
 
-    return { d, unit: miles ? "mi" : "km" };
+//the short unit name ("km" or "mi")
+export const getDistanceUnit = (unitType) =>
+    UnitType.getDistanceUnit(unitType) ?? "km";
+
+//12649 km becomes { d: "12,649", unit: "km" }
+export const convertAndFormatDistance = (km, unitType) => ({
+    d: formatNumber(toDistanceUnit(km, unitType)),
+    unit: getDistanceUnit(unitType),
+});
+
+//for tight spaces: 12649 km becomes { d: "12.6k", unit: "km" }
+export const convertAndFormatCompactDistance = (km, unitType) => {
+    const v = toDistanceUnit(km, unitType);
+
+    return {
+        d: v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${Math.round(v)}`,
+        unit: getDistanceUnit(unitType),
+    };
 };
 
 export const formatFrequency = (frequencyHz) => {

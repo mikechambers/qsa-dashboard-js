@@ -27,7 +27,7 @@ import { SignalColor } from "@/enums/SignalColor";
 import { UnitType } from "@/enums/UnitType";
 import { PodChartBase } from "./PodChartBase";
 
-import { kilometersToMiles } from "@/utils/geo";
+import { convertAndFormatDistance, toDistanceUnit } from "@/utils/view";
 
 import { BarChart } from "@mantine/charts";
 import { Box, Group, Stack, Text } from "@mantine/core";
@@ -39,10 +39,6 @@ const AXIS_WIDTH = 26;
 const SIDE_PAD = 4;
 const BAR_WIDTH = 5;
 
-const UNIT_LABEL = {
-    [UnitType.METRIC]: "km",
-    [UnitType.IMPERIAL]: "mi",
-};
 const HEADROOM = 1.1;
 const MIN_SCALE = 30; // smallest top-of-scale, so a near-empty chart doesnt look weird
 
@@ -64,11 +60,11 @@ export const DistanceSNRChartPod = ({
 }) => {
     const snrColor = (snr) => SignalColor.getColorForSNR(snr);
 
-    const toUnit = (km) =>
-        unitType === UnitType.IMPERIAL ? kilometersToMiles(km) : km;
-    const unit = UNIT_LABEL[unitType];
-    const fmtDist = (km) =>
-        `${Math.round(toUnit(km)).toLocaleString()} ${unit}`;
+    const toUnit = (km) => toDistanceUnit(km, unitType);
+    const fmtDist = (km) => {
+        const { d, unit } = convertAndFormatDistance(km, unitType);
+        return `${d} ${unit}`;
+    };
 
     const data = intervals.map((d, i) => ({
         minute: i,

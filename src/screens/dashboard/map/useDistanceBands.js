@@ -24,8 +24,12 @@
 import { useEffect } from "react";
 import circle from "@turf/circle";
 import { UnitType } from "@/enums/UnitType";
-import { milesToKilometers } from "@/utils/geo";
-import { convertAndFormatDistance, formatNumber } from "@/utils/view";
+import {
+    convertAndFormatDistance,
+    formatNumber,
+    fromDistanceUnit,
+    getDistanceUnit,
+} from "@/utils/view";
 import {
     DISTANCE_LABEL_FONT,
     DISTANCE_LABEL_LAYER,
@@ -152,8 +156,8 @@ export const useDistanceBands = (
     showRings,
     showMax,
 ) => {
-    const distances = RING_DISTANCES[unitType] ?? RING_DISTANCES.IMPERIAL;
-    const units = UnitType.getDistanceUnit(unitType, false) ?? "miles";
+    const distances = RING_DISTANCES[unitType] ?? RING_DISTANCES.METRIC;
+    const units = UnitType.getDistanceUnit(unitType, false) ?? "kilometers";
 
     //set up the layers once the map is ready.
     useEffect(() => {
@@ -343,15 +347,13 @@ export const useDistanceBands = (
             return;
         }
 
-        const unitLabel = UnitType.getDistanceUnit(unitType) ?? "mi";
-        const toKm =
-            unitType === UnitType.METRIC ? (d) => d : milesToKilometers;
+        const unitLabel = getDistanceUnit(unitType);
 
         const features = showRings
             ? distances.map((distance) =>
                   labelFeature(
                       location.coordinates,
-                      toKm(distance),
+                      fromDistanceUnit(distance, unitType),
                       `${formatNumber(distance)} ${unitLabel}`,
                       "ring",
                   ),

@@ -43,7 +43,11 @@ import { useSettings } from "../../../contexts/SettingsContext";
 import { useAppState } from "../../../contexts/AppStateContext";
 import { UnitType } from "../../../enums/UnitType";
 import { IconChevronUp } from "@tabler/icons-react";
-import { kilometersToMiles, milesToKilometers } from "@/utils/geo";
+import {
+    fromDistanceUnit,
+    getDistanceUnit,
+    toDistanceUnit,
+} from "@/utils/view";
 import { AGE_FILTER_MINUTES, MIN_SNR } from "@/consts/config";
 import { useFilterCounts } from "@/hooks/useFilterCounts";
 import { FilterIcon } from "./FilterIcon";
@@ -84,21 +88,18 @@ export const SpotFilterView = () => {
                   { value: 12000, label: "12k" },
               ];
 
-    const distanceAbbreviation =
-        settings.unitType == UnitType.METRIC ? "km" : "mi";
+    const distanceAbbreviation = getDistanceUnit(settings.unitType);
 
-    const setDistanceFilter = (value) => {
-        let v =
-            settings.unitType == UnitType.METRIC
-                ? value
-                : milesToKilometers(value);
-        setFilter(filter.with({ distance: v }));
-    };
+    const setDistanceFilter = (value) =>
+        setFilter(
+            filter.with({
+                distance: fromDistanceUnit(value, settings.unitType),
+            }),
+        );
 
-    const sliderDistance =
-        settings.unitType == UnitType.METRIC
-            ? filter.distance
-            : Math.round(kilometersToMiles(filter.distance));
+    const sliderDistance = Math.round(
+        toDistanceUnit(filter.distance, settings.unitType),
+    );
     const isFiltered = shown !== total;
     return (
         <Paper withBorder>

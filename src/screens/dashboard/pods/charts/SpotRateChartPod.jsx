@@ -26,7 +26,7 @@ import { useId } from "react";
 import { ChartTooltip } from "./ChartTooltip";
 import { SignalColor } from "@/enums/SignalColor";
 import { UnitType } from "@/enums/UnitType";
-import { kilometersToMiles } from "@/utils/geo";
+import { convertAndFormatDistance } from "@/utils/view";
 
 import { AreaChart } from "@mantine/charts";
 import { Box, Group, Stack, Text } from "@mantine/core";
@@ -44,10 +44,6 @@ const STROKE_WIDTH = 4;
 
 const TICK = { fontSize: 10, fill: "var(--mantine-color-dimmed)" };
 
-const UNIT_LABEL = {
-    [UnitType.METRIC]: "km",
-    [UnitType.IMPERIAL]: "mi",
-};
 
 const fmtSnr = (snr) => `${Math.round(snr)} dB`;
 
@@ -91,10 +87,10 @@ export const SpotRateChartPod = ({ intervals, unitType = UnitType.METRIC }) => {
     const maxY = Math.max(MIN_SCALE, Math.ceil(peak / 3) * 3);
     const ticks = [0, maxY / 3, (maxY * 2) / 3, maxY];
 
-    const toUnit = (km) =>
-        unitType === UnitType.IMPERIAL ? kilometersToMiles(km) : km;
-    const fmtDist = (km) =>
-        `${Math.round(toUnit(km)).toLocaleString()} ${UNIT_LABEL[unitType]}`;
+    const fmtDist = (km) => {
+        const { d, unit } = convertAndFormatDistance(km, unitType);
+        return `${d} ${unit}`;
+    };
 
     const whenLabel = (i) =>
         i === n - 1 ? "this minute" : `${n - 1 - i} min ago`;
