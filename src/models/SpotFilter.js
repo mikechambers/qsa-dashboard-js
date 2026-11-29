@@ -59,8 +59,11 @@ export class SpotFilter {
         );
     }
 
-    //whether the other station of a spot or decode passes
-    matches({ call, band, mode, snr, distance, date }, now = Date.now()) {
+    //whether a spot passes. call is the other station's: the receiver of a
+    //seen spot, the sender of a heard one
+    matches(spot, call, now = Date.now()) {
+        const { band, mode, snr, distance, date } = spot;
+
         //trimmed here rather than as it is typed
         const c = this.callsign?.trim().toUpperCase();
         if (c) {
@@ -96,32 +99,19 @@ export class SpotFilter {
         return true;
     }
 
-    //stations is from getActiveStations
-    filterStations(stations, now = Date.now()) {
-        //listed one by one, as spreading a spot would leave out its date
-        return stations.filter(({ spot }) => {
-            const { senderCall, band, mode, snr, distance, date } = spot;
-            return this.matches(
-                { call: senderCall, band, mode, snr, distance, date },
-                now,
-            );
-        });
+    //stations we have heard, from getActiveStations
+    filterHeard(stations, now = Date.now()) {
+        return stations.filter(({ spot }) =>
+            this.matches(spot, spot.senderCall, now),
+        );
     }
 
-    filter(spots, now = Date.now()) {
+    //spots of stations that heard us
+    filterSeen(spots, now = Date.now()) {
         let hash = new Set();
 
         return spots.filter((spot) => {
-            const { receiverCall, band, mode, snr, distance, date } = spot;
-            const station = {
-                call: receiverCall,
-                band,
-                mode,
-                snr,
-                distance,
-                date,
-            };
-            if (!this.matches(station, now)) return false;
+            if (!this.matches(spot, spot.receiverCall, now)) return false;
 
             if (this.skipDuplicates) {
                 const key = `${spot.receiverCall}|${spot.band}|${spot.mode}`;

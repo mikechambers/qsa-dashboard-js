@@ -111,7 +111,7 @@ export function SpotDataProvider({ children }) {
     }, [filteringByAge]);
 
     const filteredSeenSpots = useMemo(
-        () => filter.filter(seenSpots),
+        () => filter.filterSeen(seenSpots),
         [filter, seenSpots, ageTick],
     );
 

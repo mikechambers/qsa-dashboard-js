@@ -38,7 +38,7 @@ export const useSummaryData = () => {
     //the bands ignore the band filter, so the other bands stay visible
     //(and clickable) while one is selected
     const bandSpots = useMemo(
-        () => filter.with({ band: ALL_CASES }).filter(seenSpots),
+        () => filter.with({ band: ALL_CASES }).filterSeen(seenSpots),
         [filter, seenSpots, ageTick],
     );
 
@@ -48,7 +48,7 @@ export const useSummaryData = () => {
     //as for spots, the bands ignore the band filter
     const bandStations = filter
         .with({ band: ALL_CASES })
-        .filterStations(useActiveStations());
+        .filterHeard(useActiveStations());
     const bandRows = getTableRows(bandSpots, bandStations, show);
 
     //the summary is of the same rows as the table

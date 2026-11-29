@@ -32,7 +32,7 @@ export function useFilteredStations() {
     const stations = useActiveStations();
     const { filter } = useSpotData();
 
-    return useMemo(() => filter.filterStations(stations), [filter, stations]);
+    return useMemo(() => filter.filterHeard(stations), [filter, stations]);
 }
 
 //the stations that pass all the filters
