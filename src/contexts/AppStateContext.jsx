@@ -22,7 +22,6 @@
  */
 
 import { createContext, useContext } from "react";
-import { useLocalStorage } from "@mantine/hooks";
 import {
     SHOW_CQ_DEFAULT,
     SHOW_FILTERS_DEFAULT,
@@ -33,7 +32,7 @@ import {
     SHOW_SPOT_DETAIL_DEFAULT,
     SHOW_TX_DEFAULT,
 } from "@/consts/appState";
-import { getStorageKey } from "@/utils/storage";
+import { usePersisted } from "@/hooks/usePersisted";
 import { Breakpoint } from "@/enums/Breakpoint";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 
@@ -45,60 +44,40 @@ export function AppStateProvider({ children }) {
     //filters are remembered separately on phones, where they start closed
     const isPhone = useBreakpoint() === Breakpoint.COMPACT;
 
-    const [showFiltersLarge, setShowFiltersLarge] = useLocalStorage({
-        key: getStorageKey("showFilters"),
-        defaultValue: SHOW_FILTERS_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showFiltersLarge, setShowFiltersLarge] = usePersisted(
+        "showFilters",
+        SHOW_FILTERS_DEFAULT,
+    );
 
-    const [showFiltersPhone, setShowFiltersPhone] = useLocalStorage({
-        key: getStorageKey("showFiltersPhone"),
-        defaultValue: SHOW_FILTERS_PHONE_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showFiltersPhone, setShowFiltersPhone] = usePersisted(
+        "showFiltersPhone",
+        SHOW_FILTERS_PHONE_DEFAULT,
+    );
 
     const showFilters = isPhone ? showFiltersPhone : showFiltersLarge;
     const setShowFilters = isPhone ? setShowFiltersPhone : setShowFiltersLarge;
 
     //spots table open, or collapsed to a tab
-    const [showSpots, setShowSpots] = useLocalStorage({
-        key: getStorageKey("showSpots"),
-        defaultValue: SHOW_SPOTS_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showSpots, setShowSpots] = usePersisted(
+        "showSpots",
+        SHOW_SPOTS_DEFAULT,
+    );
 
     //pods above the map open, or collapsed to a bar
-    const [showPods, setShowPods] = useLocalStorage({
-        key: getStorageKey("showPods"),
-        defaultValue: SHOW_PODS_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showPods, setShowPods] = usePersisted("showPods", SHOW_PODS_DEFAULT);
 
     //spot detail card on the map, expanded or collapsed
-    const [showSpotDetail, setShowSpotDetail] = useLocalStorage({
-        key: getStorageKey("showSpotDetail"),
-        defaultValue: SHOW_SPOT_DETAIL_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showSpotDetail, setShowSpotDetail] = usePersisted(
+        "showSpotDetail",
+        SHOW_SPOT_DETAIL_DEFAULT,
+    );
 
     //which markers are on the map
-    const [showTx, setShowTx] = useLocalStorage({
-        key: getStorageKey("showTx"),
-        defaultValue: SHOW_TX_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showTx, setShowTx] = usePersisted("showTx", SHOW_TX_DEFAULT);
 
-    const [showRx, setShowRx] = useLocalStorage({
-        key: getStorageKey("showRx"),
-        defaultValue: SHOW_RX_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showRx, setShowRx] = usePersisted("showRx", SHOW_RX_DEFAULT);
 
-    const [showCQ, setShowCQ] = useLocalStorage({
-        key: getStorageKey("showCQ"),
-        defaultValue: SHOW_CQ_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showCQ, setShowCQ] = usePersisted("showCQ", SHOW_CQ_DEFAULT);
 
     const appState = {
         showFilters,

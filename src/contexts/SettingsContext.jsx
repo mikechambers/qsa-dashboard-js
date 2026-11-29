@@ -22,7 +22,6 @@
  */
 
 import { createContext, useContext } from "react";
-import { useLocalStorage } from "@mantine/hooks";
 import { UnitType } from "../enums/UnitType";
 import { TimeMode } from "../enums/TimeMode";
 import { DisplayMode } from "../enums/DisplayMode";
@@ -44,96 +43,70 @@ import {
     WSJTX_ENABLED_DEFAULT,
     WSJTX_PORT_DEFAULT,
 } from "@/consts/settings";
-import { getStorageKey } from "@/utils/storage";
+import { usePersisted } from "@/hooks/usePersisted";
 
 const SettingsContext = createContext(null);
 
 export function SettingsProvider({ children }) {
-    const [callsign, setCallsign] = useLocalStorage({
-        key: getStorageKey("callsign"),
-        defaultValue: CALLSIGN_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [callsign, setCallsign] = usePersisted("callsign", CALLSIGN_DEFAULT);
 
-    const [grid, setGrid] = useLocalStorage({
-        key: getStorageKey("grid"),
-        defaultValue: GRID_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [grid, setGrid] = usePersisted("grid", GRID_DEFAULT);
 
     //the connection to WSJT-X. Desktop only
-    const [wsjtxEnabled, setWsjtxEnabled] = useLocalStorage({
-        key: getStorageKey("wsjtxEnabled"),
-        defaultValue: WSJTX_ENABLED_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [wsjtxEnabled, setWsjtxEnabled] = usePersisted(
+        "wsjtxEnabled",
+        WSJTX_ENABLED_DEFAULT,
+    );
 
-    const [wsjtxAddress, setWsjtxAddress] = useLocalStorage({
-        key: getStorageKey("wsjtxAddress"),
-        defaultValue: WSJTX_ADDRESS_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [wsjtxAddress, setWsjtxAddress] = usePersisted(
+        "wsjtxAddress",
+        WSJTX_ADDRESS_DEFAULT,
+    );
 
-    const [wsjtxPort, setWsjtxPort] = useLocalStorage({
-        key: getStorageKey("wsjtxPort"),
-        defaultValue: WSJTX_PORT_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [wsjtxPort, setWsjtxPort] = usePersisted(
+        "wsjtxPort",
+        WSJTX_PORT_DEFAULT,
+    );
 
-    const [unitType, setUnitType] = useLocalStorage({
-        key: getStorageKey("unitType"),
-        defaultValue: UNIT_TYPE_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [unitType, setUnitType] = usePersisted("unitType", UNIT_TYPE_DEFAULT);
 
-    const [timeMode, setTimeMode] = useLocalStorage({
-        key: getStorageKey("timeMode"),
-        defaultValue: TIME_MODE_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [timeMode, setTimeMode] = usePersisted("timeMode", TIME_MODE_DEFAULT);
 
-    const [displayMode, setDisplayMode] = useLocalStorage({
-        key: getStorageKey("displayMode"),
-        defaultValue: DISPLAY_MODE_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [displayMode, setDisplayMode] = usePersisted(
+        "displayMode",
+        DISPLAY_MODE_DEFAULT,
+    );
 
-    const [showGreyline, setShowGreyline] = useLocalStorage({
-        key: getStorageKey("showGreyline"),
-        defaultValue: GREYLINE_ENABLED_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showGreyline, setShowGreyline] = usePersisted(
+        "showGreyline",
+        GREYLINE_ENABLED_DEFAULT,
+    );
 
-    const [elevationValues, setElevationValues] = useLocalStorage({
-        key: getStorageKey("elevationValues"),
-        defaultValue: GREYLINE_ELEVATION_VALUES_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [elevationValues, setElevationValues] = usePersisted(
+        "elevationValues",
+        GREYLINE_ELEVATION_VALUES_DEFAULT,
+    );
 
-    const [demoMode, setDemoMode] = useLocalStorage({
-        key: getStorageKey("demoMode"),
-        defaultValue: DEMO_MODE_ENABLED_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [demoMode, setDemoMode] = usePersisted(
+        "demoMode",
+        DEMO_MODE_ENABLED_DEFAULT,
+    );
 
     //master switch for the distance rings, plus one for each kind of ring
-    const [showDistanceOverlay, setShowDistanceOverlay] = useLocalStorage({
-        key: getStorageKey("showDistanceOverlay"),
-        defaultValue: DISTANCE_OVERLAY_ENABLED_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showDistanceOverlay, setShowDistanceOverlay] = usePersisted(
+        "showDistanceOverlay",
+        DISTANCE_OVERLAY_ENABLED_DEFAULT,
+    );
 
-    const [showDistanceRings, setShowDistanceRings] = useLocalStorage({
-        key: getStorageKey("showDistanceRings"),
-        defaultValue: DISTANCE_RINGS_ENABLED_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showDistanceRings, setShowDistanceRings] = usePersisted(
+        "showDistanceRings",
+        DISTANCE_RINGS_ENABLED_DEFAULT,
+    );
 
-    const [showMaxDistance, setShowMaxDistance] = useLocalStorage({
-        key: getStorageKey("showMaxDistance"),
-        defaultValue: DISPLAY_MAX_DISTANCE_DEFAULT,
-        getInitialValueInEffect: false,
-    });
+    const [showMaxDistance, setShowMaxDistance] = usePersisted(
+        "showMaxDistance",
+        DISPLAY_MAX_DISTANCE_DEFAULT,
+    );
 
     const settings = {
         timeMode,
