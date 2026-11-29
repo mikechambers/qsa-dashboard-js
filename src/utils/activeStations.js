@@ -25,11 +25,11 @@
 //calling us or being worked right now
 
 import { CQ_EXPIRY_MS } from "@/consts/config";
-import { DecodeKind } from "@/enums/DecodeKind";
+import { DecodeType } from "@/enums/DecodeType";
 import { StationType } from "@/enums/StationType";
 
 //messages that end a contact, so aren't calling us
-const SIGN_OFFS = [DecodeKind.RR73, DecodeKind.SEVENTY_THREE];
+const SIGN_OFFS = [DecodeType.RR73, DecodeType.SEVENTY_THREE];
 
 //whether the next thing WSJT-X will send is a CQ
 export const isCallingCq = (status) => /^CQ\b/.test(status.txMessage ?? "");
@@ -100,7 +100,7 @@ export function getActiveStations(
 
         stations.push({
             type:
-                recent && spot.kind === DecodeKind.CQ
+                recent && spot.decodeType === DecodeType.CQ
                     ? StationType.CQ
                     : StationType.HEARD,
             spot,
@@ -109,7 +109,7 @@ export function getActiveStations(
                 !working &&
                 Boolean(myCall) &&
                 spot.toCall === myCall &&
-                !SIGN_OFFS.includes(spot.kind),
+                !SIGN_OFFS.includes(spot.decodeType),
             working,
         });
     }

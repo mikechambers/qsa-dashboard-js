@@ -29,7 +29,7 @@ import Spot from "./Spot";
 //stamped on it (a recording played back has the original time).
 //
 //As well as what is on a Spot, it has:
-//  kind (DecodeKind), toCall, cqModifier
+//  decodeType (DecodeType), toCall, cqModifier
 //  report: SNR in the message, for report messages
 //  text: the message as decoded
 //  lowConfidence

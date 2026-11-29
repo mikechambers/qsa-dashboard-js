@@ -31,14 +31,14 @@ import {
     mergeLateHeard,
 } from "../activeStations";
 import { CQ_EXPIRY_MS } from "@/consts/config";
-import { DecodeKind } from "@/enums/DecodeKind";
+import { DecodeType } from "@/enums/DecodeType";
 import { StationType } from "@/enums/StationType";
 
 const NOW = Date.UTC(2026, 0, 1, 12, 0, 0);
 
 const decode = (values) => ({
     senderCall: "K1ABC",
-    kind: DecodeKind.CQ,
+    decodeType: DecodeType.CQ,
     band: "20M",
     date: new Date(NOW),
     ...values,
@@ -59,7 +59,7 @@ describe("getActiveStations", () => {
             decode(),
             decode({
                 senderCall: "DL2XYZ",
-                kind: DecodeKind.REPORT,
+                decodeType: DecodeType.REPORT,
                 toCall: "N1XYZ",
             }),
         ];
@@ -71,12 +71,12 @@ describe("getActiveStations", () => {
     });
 
     it("marks stations calling us, until they sign off", () => {
-        const to = (senderCall, kind) =>
-            decode({ senderCall, kind, toCall: "W6MSH" });
+        const to = (senderCall, decodeType) =>
+            decode({ senderCall, decodeType, toCall: "W6MSH" });
         const decodes = [
-            to("DL2XYZ", DecodeKind.GRID),
-            to("G4ABC", DecodeKind.SEVENTY_THREE),
-            to("F5ABC", DecodeKind.RR73),
+            to("DL2XYZ", DecodeType.GRID),
+            to("G4ABC", DecodeType.SEVENTY_THREE),
+            to("F5ABC", DecodeType.RR73),
         ];
         const flags = getActiveStations(decodes, {
             now: NOW,
@@ -89,7 +89,7 @@ describe("getActiveStations", () => {
     it("marks the station being worked, and keeps it if it fades", () => {
         const old = decode({
             toCall: "W6MSH",
-            kind: DecodeKind.REPORT,
+            decodeType: DecodeType.REPORT,
             date: new Date(NOW - CQ_EXPIRY_MS - 1),
         });
         const [station] = getActiveStations([old], {
@@ -103,7 +103,7 @@ describe("getActiveStations", () => {
 
     it("uses only the latest thing a station said", () => {
         const decodes = [
-            decode({ kind: DecodeKind.REPORT, toCall: "N1XYZ" }),
+            decode({ decodeType: DecodeType.REPORT, toCall: "N1XYZ" }),
             decode(),
         ];
 
@@ -131,7 +131,7 @@ describe("getActiveStations", () => {
 
     it("stops showing an old call to us as calling you", () => {
         const old = decode({
-            kind: DecodeKind.GRID,
+            decodeType: DecodeType.GRID,
             toCall: "W6MSH",
             date: new Date(NOW - CQ_EXPIRY_MS - 1),
         });

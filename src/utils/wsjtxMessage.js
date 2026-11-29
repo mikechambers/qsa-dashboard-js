@@ -24,7 +24,7 @@
 //step 1: turn the text of a decoded message into its parts. No outside
 //context is used here, so this is easy to test.
 
-import { DecodeKind } from "@/enums/DecodeKind";
+import { DecodeType } from "@/enums/DecodeType";
 
 const GRID = /^[A-R]{2}[0-9]{2}$/;
 const REPORT = /^[+-][0-9]{2}$/;
@@ -48,27 +48,27 @@ const readCall = (token = "") => {
 
 //what follows the two callsigns
 const readExtra = (extra) => {
-    if (extra === undefined) return { kind: DecodeKind.CALL };
-    if (extra === "RRR") return { kind: DecodeKind.RRR };
+    if (extra === undefined) return { decodeType: DecodeType.CALL };
+    if (extra === "RRR") return { decodeType: DecodeType.RRR };
     //must be checked before GRID, as RR73 also looks like a grid
-    if (extra === "RR73") return { kind: DecodeKind.RR73 };
-    if (extra === "73") return { kind: DecodeKind.SEVENTY_THREE };
-    if (GRID.test(extra)) return { kind: DecodeKind.GRID, grid: extra };
+    if (extra === "RR73") return { decodeType: DecodeType.RR73 };
+    if (extra === "73") return { decodeType: DecodeType.SEVENTY_THREE };
+    if (GRID.test(extra)) return { decodeType: DecodeType.GRID, grid: extra };
     if (REPORT.test(extra)) {
-        return { kind: DecodeKind.REPORT, report: Number(extra) };
+        return { decodeType: DecodeType.REPORT, report: Number(extra) };
     }
     if (ROGER_REPORT.test(extra)) {
         return {
-            kind: DecodeKind.ROGER_REPORT,
+            decodeType: DecodeType.ROGER_REPORT,
             report: Number(extra.slice(1)),
         };
     }
 };
 
-//returns { kind, from, to, cqModifier, grid, report }
+//returns { decodeType, from, to, cqModifier, grid, report }
 //from is the station that transmitted
 export function parseWsjtxMessage(text = "") {
-    const unknown = { kind: DecodeKind.UNKNOWN };
+    const unknown = { decodeType: DecodeType.UNKNOWN };
 
     //WSJT-X can append decoder notes such as "a1" or "? a2"
     const tokens = text
@@ -95,7 +95,12 @@ export function parseWsjtxMessage(text = "") {
             return unknown;
         }
 
-        return { kind: DecodeKind.CQ, from: sender.call, cqModifier, grid };
+        return {
+            decodeType: DecodeType.CQ,
+            from: sender.call,
+            cqModifier,
+            grid,
+        };
     }
 
     if (tokens.length < 2 || tokens.length > 3) return unknown;

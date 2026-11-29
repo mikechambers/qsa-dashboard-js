@@ -24,7 +24,7 @@
 import { useEffect } from "react";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useWsjtx } from "@/contexts/WsjtxContext";
-import { NotificationKind } from "@/enums/NotificationKind";
+import { NotificationType } from "@/enums/NotificationType";
 
 //warns that a second WSJT-X is sending and being ignored. Draws nothing itself,
 //and does nothing in the web version
@@ -39,7 +39,7 @@ export const SecondWsjtxNotice = () => {
         //been closed
         const id = notify({
             id: `second-wsjtx:${ignored.sender}`,
-            kind: NotificationKind.WARNING,
+            type: NotificationType.WARNING,
             title: "Ignoring a second WSJT-X",
             message: `Only one is supported. "${ignored.id}" at ${ignored.sender} is being ignored.`,
         });

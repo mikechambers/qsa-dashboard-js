@@ -23,26 +23,35 @@
 
 import { describe, it, expect } from "vitest";
 import { parseWsjtxMessage } from "@/utils/wsjtxMessage";
-import { DecodeKind } from "@/enums/DecodeKind";
+import { DecodeType } from "@/enums/DecodeType";
 
 describe("parseWsjtxMessage", () => {
     it.each([
-        ["CQ K1ABC FN42", { kind: "CQ", from: "K1ABC", grid: "FN42" }],
-        ["CQ K1ABC", { kind: "CQ", from: "K1ABC" }],
-        ["CQ DX K1ABC FN42", { kind: "CQ", from: "K1ABC", cqModifier: "DX" }],
-        ["CQ POTA K1ABC", { kind: "CQ", from: "K1ABC", cqModifier: "POTA" }],
-        ["CQ 290 K1ABC FN42", { kind: "CQ", cqModifier: "290" }],
-        ["CQ KH6/W1AW", { kind: "CQ", from: "KH6/W1AW" }],
-        ["CQ 3DA0RU", { kind: "CQ", from: "3DA0RU" }],
-        ["CQ K1ABC FN42  a1", { kind: "CQ", grid: "FN42" }],
-        ["W6MSH K1ABC FN42", { kind: "GRID", to: "W6MSH", from: "K1ABC" }],
-        ["W6MSH K1ABC -12", { kind: "REPORT", report: -12 }],
-        ["W6MSH K1ABC R+03", { kind: "ROGER_REPORT", report: 3 }],
-        ["W6MSH K1ABC RRR", { kind: "RRR" }],
-        ["W6MSH K1ABC RR73", { kind: "RR73" }],
-        ["W6MSH K1ABC 73", { kind: "73" }],
-        ["<PJ4/K1ABC> W9XYZ", { kind: "CALL", to: "PJ4/K1ABC" }],
-        ["<...> K1ABC -05", { kind: "REPORT", to: null, from: "K1ABC" }],
+        ["CQ K1ABC FN42", { decodeType: "CQ", from: "K1ABC", grid: "FN42" }],
+        ["CQ K1ABC", { decodeType: "CQ", from: "K1ABC" }],
+        [
+            "CQ DX K1ABC FN42",
+            { decodeType: "CQ", from: "K1ABC", cqModifier: "DX" },
+        ],
+        [
+            "CQ POTA K1ABC",
+            { decodeType: "CQ", from: "K1ABC", cqModifier: "POTA" },
+        ],
+        ["CQ 290 K1ABC FN42", { decodeType: "CQ", cqModifier: "290" }],
+        ["CQ KH6/W1AW", { decodeType: "CQ", from: "KH6/W1AW" }],
+        ["CQ 3DA0RU", { decodeType: "CQ", from: "3DA0RU" }],
+        ["CQ K1ABC FN42  a1", { decodeType: "CQ", grid: "FN42" }],
+        [
+            "W6MSH K1ABC FN42",
+            { decodeType: "GRID", to: "W6MSH", from: "K1ABC" },
+        ],
+        ["W6MSH K1ABC -12", { decodeType: "REPORT", report: -12 }],
+        ["W6MSH K1ABC R+03", { decodeType: "ROGER_REPORT", report: 3 }],
+        ["W6MSH K1ABC RRR", { decodeType: "RRR" }],
+        ["W6MSH K1ABC RR73", { decodeType: "RR73" }],
+        ["W6MSH K1ABC 73", { decodeType: "73" }],
+        ["<PJ4/K1ABC> W9XYZ", { decodeType: "CALL", to: "PJ4/K1ABC" }],
+        ["<...> K1ABC -05", { decodeType: "REPORT", to: null, from: "K1ABC" }],
     ])("parses %s", (text, expected) => {
         expect(parseWsjtxMessage(text)).toMatchObject(expected);
     });
@@ -59,6 +68,6 @@ describe("parseWsjtxMessage", () => {
         "CQ DX",
         "HELLO WORLD",
     ])("gives up on %s", (text) => {
-        expect(parseWsjtxMessage(text).kind).toBe(DecodeKind.UNKNOWN);
+        expect(parseWsjtxMessage(text).decodeType).toBe(DecodeType.UNKNOWN);
     });
 });

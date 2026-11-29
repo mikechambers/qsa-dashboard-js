@@ -98,7 +98,7 @@ export function createDecoder({ grids = createGridStore() } = {}) {
             //one from before WSJT-X changed doesn't apply
             const status =
                 latestStatus?.id === event.id ? latestStatus : undefined;
-            const { kind, from, to, cqModifier, grid, report } =
+            const { decodeType, from, to, cqModifier, grid, report } =
                 parseWsjtxMessage(event.message);
             const call = from ?? undefined;
 
@@ -132,7 +132,7 @@ export function createDecoder({ grids = createGridStore() } = {}) {
                 sequence,
                 transmissionDate: decodeDate(event.time, now),
                 receptionDate: now,
-                kind,
+                decodeType,
                 senderCall: call,
                 toCall: to ?? undefined,
                 cqModifier,

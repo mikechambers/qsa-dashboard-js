@@ -22,7 +22,7 @@
  */
 
 import { useCallback, useMemo, useRef, useState } from "react";
-import { NotificationKind } from "@/enums/NotificationKind";
+import { NotificationType } from "@/enums/NotificationType";
 import { NotificationContext } from "@/hooks/useNotifications";
 import { Notification } from "@/screens/notifications/Notification";
 import classes from "@/screens/notifications/Notification.module.css";
@@ -46,7 +46,7 @@ export function NotificationProvider({ children }) {
         if (!closedByUser.current.has(id)) {
             setNotifications((list) =>
                 addNotification(list, {
-                    kind: NotificationKind.INFO,
+                    type: NotificationType.INFO,
                     ...notification,
                     id,
                 }),

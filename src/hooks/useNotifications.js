@@ -30,7 +30,7 @@ import { createContext, useContext } from "react";
 //
 //  notify({
 //      id,           //optional. Replaces one with the same id
-//      kind,         //NotificationKind, info if not set
+//      type,         //NotificationType, info if not set
 //      title,
 //      message,
 //      showSettings, //true to have an Open Settings button

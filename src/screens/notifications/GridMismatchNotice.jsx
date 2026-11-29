@@ -25,7 +25,7 @@ import { useEffect } from "react";
 import { useNotifications } from "@/hooks/useNotifications";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
-import { NotificationKind } from "@/enums/NotificationKind";
+import { NotificationType } from "@/enums/NotificationType";
 import { gridsDiffer, normalizeMaidenHeadGrid } from "@/utils/radio";
 
 //warns when WSJT-X is set to a different grid than the app. Draws nothing
@@ -46,7 +46,7 @@ export const GridMismatchNotice = () => {
         //this one has been closed
         const id = notify({
             id: `grid-mismatch:${ours}:${theirs}`,
-            kind: NotificationKind.WARNING,
+            type: NotificationType.WARNING,
             title: "Grid mismatch",
             message: `This app is using ${ours}, but WSJT-X is set to ${theirs}.`,
             showSettings: true,

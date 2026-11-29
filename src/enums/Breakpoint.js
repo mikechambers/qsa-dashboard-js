@@ -23,7 +23,7 @@
 
 //screensize breakpoints
 export const Breakpoint = Object.freeze({
-    COMPACT: "compact",
-    REGULAR: "regular",
-    WIDE: "wide",
+    COMPACT: "COMPACT",
+    REGULAR: "REGULAR",
+    WIDE: "WIDE",
 });

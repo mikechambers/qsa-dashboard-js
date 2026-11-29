@@ -37,22 +37,22 @@ import {
     IconInfoCircle,
 } from "@tabler/icons-react";
 import { SETTINGS_PATH } from "@/consts/config";
-import { NotificationKind } from "@/enums/NotificationKind";
+import { NotificationType } from "@/enums/NotificationType";
 import classes from "./Notification.module.css";
 
 //how long info stays up
 const INFO_MS = 5000;
 
-const KIND_STYLES = {
-    [NotificationKind.INFO]: { color: "blue", icon: IconInfoCircle },
-    [NotificationKind.WARNING]: { color: "orange", icon: IconAlertTriangle },
-    [NotificationKind.ERROR]: { color: "red", icon: IconCircleX },
+const TYPE_STYLES = {
+    [NotificationType.INFO]: { color: "blue", icon: IconInfoCircle },
+    [NotificationType.WARNING]: { color: "orange", icon: IconAlertTriangle },
+    [NotificationType.ERROR]: { color: "red", icon: IconCircleX },
 };
 
 //one notification. Shown by NotificationProvider, so use useNotifications
 //rather than this
 export const Notification = ({
-    kind,
+    type,
     title,
     message,
     showSettings,
@@ -64,7 +64,7 @@ export const Notification = ({
     onClosed, //has finished leaving the screen
 }) => {
     const navigate = useNavigate();
-    const { color, icon: Icon } = KIND_STYLES[kind];
+    const { color, icon: Icon } = TYPE_STYLES[type];
 
     //in a ref, so a new function doesn't restart the timer
     const expireRef = useRef(onExpire);
@@ -73,18 +73,18 @@ export const Notification = ({
     });
 
     useEffect(() => {
-        if (kind !== NotificationKind.INFO) return;
+        if (type !== NotificationType.INFO) return;
 
         const timer = setTimeout(() => expireRef.current(), INFO_MS);
         return () => clearTimeout(timer);
-    }, [kind]);
+    }, [type]);
 
     return (
         <Paper
             withBorder
             radius="md"
             shadow="xl"
-            role={kind === NotificationKind.INFO ? "status" : "alert"}
+            role={type === NotificationType.INFO ? "status" : "alert"}
             className={`${classes.notification} ${closing ? classes.closing : ""}`}
             onAnimationEnd={() => closing && onClosed()}
         >

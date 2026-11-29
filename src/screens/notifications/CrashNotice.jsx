@@ -24,7 +24,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router";
 import { useNotifications } from "@/hooks/useNotifications";
-import { NotificationKind } from "@/enums/NotificationKind";
+import { NotificationType } from "@/enums/NotificationType";
 import { SETTINGS_PATH } from "@/consts/config";
 
 //what ErrorBoundary shows in place of a screen that crashed. Draws nothing
@@ -36,7 +36,7 @@ export const CrashNotice = () => {
     useEffect(() => {
         //no id, so that it is shown again even after being closed
         const id = notify({
-            kind: NotificationKind.ERROR,
+            type: NotificationType.ERROR,
             title: "Something went wrong",
             message: "Reloading usually fixes this.",
             //no close button, as that would leave an empty page

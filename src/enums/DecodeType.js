@@ -21,10 +21,20 @@
  * SOFTWARE.
  */
 
-//todo: NotificationType
-//todo: uppercase (double check)
-export const NotificationKind = Object.freeze({
-    INFO: "info",
-    WARNING: "warning",
-    ERROR: "error",
+//what a decoded WSJT-X message is
+
+const DecodeTypes = {
+    CQ: "CQ", //CQ K1ABC FN42
+    GRID: "GRID", //W6MSH K1ABC FN42
+    REPORT: "REPORT", //W6MSH K1ABC -12
+    ROGER_REPORT: "ROGER_REPORT", //W6MSH K1ABC R-12
+    RRR: "RRR",
+    RR73: "RR73",
+    SEVENTY_THREE: "73",
+    CALL: "CALL", //two callsigns and nothing else
+    UNKNOWN: "UNKNOWN", //free text, contest and Fox / Hound formats
+};
+
+export const DecodeType = Object.freeze({
+    ...DecodeTypes,
 });
