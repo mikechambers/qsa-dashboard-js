@@ -56,10 +56,10 @@ export const HeaderContainer = ({ callsign, grid }) => {
                     </Text>
                 </Group>
 
-                <ClockContainer breakpoint={breakpoint} />
+                <ClockContainer />
                 <Group wrap="nowrap" gap={8}>
                     <WsjtxStatus />
-                    <ConnectionStatusBadge breakpoint={breakpoint} />
+                    <ConnectionStatusBadge />
                     {/* the desktop app has these in its menu */}
                     {PLATFORM !== Platform.DESKTOP && (
                         <ControlContainer compact={compact} />

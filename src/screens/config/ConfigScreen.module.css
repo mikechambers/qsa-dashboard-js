@@ -62,7 +62,7 @@
 }
 
 /* phones */
-@media (max-width: 47.99em) {
+@mixin smaller-than $mantine-breakpoint-sm {
     .sections {
         gap: 10px;
     }

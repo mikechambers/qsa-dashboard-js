@@ -37,7 +37,7 @@ export const Clock = ({ timeMode }) => {
     const timeZone = getShortTimeZoneName(timeMode);
 
     return (
-        <Group c={c} justify="center" visibleFrom="sm">
+        <Group c={c} justify="center">
             <Title order={3} ff="monospace">
                 {time} {timeZone}
             </Title>

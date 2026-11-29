@@ -23,10 +23,25 @@
 
 import { Breakpoint } from "@/enums/Breakpoint";
 import { useMediaQuery } from "@mantine/hooks";
+import { BREAKPOINTS } from "@/theme";
 
+//right from the first render, so phones don't start with the wrong layout
+const OPTIONS = { getInitialValueInEffect: false };
+
+//the current Breakpoint. Use this when something renders differently by size.
+//To only show or hide something, use Mantine's visibleFrom / hiddenFrom or the
+//CSS mixins instead, which don't rerender
 export const useBreakpoint = () => {
-    const isRegularUp = useMediaQuery("(min-width: 48em)");
-    const isWideUp = useMediaQuery("(min-width: 75em)");
+    const isRegularUp = useMediaQuery(
+        `(min-width: ${BREAKPOINTS.sm})`,
+        false,
+        OPTIONS,
+    );
+    const isWideUp = useMediaQuery(
+        `(min-width: ${BREAKPOINTS.lg})`,
+        false,
+        OPTIONS,
+    );
 
     if (isWideUp) return Breakpoint.WIDE;
     if (isRegularUp) return Breakpoint.REGULAR;

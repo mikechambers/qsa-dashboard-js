@@ -27,7 +27,8 @@ import "./styles/global.css";
 import "@mantine/core/styles.css";
 import "@mantine/charts/styles.css";
 
-import { MantineProvider, createTheme } from "@mantine/core";
+import { MantineProvider } from "@mantine/core";
+import { theme } from "./theme";
 
 import { Outlet, useLocation } from "react-router";
 import { SettingsProvider, useSettings } from "./contexts/SettingsContext";
@@ -48,30 +49,6 @@ import { NotificationProvider } from "./contexts/NotificationContext";
 import { GridMismatchNotice } from "./screens/notifications/GridMismatchNotice";
 import { SecondWsjtxNotice } from "./screens/notifications/SecondWsjtxNotice";
 import { ErrorBoundary } from "./screens/ErrorBoundary";
-
-const theme = createTheme({
-    fontFamilyMonospace: "'Roboto Mono', monospace, monospace",
-    black: "#212529",
-    components: {
-        Paper: {
-            defaultProps: {
-                p: "xs",
-                radius: "sm",
-                withBorder: true,
-            },
-        },
-        Table: {
-            styles: {
-                th: {
-                    fontSize: "var(--mantine-font-size-xs)",
-                    fontWeight: 600,
-                    color: "var(--mantine-color-dimmed)",
-                    paddingBlock: 8,
-                },
-            },
-        },
-    },
-});
 
 export default function App() {
     return (

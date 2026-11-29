@@ -22,7 +22,7 @@
  */
 
 import { createContext, useContext } from "react";
-import { useLocalStorage, useMediaQuery } from "@mantine/hooks";
+import { useLocalStorage } from "@mantine/hooks";
 import {
     SHOW_CQ_DEFAULT,
     SHOW_FILTERS_DEFAULT,
@@ -34,6 +34,8 @@ import {
     SHOW_TX_DEFAULT,
 } from "@/consts/appState";
 import { getStorageKey } from "@/utils/storage";
+import { Breakpoint } from "@/enums/Breakpoint";
+import { useBreakpoint } from "@/hooks/useBreakpoint";
 
 //how the UI was left: what is open and shown. Things the user sets on purpose
 //are in SettingsContext
@@ -41,9 +43,7 @@ const AppStateContext = createContext(null);
 
 export function AppStateProvider({ children }) {
     //filters are remembered separately on phones, where they start closed
-    const isPhone = useMediaQuery("(max-width: 47.99em)", false, {
-        getInitialValueInEffect: false,
-    });
+    const isPhone = useBreakpoint() === Breakpoint.COMPACT;
 
     const [showFiltersLarge, setShowFiltersLarge] = useLocalStorage({
         key: getStorageKey("showFilters"),

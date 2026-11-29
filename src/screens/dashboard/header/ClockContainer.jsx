@@ -23,17 +23,18 @@
 
 import { useSettings } from "@/contexts/SettingsContext";
 import { Breakpoint } from "@/enums/Breakpoint";
+import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { TimeMode } from "@/enums/TimeMode";
 
 import { Group, Text } from "@mantine/core";
 import { Clock } from "./Clock";
 
-export const ClockContainer = ({ breakpoint }) => {
-    const settings = useSettings();
+export const ClockContainer = () => {
+    const breakpoint = useBreakpoint();
+    const { settings } = useSettings();
 
     return (
         <Group>
-            {" "}
             {breakpoint === Breakpoint.WIDE && (
                 <>
                     <Clock timeMode={TimeMode.LOCAL} />
