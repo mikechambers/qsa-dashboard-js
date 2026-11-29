@@ -100,7 +100,7 @@ export const SpotRateChartPod = ({ intervals, unitType = UnitType.METRIC }) => {
         i === n - 1 ? "this minute" : `${n - 1 - i} min ago`;
 
     return (
-        <PodChartBase label="Spots / Minute">
+        <PodChartBase label="Spots (TX) / Minute">
             <Box style={{ flex: "1 1 160px", minWidth: 0 }}>
                 <AreaChart
                     h={PAD + HEIGHT + X_AXIS}

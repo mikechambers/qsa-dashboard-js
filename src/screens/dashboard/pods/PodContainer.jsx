@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { ActionIcon, Box, Divider, Group, Paper } from "@mantine/core";
+import { ActionIcon, Box, Divider, Group, Paper, Tooltip } from "@mantine/core";
 import { IconChevronUp } from "@tabler/icons-react";
 import { SummaryBase } from "./PodBase";
 import { useSummaryData } from "./useSummaryData";
@@ -33,7 +33,6 @@ import { ElapsedTimePod } from "./ElapsedTimePod";
 
 import { FurthestSpotPod } from "./FurthestSpotPod";
 import { FurthestHeardPod } from "./FurthestHeardPod";
-import { MostRecentSpotPod } from "./MostRecentSpotPod";
 import { BandsPod } from "./BandsPod";
 import { WsjtxPod } from "./WsjtxPod";
 import { ChartContainer } from "./charts/ChartContainer";
@@ -93,18 +92,20 @@ export const PodContainer = () => {
                     <Group gap={compact ? 6 : 20} align="stretch">
                         <FurthestSpotPod row={summary.furthest} />
                         <Divider orientation="vertical" />
-                        {/* the web version has the most recent spot instead */}
-                        {PLATFORM === Platform.DESKTOP ? (
-                            <FurthestHeardPod row={summary.furthestHeard} />
-                        ) : (
-                            <MostRecentSpotPod row={summary.mostRecent} />
-                        )}
+                        <FurthestHeardPod row={summary.furthestHeard} />
                         <Divider orientation="vertical" />
-                        <SummaryBase
-                            label="Stations"
-                            value={summary.stationCount}
-                            subvalue={uniqueStationsSubValue}
-                        />
+                        <Tooltip
+                            label="Stations that heard you or that you heard"
+                            withArrow
+                        >
+                            <span>
+                                <SummaryBase
+                                    label="Stations"
+                                    value={summary.stationCount}
+                                    subvalue={uniqueStationsSubValue}
+                                />
+                            </span>
+                        </Tooltip>
 
                         <Divider orientation="vertical" visibleFrom="sm" />
                         <Box visibleFrom="sm">

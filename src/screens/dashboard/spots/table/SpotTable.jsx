@@ -64,7 +64,7 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
     if (filtered) return ["Nothing Matches the Filters", ""];
     if (tab === TableTab.HEARD) {
         return [
-            "No stations heard",
+            "No Spots (RX) yet",
             wsjtx
                 ? "Stations you decode will appear here."
                 : "Needs PSK Reporter spotting turned on in your radio software.",
@@ -74,7 +74,10 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
         return ["No CQ calls", "Stations calling CQ will appear here."];
     }
     if (tab === TableTab.SPOTS) {
-        return ["No spots yet", "Spots will appear here as they arrive."];
+        return [
+            "No Spots (TX) yet",
+            "Stations that hear you will appear here.",
+        ];
     }
     return ["No stations yet", "Stations will appear here as they arrive."];
 };
@@ -112,8 +115,8 @@ export const SpotTable = ({ onCollapse }) => {
             confirmProps: { color: "red" },
             children: (
                 <Text size="sm">
-                    Are you sure you want to delete all spots and heard
-                    stations? This action cannot be undone.
+                    Are you sure you want to delete all spots? This action
+                    cannot be undone.
                 </Text>
             ),
             labels: { confirm: "Delete", cancel: "Cancel" },
@@ -187,7 +190,7 @@ export const SpotTable = ({ onCollapse }) => {
                         variant="subtle"
                         size="xs"
                         color="red"
-                        title="Delete all spots and heard stations."
+                        title="Delete all spots."
                         onClick={onDeleteSpots}
                     >
                         <IconTrash />

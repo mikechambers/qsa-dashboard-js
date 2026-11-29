@@ -27,8 +27,9 @@ export const FurthestHeardPod = ({ row, compact }) => {
     return (
         <SpotPod
             row={row}
-            title={compact ? "Heard" : "Furthest Heard"}
+            title={compact ? "RX" : "Furthest RX"}
             ring="furthestHeard"
+            tooltip="Furthest station you heard"
             compact={compact}
         />
     );

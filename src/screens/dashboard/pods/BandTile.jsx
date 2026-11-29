@@ -85,7 +85,7 @@ export const BandTile = ({
                 "--band-color": color,
                 lineHeight: 1.15,
             }}
-            title={`${stat.band.toLowerCase()}: ${stat.count} ${noun}, last heard ${ago === "now" ? "now" : `${ago} ago`},${average} furthest ${furthest.text} ${furthest.unit}`}
+            title={`${stat.band.toLowerCase()}: ${stat.count} ${noun}, latest ${ago === "now" ? "now" : `${ago} ago`},${average} furthest ${furthest.text} ${furthest.unit}`}
         >
             <Group gap={4} wrap="nowrap">
                 <Box

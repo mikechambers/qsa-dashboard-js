@@ -32,18 +32,19 @@ export const StationType = Object.freeze({
     ...StationTypes,
 });
 
-//what the UI calls each type, in the order they are listed
+//what the UI calls each type, in the order they are listed. name is the short
+//form, for tags and tight spaces
 export const STATION_TYPE_INFO = Object.freeze({
     [StationType.SPOT]: {
-        name: "Spot",
-        plural: "Spots",
-        description: "Spots (heard you)",
+        name: "TX",
+        plural: "Spots (TX)",
+        description: "Spots (TX): they heard you",
         phrase: "Heard your signal",
     },
     [StationType.HEARD]: {
-        name: "Heard",
-        plural: "Heard",
-        description: "Heard (you hear them)",
+        name: "RX",
+        plural: "Spots (RX)",
+        description: "Spots (RX): you heard them",
     },
     [StationType.CQ]: {
         name: "CQ",

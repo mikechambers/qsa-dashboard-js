@@ -35,7 +35,7 @@ export const TypeFilter = () => {
 
     const types = useStationTypes().map((type) => ({
         type,
-        label: STATION_TYPE_INFO[type].name,
+        label: STATION_TYPE_INFO[type].plural,
         on: show[type],
     }));
 

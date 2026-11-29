@@ -42,7 +42,7 @@ export const ElapsedTimePod = ({ mostRecentSpot, compact }) => {
     const interval = useInterval(() => setSeconds(elapsedSeconds()), 1000);
 
     const subvalue = mostRecentSpot
-        ? `last spot ${timeAgo(mostRecentSpot.date)}`
+        ? `last TX spot ${timeAgo(mostRecentSpot.date)}`
         : "";
 
     useEffect(() => {

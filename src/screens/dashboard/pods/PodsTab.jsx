@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { ActionIcon } from "@mantine/core";
+import { ActionIcon, Tooltip } from "@mantine/core";
 import { IconChevronDown } from "@tabler/icons-react";
 
 import { useSettings } from "@/contexts/SettingsContext";
@@ -29,8 +29,6 @@ import { useAppState } from "@/contexts/AppStateContext";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { Breakpoint } from "@/enums/Breakpoint";
-import { Platform } from "@/enums/Platform";
-import { PLATFORM } from "@/utils/platform";
 import { SUMMARY_BAR_MAX_BANDS } from "@/consts/config";
 import { convertAndFormatDistance } from "@/utils/view";
 import { getBandNoun, getBandStats, pickBands } from "@/utils/bandStats";
@@ -38,7 +36,6 @@ import { SummaryBase } from "./PodBase";
 import { WsjtxPod } from "./WsjtxPod";
 import { FurthestSpotPod } from "./FurthestSpotPod";
 import { FurthestHeardPod } from "./FurthestHeardPod";
-import { MostRecentSpotPod } from "./MostRecentSpotPod";
 import { ElapsedTimePod } from "./ElapsedTimePod";
 import { getBandColorVar, useBandFilter } from "./useBandFilter";
 import { useSummaryData } from "./useSummaryData";
@@ -116,18 +113,20 @@ export const PodsTab = () => {
         <div className={classes.bar} onClick={onClick}>
             <WsjtxPod compact />
             <FurthestSpotPod row={summary.furthest} compact />
-            {/* the web version has the most recent spot instead */}
-            {PLATFORM === Platform.DESKTOP ? (
-                <FurthestHeardPod row={summary.furthestHeard} compact />
-            ) : (
-                <MostRecentSpotPod row={summary.mostRecent} compact />
-            )}
-            <SummaryBase
-                label="Stations"
-                value={summary.stationCount}
-                compactSubvalue={`/ ${summary.countryCount} ${countries}`}
-                compact
-            />
+            <FurthestHeardPod row={summary.furthestHeard} compact />
+            <Tooltip
+                label="Stations that heard you or that you heard"
+                withArrow
+            >
+                <span>
+                    <SummaryBase
+                        label="Stations"
+                        value={summary.stationCount}
+                        compactSubvalue={`/ ${summary.countryCount} ${countries}`}
+                        compact
+                    />
+                </span>
+            </Tooltip>
             {!compact && (
                 <ElapsedTimePod mostRecentSpot={mostRecentSpot} compact />
             )}

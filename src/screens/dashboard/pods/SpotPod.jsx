@@ -21,6 +21,7 @@
  * SOFTWARE.
  */
 
+import { Tooltip } from "@mantine/core";
 import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
 import { useSettings } from "@/contexts/SettingsContext";
 import { MAP_DISTANCE_RING_PALETTE } from "@/consts/config";
@@ -29,8 +30,8 @@ import { convertAndFormatDistance } from "@/utils/view";
 
 //row is from getTableRows: a spot, or a heard / CQ station
 //ring is which of the map's distance rings this pod goes with, if any, to
-//show its color
-export const SpotPod = ({ row, title, ring, compact }) => {
+//show its color. tooltip says what the pod is
+export const SpotPod = ({ row, title, ring, compact, tooltip }) => {
     const { pin } = useSelectedSpot();
     const { settings } = useSettings();
 
@@ -47,19 +48,27 @@ export const SpotPod = ({ row, title, ring, compact }) => {
 
     const onSpotClick = () => pin(row?.key);
 
+    //compact leaves most of the subvalue out, so it goes in the tooltip
+    const label =
+        tooltip && compact && subvalue ? `${tooltip}: ${subvalue}` : tooltip;
+
     return (
-        <SummaryBase
-            label={title}
-            value={d}
-            unit={unit}
-            onClick={onSpotClick}
-            swatchColor={
-                ring && MAP_DISTANCE_RING_PALETTE[settings.displayMode][ring]
-            }
-            subvalue={subvalue}
-            compact={compact}
-            compactSubvalue={row?.call}
-            title={compact && subvalue ? subvalue : undefined}
-        />
+        <Tooltip label={label} disabled={!label} withArrow>
+            <span>
+                <SummaryBase
+                    label={title}
+                    value={d}
+                    unit={unit}
+                    onClick={onSpotClick}
+                    swatchColor={
+                        ring &&
+                        MAP_DISTANCE_RING_PALETTE[settings.displayMode][ring]
+                    }
+                    subvalue={subvalue}
+                    compact={compact}
+                    compactSubvalue={row?.call}
+                />
+            </span>
+        </Tooltip>
     );
 };
