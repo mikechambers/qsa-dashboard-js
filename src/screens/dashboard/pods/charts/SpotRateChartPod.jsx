@@ -24,7 +24,7 @@
 import { useId } from "react";
 
 import { ChartTooltip } from "./ChartTooltip";
-import { SignalColor } from "@/enums/SignalColors";
+import { SignalColor } from "@/enums/SignalColor";
 import { UnitType } from "@/enums/UnitType";
 import { kilometersToMiles } from "@/utils/geo";
 

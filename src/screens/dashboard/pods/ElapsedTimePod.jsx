@@ -22,7 +22,7 @@
  */
 
 import { useState, useEffect } from "react";
-import { SummaryBase } from "./PodBase";
+import { PodBase } from "./PodBase";
 import { formatHMS } from "@/utils/view";
 import { timeAgo } from "@/utils/date";
 import { useInterval } from "@mantine/hooks";
@@ -62,7 +62,7 @@ export const ElapsedTimePod = ({ mostRecentTxSpot, compact }) => {
         const last = subvalue ? `${subvalue}. ` : "";
 
         return (
-            <SummaryBase
+            <PodBase
                 value={f}
                 title={`${last}Click to reset`}
                 useMonospace={true}
@@ -75,7 +75,7 @@ export const ElapsedTimePod = ({ mostRecentTxSpot, compact }) => {
     return (
         <Tooltip label="Click to reset" withArrow>
             <span>
-                <SummaryBase
+                <PodBase
                     label="Session"
                     value={f}
                     subvalue={subvalue}

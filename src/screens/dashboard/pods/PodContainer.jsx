@@ -23,7 +23,7 @@
 
 import { ActionIcon, Box, Divider, Group, Paper, Tooltip } from "@mantine/core";
 import { IconChevronUp } from "@tabler/icons-react";
-import { SummaryBase } from "./PodBase";
+import { PodBase } from "./PodBase";
 import { useSummaryData } from "./useSummaryData";
 import { useSpotData } from "@/contexts/SpotDataContext";
 
@@ -100,7 +100,7 @@ export const PodContainer = () => {
                             withArrow
                         >
                             <span>
-                                <SummaryBase
+                                <PodBase
                                     label="Stations"
                                     value={summary.stationCount}
                                     subvalue={uniqueStationsSubValue}

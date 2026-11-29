@@ -27,7 +27,7 @@ import { SPOT_TYPE_INFO, SpotType } from "@/enums/SpotType";
 import { getCSSColorForSNR } from "@/utils/view";
 
 import { BandBadge } from "../spots/BandBadge";
-import { ModeField } from "../spots/ModeBadge";
+import { ModeBadge } from "../spots/ModeBadge";
 import { CallsignField } from "../spots/detail/CallsignField";
 import { SPOT_TYPE_COLORS } from "./config";
 
@@ -175,7 +175,7 @@ export const SpotCard = ({
                 <Group gap={4} wrap="nowrap" style={{ flexShrink: 0 }}>
                     {showBadges && (
                         <>
-                            {mode && <ModeField mode={mode} />}
+                            {mode && <ModeBadge mode={mode} />}
                             {band && <BandBadge band={band} />}
                         </>
                     )}

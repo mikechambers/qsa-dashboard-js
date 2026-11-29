@@ -23,7 +23,7 @@
 
 //the teardrop markers for stations WSJT-X is hearing. Drawn once here, and
 //used both on the map and in the map buttons
-import { SignalColor } from "@/enums/SignalColors";
+import { SignalColor } from "@/enums/SignalColor";
 import { SpotType } from "@/enums/SpotType";
 import { SPOT_TYPE_COLORS } from "./config";
 

@@ -22,7 +22,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { SignalColor } from "@/enums/SignalColors";
+import { SignalColor } from "@/enums/SignalColor";
 
 describe("SignalColor.getNameForSNR", () => {
     it.each([

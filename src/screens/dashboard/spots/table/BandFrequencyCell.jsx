@@ -25,7 +25,7 @@ import { Stack } from "@mantine/core";
 import { BandBadge } from "../BandBadge";
 import { FrequencyCell } from "./FrequencyCell";
 
-export const BandFrequencyView = ({ band, frequency }) => {
+export const BandFrequencyCell = ({ band, frequency }) => {
     return (
         <Stack gap={2} align="flex-end">
             <BandBadge band={band} />

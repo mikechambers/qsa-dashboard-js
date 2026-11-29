@@ -32,7 +32,7 @@ import {
 } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { BandFrequencyView } from "./BandFrequencyCell";
+import { BandFrequencyCell } from "./BandFrequencyCell";
 import { SNRCell } from "./SNRCell";
 import { DistanceCell } from "./DistanceCell";
 import { useSettings } from "@/contexts/SettingsContext";
@@ -370,7 +370,7 @@ export const SpotTable = ({ onCollapse }) => {
 
                                         <Table.Td ta="center">
                                             {row.band && (
-                                                <BandFrequencyView
+                                                <BandFrequencyCell
                                                     frequency={row.frequency}
                                                     band={row.band}
                                                 />

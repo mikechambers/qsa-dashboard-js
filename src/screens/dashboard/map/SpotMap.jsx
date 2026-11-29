@@ -32,7 +32,7 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { useAppState } from "@/contexts/AppStateContext";
 import { SpotType } from "@/enums/SpotType";
 import { useShownTypes } from "@/hooks/useTypeFilter";
-import { SNRLegend } from "./SNRKey";
+import { SNRKey } from "./SNRKey";
 import { MapControls } from "./MapControls";
 
 import { DEFAULT_ZOOM } from "./config";
@@ -209,7 +209,7 @@ export const SpotMap = ({ spots, location }) => {
             <RxRangeLayer map={map} ready={layersReady} location={location} />
             <SelectionLayer map={map} ready={ready} location={location} />
 
-            <SNRLegend
+            <SNRKey
                 selectedSpot={selectedSpot}
                 style={{
                     position: "absolute",

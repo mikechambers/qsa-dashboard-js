@@ -25,7 +25,7 @@ import { Stack, Text, Group, Box, ColorSwatch } from "@mantine/core";
 import classes from "./PodBase.module.css";
 
 //one stat. compact lays it out on one line, for the collapsed summary bar
-export const SummaryBase = ({
+export const PodBase = ({
     value,
     unit,
     label,

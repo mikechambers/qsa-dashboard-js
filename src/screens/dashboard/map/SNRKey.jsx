@@ -22,9 +22,9 @@
  */
 
 import { Text, Group, Box, Paper, Tooltip } from "@mantine/core";
-import { SignalColor } from "@/enums/SignalColors";
+import { SignalColor } from "@/enums/SignalColor";
 
-export const SNRLegend = ({ selectedSpot }) => {
+export const SNRKey = ({ selectedSpot }) => {
     return (
         <Paper
             withBorder

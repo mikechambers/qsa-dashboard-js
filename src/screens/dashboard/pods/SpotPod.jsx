@@ -25,7 +25,7 @@ import { Tooltip } from "@mantine/core";
 import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
 import { useSettings } from "@/contexts/SettingsContext";
 import { MAP_DISTANCE_RING_PALETTE } from "@/consts/config";
-import { SummaryBase } from "@/screens/dashboard/pods/PodBase";
+import { PodBase } from "@/screens/dashboard/pods/PodBase";
 import { convertAndFormatDistance } from "@/utils/view";
 
 //row is from getTableRows: a TX spot, or an RX / CQ station
@@ -55,7 +55,7 @@ export const SpotPod = ({ row, title, ring, compact, tooltip }) => {
     return (
         <Tooltip label={label} disabled={!label} withArrow>
             <span>
-                <SummaryBase
+                <PodBase
                     label={title}
                     value={d}
                     unit={unit}

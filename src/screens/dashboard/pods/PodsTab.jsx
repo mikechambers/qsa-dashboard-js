@@ -32,7 +32,7 @@ import { Breakpoint } from "@/enums/Breakpoint";
 import { SUMMARY_BAR_MAX_BANDS } from "@/consts/config";
 import { convertAndFormatDistance } from "@/utils/view";
 import { getBandStats, pickBands } from "@/utils/bandStats";
-import { SummaryBase } from "./PodBase";
+import { PodBase } from "./PodBase";
 import { WsjtxPod } from "./WsjtxPod";
 import { FurthestTxPod } from "./FurthestTxPod";
 import { FurthestRxPod } from "./FurthestRxPod";
@@ -119,7 +119,7 @@ export const PodsTab = () => {
                 withArrow
             >
                 <span>
-                    <SummaryBase
+                    <PodBase
                         label="Stations"
                         value={summary.stationCount}
                         compactSubvalue={`/ ${summary.countryCount} ${countries}`}

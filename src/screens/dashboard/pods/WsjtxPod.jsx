@@ -24,7 +24,7 @@
 import { Box, Paper } from "@mantine/core";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { Band } from "@/enums/Band";
-import { SummaryBase } from "./PodBase";
+import { PodBase } from "./PodBase";
 import classes from "./WsjtxPod.module.css";
 
 //the bar for what the radio is doing. Nothing otherwise: WSJT-X doesn't say
@@ -54,7 +54,7 @@ export const WsjtxPod = ({ compact }) => {
 
     if (compact) {
         return (
-            <SummaryBase
+            <PodBase
                 value={radio || "WSJT-X -"}
                 footer={
                     state && (
@@ -73,7 +73,7 @@ export const WsjtxPod = ({ compact }) => {
     return (
         <Paper withBorder radius="md">
             <Box miw={{ base: 120, sm: 150 }}>
-                <SummaryBase
+                <PodBase
                     label="WSJT-X"
                     value={radio || undefined}
                     //the space is kept when there is no bar, so the pod

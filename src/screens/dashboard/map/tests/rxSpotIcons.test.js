@@ -22,7 +22,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { SignalColor } from "@/enums/SignalColors";
+import { SignalColor } from "@/enums/SignalColor";
 import { isCqDx, SpotType } from "@/enums/SpotType";
 import { SPOT_TYPE_COLORS } from "../config";
 import {

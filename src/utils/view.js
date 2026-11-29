@@ -24,7 +24,7 @@
 import { UnitType } from "@/enums/UnitType";
 import { kilometersToMiles } from "@/utils/geo";
 import { TimeMode } from "../enums/TimeMode";
-import { SignalColor } from "../enums/SignalColors";
+import { SignalColor } from "../enums/SignalColor";
 
 const distanceFormatter = new Intl.NumberFormat(undefined, {
     maximumFractionDigits: 0,
