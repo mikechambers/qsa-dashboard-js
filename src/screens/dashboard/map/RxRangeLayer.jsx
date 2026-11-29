@@ -27,8 +27,8 @@ import { useShownRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
 import { convertAndFormatDistance } from "@/utils/view";
 import {
     EMPTY_FEATURE_COLLECTION,
-    RX_LABEL_PATH,
-    RX_RANGE_PATH,
+    RX_LABEL_LAYER,
+    RX_RANGE_LAYER,
 } from "./config";
 import { labelFeature, ringFeature } from "./useDistanceBands";
 
@@ -47,8 +47,8 @@ export const RxRangeLayer = ({ map, ready, location }) => {
     useEffect(() => {
         if (!map || !ready) return;
 
-        const ring = map.getSource(RX_RANGE_PATH);
-        const label = map.getSource(RX_LABEL_PATH);
+        const ring = map.getSource(RX_RANGE_LAYER);
+        const label = map.getSource(RX_LABEL_LAYER);
         if (!ring || !label) return;
 
         if (!location || !furthestKm || !show) {

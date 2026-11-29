@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { CallsignField } from "../detail/CallsignField";
+import { CallsignField } from "../CallsignField";
 
 export const CallsignCell = ({ callsign }) => {
     return <CallsignField callsign={callsign} size="sm" />;

@@ -24,14 +24,15 @@
 import {
     EMPTY_FEATURE_COLLECTION,
     LOCATION_COLOR,
-    SPOT_PATH,
-    CONNECTION_LINE_PATH,
-    CONNECTION_POINT,
+    SPOT_LAYER,
+    CONNECTION_LINE_LAYER,
+    CONNECTION_POINT_LAYER,
     CIRCLE_RADIUS,
     CIRCLE_STROKE,
-    RX_SPOT_PATH,
-    RX_SPOT_LINE_PATH,
-    RX_SPOT_CALLING_LAYER,
+    RX_SPOT_LAYER,
+    RX_SPOT_LINE_SOURCE,
+    RX_SPOT_CALLING_LINE_LAYER,
+    RX_SPOT_WORKING_LINE_LAYER,
     RX_SPOT_LINE_COLOR,
 } from "./config";
 import { addRxSpotIcons, ICON_PADDING } from "./rxSpotIcons";
@@ -39,15 +40,15 @@ import { addRxSpotIcons, ICON_PADDING } from "./rxSpotIcons";
 //adds the layers to draw the spot graphics on
 //doesn't draw to them yet.
 export function addSpotLayer(map) {
-    map.addSource(SPOT_PATH, {
+    map.addSource(SPOT_LAYER, {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
         promoteId: "spotId",
     });
 
     map.addLayer({
-        id: SPOT_PATH,
-        source: SPOT_PATH,
+        id: SPOT_LAYER,
+        source: SPOT_LAYER,
         type: "circle",
         //spots from the same station are on the same point, newest on top
         layout: { "circle-sort-key": ["get", "time"] },
@@ -62,17 +63,17 @@ export function addSpotLayer(map) {
 
 //adds a layer for drawing a connection line, from home to what is selected
 export function addConnectionLineLayer(map) {
-    map.addSource(CONNECTION_LINE_PATH, {
+    map.addSource(CONNECTION_LINE_LAYER, {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
     });
 
     //the layer we draw the line into. empty until something is selected.
     map.addLayer({
-        id: CONNECTION_LINE_PATH,
+        id: CONNECTION_LINE_LAYER,
         type: "line",
         layout: { "line-cap": "round" },
-        source: CONNECTION_LINE_PATH,
+        source: CONNECTION_LINE_LAYER,
         paint: {
             "line-color": LOCATION_COLOR,
             "line-width": 2,
@@ -84,14 +85,14 @@ export function addConnectionLineLayer(map) {
 
 //adds the layer for drawing the point on the connection
 export function addConnectionPointLayer(map) {
-    map.addSource(CONNECTION_POINT, {
+    map.addSource(CONNECTION_POINT_LAYER, {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
     });
 
     map.addLayer({
-        id: CONNECTION_POINT,
-        source: CONNECTION_POINT,
+        id: CONNECTION_POINT_LAYER,
+        source: CONNECTION_POINT_LAYER,
         type: "circle",
         paint: {
             "circle-radius": 4,
@@ -104,15 +105,15 @@ export function addConnectionPointLayer(map) {
 //adds the lines from home to stations calling us or being worked. Added before
 //the spots, so they are drawn underneath
 export function addRxSpotLineLayers(map) {
-    map.addSource(RX_SPOT_LINE_PATH, {
+    map.addSource(RX_SPOT_LINE_SOURCE, {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
     });
 
     //dashes can't vary by feature, so there is a layer for each kind of line
     map.addLayer({
-        id: RX_SPOT_CALLING_LAYER,
-        source: RX_SPOT_LINE_PATH,
+        id: RX_SPOT_CALLING_LINE_LAYER,
+        source: RX_SPOT_LINE_SOURCE,
         type: "line",
         filter: ["!", ["get", "working"]],
         layout: { "line-cap": "round" },
@@ -124,8 +125,8 @@ export function addRxSpotLineLayers(map) {
     });
 
     map.addLayer({
-        id: `${RX_SPOT_LINE_PATH}_WORKING`,
-        source: RX_SPOT_LINE_PATH,
+        id: RX_SPOT_WORKING_LINE_LAYER,
+        source: RX_SPOT_LINE_SOURCE,
         type: "line",
         filter: ["get", "working"],
         layout: { "line-cap": "round" },
@@ -137,14 +138,14 @@ export function addRxSpotLineLayers(map) {
 export function addRxSpotLayer(map) {
     addRxSpotIcons(map);
 
-    map.addSource(RX_SPOT_PATH, {
+    map.addSource(RX_SPOT_LAYER, {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
     });
 
     map.addLayer({
-        id: RX_SPOT_PATH,
-        source: RX_SPOT_PATH,
+        id: RX_SPOT_LAYER,
+        source: RX_SPOT_LAYER,
         type: "symbol",
         layout: {
             "icon-image": ["get", "icon"],

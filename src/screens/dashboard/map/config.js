@@ -31,15 +31,30 @@ export const EMPTY_FEATURE_COLLECTION = {
     features: [],
 };
 
-export const LOCATION_COLOR = "#1c7ed6";
-export const CONNECTION_LINE_PATH = "CONNECTION_LINE_PATH";
-export const SPOT_PATH = "SPOT_PATH";
-export const CONNECTION_POINT = "CONNECTION_POINT";
-export const RX_SPOT_PATH = "RX_SPOT_PATH";
+//map layer ids. A layer with a source of its own uses its id for the source
+//too. Sources shared by more than one layer end in _SOURCE
+export const SPOT_LAYER = "SPOT_LAYER";
+export const RX_SPOT_LAYER = "RX_SPOT_LAYER";
+//line and end point from home to the selected spot
+export const CONNECTION_LINE_LAYER = "CONNECTION_LINE_LAYER";
+export const CONNECTION_POINT_LAYER = "CONNECTION_POINT_LAYER";
 //lines from home to stations calling us (dashed) and being worked (solid)
-export const RX_SPOT_LINE_PATH = "RX_SPOT_LINE_PATH";
-export const RX_SPOT_CALLING_LAYER = "RX_SPOT_CALLING_LAYER";
-//line from home to the selected station
+export const RX_SPOT_LINE_SOURCE = "RX_SPOT_LINE_SOURCE";
+export const RX_SPOT_CALLING_LINE_LAYER = "RX_SPOT_CALLING_LINE_LAYER";
+export const RX_SPOT_WORKING_LINE_LAYER = "RX_SPOT_WORKING_LINE_LAYER";
+//distance rings and their labels
+export const DISTANCE_RANGE_LAYER = "DISTANCE_RANGE_LAYER";
+export const FURTHEST_RANGE_LAYER = "FURTHEST_RANGE_LAYER";
+export const DISTANCE_LABEL_LAYER = "DISTANCE_LABEL_LAYER";
+export const RX_RANGE_LAYER = "RX_RANGE_LAYER";
+export const RX_LABEL_LAYER = "RX_LABEL_LAYER";
+//grey line
+export const DAY_LAYER = "DAY_LAYER";
+export const NIGHT_LAYER = "NIGHT_LAYER";
+export const TWILIGHT_LINES_LAYER = "TWILIGHT_LINES_LAYER";
+
+export const LOCATION_COLOR = "#1c7ed6";
+//color of the lines from home to stations calling us or being worked
 export const RX_SPOT_LINE_COLOR = "#c2255c";
 //colors for the type of station. Not signal strength colors, so they aren't
 //mistaken for spots
@@ -48,11 +63,6 @@ export const SPOT_TYPE_COLORS = {
     [SpotType.RX]: "#2f63a6",
     [SpotType.TX]: "#495057",
 };
-export const DISTANCE_RANGE_PATH = "DISTANCE_RANGE_PATH";
-export const FURTHEST_RANGE_PATH = "FURTHEST_RANGE_PATH";
-export const DISTANCE_LABEL_PATH = "DISTANCE_LABEL_PATH";
-export const RX_RANGE_PATH = "RX_RANGE_PATH";
-export const RX_LABEL_PATH = "RX_LABEL_PATH";
 export const DISTANCE_LABEL_SIZE = 12;
 //the font has to exist in the map style. The offline fonts have no Bold
 export const DISTANCE_LABEL_FONT =

@@ -64,7 +64,7 @@ import {
 import { useSelectedSpot } from "../../../contexts/SelectedSpotContext";
 import { useDistanceBands } from "./useDistanceBands";
 import { useSpotData } from "@/contexts/SpotDataContext";
-import { SPOT_PATH } from "./config";
+import { SPOT_LAYER } from "./config";
 
 //setup work for map library to do stuff on another threads
 setWorkerUrl(workerUrl);
@@ -141,7 +141,7 @@ export const SpotMap = ({ spots, location }) => {
         if (!map || !ready) return;
 
         map.setLayoutProperty(
-            SPOT_PATH,
+            SPOT_LAYER,
             "visibility",
             txShown ? "visible" : "none",
         );

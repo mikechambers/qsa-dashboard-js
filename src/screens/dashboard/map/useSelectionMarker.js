@@ -25,8 +25,8 @@ import { useEffect } from "react";
 import { Marker } from "maplibre-gl";
 import greatCircle from "@turf/great-circle";
 import {
-    CONNECTION_LINE_PATH,
-    CONNECTION_POINT,
+    CONNECTION_LINE_LAYER,
+    CONNECTION_POINT_LAYER,
     EMPTY_FEATURE_COLLECTION,
 } from "./config";
 import { isMapAlive } from "./mapView";
@@ -98,14 +98,14 @@ export function useSelectionMarker(map, ready, target, location) {
     useEffect(() => {
         if (!map || !ready || !target || !location || !hasLine) return;
 
-        map.getSource(CONNECTION_LINE_PATH)?.setData(
+        map.getSource(CONNECTION_LINE_LAYER)?.setData(
             greatCircle(location.coordinates, target.coordinates, {
                 npoints: 64,
             }),
         );
 
         if (!type) {
-            map.getSource(CONNECTION_POINT)?.setData({
+            map.getSource(CONNECTION_POINT_LAYER)?.setData({
                 type: "Feature",
                 geometry: { type: "Point", coordinates: target.coordinates },
                 properties: {},
@@ -115,10 +115,12 @@ export function useSelectionMarker(map, ready, target, location) {
         return () => {
             if (!isMapAlive(map)) return;
 
-            map.getSource(CONNECTION_LINE_PATH)?.setData(
+            map.getSource(CONNECTION_LINE_LAYER)?.setData(
                 EMPTY_FEATURE_COLLECTION,
             );
-            map.getSource(CONNECTION_POINT)?.setData(EMPTY_FEATURE_COLLECTION);
+            map.getSource(CONNECTION_POINT_LAYER)?.setData(
+                EMPTY_FEATURE_COLLECTION,
+            );
         };
     }, [map, ready, key, position, hasLine, location?.id]);
 }

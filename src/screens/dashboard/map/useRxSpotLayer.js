@@ -24,7 +24,7 @@
 import { useEffect } from "react";
 import greatCircle from "@turf/great-circle";
 import { isCqDx, SpotType } from "@/enums/SpotType";
-import { RX_SPOT_LINE_PATH, RX_SPOT_PATH } from "./config";
+import { RX_SPOT_LINE_SOURCE, RX_SPOT_LAYER } from "./config";
 import { getRxSpotMapCoordinates } from "./spotCoordinates";
 import { getRxSpotIconId, getRxSpotSignal } from "./rxSpotIcons";
 
@@ -56,7 +56,7 @@ export function useRxSpotLayer(map, ready, rxSpotStatuses, location) {
     useEffect(() => {
         if (!map || !ready) return;
 
-        map.getSource(RX_SPOT_PATH)?.setData({
+        map.getSource(RX_SPOT_LAYER)?.setData({
             type: "FeatureCollection",
             //oldest first, so the newest is on top where they share a spot
             features: rxSpotStatuses.toReversed().map((rxSpotStatus) => ({
@@ -82,7 +82,7 @@ export function useRxSpotLayer(map, ready, rxSpotStatuses, location) {
             ? rxSpotStatuses.filter((s) => s.working || s.callingYou)
             : [];
 
-        map.getSource(RX_SPOT_LINE_PATH)?.setData({
+        map.getSource(RX_SPOT_LINE_SOURCE)?.setData({
             type: "FeatureCollection",
             features: lines.map(({ spot, working }) =>
                 greatCircle(

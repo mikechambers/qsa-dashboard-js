@@ -28,7 +28,7 @@ import { getCSSColorForSNR } from "@/utils/view";
 
 import { BandBadge } from "../spots/BandBadge";
 import { ModeBadge } from "../spots/ModeBadge";
-import { CallsignField } from "../spots/detail/CallsignField";
+import { CallsignField } from "../spots/CallsignField";
 import { SPOT_TYPE_COLORS } from "./config";
 
 import classes from "./SpotPopup.module.css";

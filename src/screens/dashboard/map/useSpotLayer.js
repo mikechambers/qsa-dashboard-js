@@ -23,7 +23,7 @@
 
 import { useEffect } from "react";
 import { getCSSColorForSNR } from "@/utils/view";
-import { SPOT_PATH } from "./config";
+import { SPOT_LAYER } from "./config";
 import { getSpotMapCoordinates } from "./spotCoordinates";
 
 //hook that manages drawing contact spots on the map
@@ -51,7 +51,7 @@ export function useSpotLayer(map, ready, spots) {
         });
 
         //draw the actual spots
-        map.getSource(SPOT_PATH)?.setData({
+        map.getSource(SPOT_LAYER)?.setData({
             type: "FeatureCollection",
             features,
         });

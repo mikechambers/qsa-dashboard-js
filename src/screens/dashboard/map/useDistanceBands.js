@@ -28,14 +28,14 @@ import { milesToKilometers } from "@/utils/geo";
 import { convertAndFormatDistance, formatNumber } from "@/utils/view";
 import {
     DISTANCE_LABEL_FONT,
-    DISTANCE_LABEL_PATH,
+    DISTANCE_LABEL_LAYER,
     DISTANCE_LABEL_SIZE,
-    DISTANCE_RANGE_PATH,
-    FURTHEST_RANGE_PATH,
-    RX_LABEL_PATH,
-    RX_RANGE_PATH,
+    DISTANCE_RANGE_LAYER,
+    FURTHEST_RANGE_LAYER,
+    RX_LABEL_LAYER,
+    RX_RANGE_LAYER,
     EMPTY_FEATURE_COLLECTION,
-    SPOT_PATH,
+    SPOT_LAYER,
 } from "./config";
 import { MAP_DISTANCE_RING_PALETTE } from "@/consts/config";
 
@@ -161,17 +161,17 @@ export const useDistanceBands = (
 
         const theme = paletteFor(displayMode);
 
-        const beforeId = map.getLayer(SPOT_PATH) ? SPOT_PATH : undefined;
+        const beforeId = map.getLayer(SPOT_LAYER) ? SPOT_LAYER : undefined;
 
-        map.addSource(DISTANCE_RANGE_PATH, {
+        map.addSource(DISTANCE_RANGE_LAYER, {
             type: "geojson",
             data: EMPTY_FEATURE_COLLECTION,
         });
 
         map.addLayer(
             {
-                id: DISTANCE_RANGE_PATH,
-                source: DISTANCE_RANGE_PATH,
+                id: DISTANCE_RANGE_LAYER,
+                source: DISTANCE_RANGE_LAYER,
                 type: "line",
                 paint: {
                     "line-color": theme.ring,
@@ -184,15 +184,15 @@ export const useDistanceBands = (
         );
 
         //ring that always matches the furthest spot
-        map.addSource(FURTHEST_RANGE_PATH, {
+        map.addSource(FURTHEST_RANGE_LAYER, {
             type: "geojson",
             data: EMPTY_FEATURE_COLLECTION,
         });
 
         map.addLayer(
             {
-                id: FURTHEST_RANGE_PATH,
-                source: FURTHEST_RANGE_PATH,
+                id: FURTHEST_RANGE_LAYER,
+                source: FURTHEST_RANGE_LAYER,
                 type: "line",
                 paint: {
                     "line-color": theme.furthestTx,
@@ -204,15 +204,15 @@ export const useDistanceBands = (
         );
 
         //distance labels for rings
-        map.addSource(DISTANCE_LABEL_PATH, {
+        map.addSource(DISTANCE_LABEL_LAYER, {
             type: "geojson",
             data: EMPTY_FEATURE_COLLECTION,
         });
 
         map.addLayer(
             {
-                id: DISTANCE_LABEL_PATH,
-                source: DISTANCE_LABEL_PATH,
+                id: DISTANCE_LABEL_LAYER,
+                source: DISTANCE_LABEL_LAYER,
                 type: "symbol",
                 layout: {
                     "text-field": ["get", "label"],
@@ -236,15 +236,15 @@ export const useDistanceBands = (
         );
 
         //ring for the furthest station heard, filled in by RxRangeLayer
-        map.addSource(RX_RANGE_PATH, {
+        map.addSource(RX_RANGE_LAYER, {
             type: "geojson",
             data: EMPTY_FEATURE_COLLECTION,
         });
 
         map.addLayer(
             {
-                id: RX_RANGE_PATH,
-                source: RX_RANGE_PATH,
+                id: RX_RANGE_LAYER,
+                source: RX_RANGE_LAYER,
                 type: "line",
                 paint: {
                     "line-color": theme.furthestRx,
@@ -255,15 +255,15 @@ export const useDistanceBands = (
             beforeId,
         );
 
-        map.addSource(RX_LABEL_PATH, {
+        map.addSource(RX_LABEL_LAYER, {
             type: "geojson",
             data: EMPTY_FEATURE_COLLECTION,
         });
 
         map.addLayer(
             {
-                id: RX_LABEL_PATH,
-                source: RX_LABEL_PATH,
+                id: RX_LABEL_LAYER,
+                source: RX_LABEL_LAYER,
                 type: "symbol",
                 layout: {
                     "text-field": ["get", "label"],
@@ -280,11 +280,11 @@ export const useDistanceBands = (
 
         return () => {
             [
-                RX_LABEL_PATH,
-                RX_RANGE_PATH,
-                DISTANCE_LABEL_PATH,
-                FURTHEST_RANGE_PATH,
-                DISTANCE_RANGE_PATH,
+                RX_LABEL_LAYER,
+                RX_RANGE_LAYER,
+                DISTANCE_LABEL_LAYER,
+                FURTHEST_RANGE_LAYER,
+                DISTANCE_RANGE_LAYER,
             ].forEach((id) => {
                 if (map.getLayer(id)) map.removeLayer(id);
                 if (map.getSource(id)) map.removeSource(id);
@@ -296,7 +296,7 @@ export const useDistanceBands = (
     useEffect(() => {
         if (!map || !ready) return;
 
-        const source = map.getSource(DISTANCE_RANGE_PATH);
+        const source = map.getSource(DISTANCE_RANGE_LAYER);
         if (!source) return;
 
         if (!location || !showRings) {
@@ -315,7 +315,7 @@ export const useDistanceBands = (
     useEffect(() => {
         if (!map || !ready) return;
 
-        const source = map.getSource(FURTHEST_RANGE_PATH);
+        const source = map.getSource(FURTHEST_RANGE_LAYER);
         if (!source) return;
 
         if (!location || !furthestKm || !showMax) {
@@ -335,7 +335,7 @@ export const useDistanceBands = (
     useEffect(() => {
         if (!map || !ready) return;
 
-        const source = map.getSource(DISTANCE_LABEL_PATH);
+        const source = map.getSource(DISTANCE_LABEL_LAYER);
         if (!source) return;
 
         if (!location) {

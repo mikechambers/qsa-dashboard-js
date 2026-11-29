@@ -27,11 +27,12 @@ import {
     getNightGeoJSON,
     getDayGeoJSON,
 } from "@/lib/twilight";
-import { EMPTY_FEATURE_COLLECTION } from "./config";
-
-const TWILIGHT_LINES = "TWILIGHT_LINES";
-const NIGHT_PATH = "NIGHT_PATH";
-const DAY_PATH = "DAY_PATH";
+import {
+    DAY_LAYER,
+    EMPTY_FEATURE_COLLECTION,
+    NIGHT_LAYER,
+    TWILIGHT_LINES_LAYER,
+} from "./config";
 
 //settings on how to draw grey line shapes. One for night and one for day.
 //and settings for light / dark modes.
@@ -85,15 +86,15 @@ export function addGreylineLayers(map, settings) {
             : TWILIGHT_PALETTE.light;
 
     /******** GREYLINE DAY LAYER ***********/
-    map.addSource(DAY_PATH, {
+    map.addSource(DAY_LAYER, {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
     });
 
     map.addLayer({
-        id: DAY_PATH,
+        id: DAY_LAYER,
         type: "fill",
-        source: DAY_PATH,
+        source: DAY_LAYER,
         paint: {
             "fill-color": theme.dayFill,
             "fill-opacity": theme.dayFillOpacity,
@@ -102,14 +103,14 @@ export function addGreylineLayers(map, settings) {
     });
 
     /******** GREYLINE NIGHT LAYER ***********/
-    map.addSource(NIGHT_PATH, {
+    map.addSource(NIGHT_LAYER, {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
     });
     map.addLayer({
-        id: NIGHT_PATH,
+        id: NIGHT_LAYER,
         type: "fill",
-        source: NIGHT_PATH,
+        source: NIGHT_LAYER,
         paint: {
             "fill-color": theme.fill,
             "fill-opacity": theme.fillOpacity,
@@ -120,14 +121,14 @@ export function addGreylineLayers(map, settings) {
     /******** GREYLINE LINES LAYER ***********/
 
     //lines in between the sections
-    map.addSource(TWILIGHT_LINES, {
+    map.addSource(TWILIGHT_LINES_LAYER, {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
     });
     map.addLayer({
-        id: TWILIGHT_LINES,
+        id: TWILIGHT_LINES_LAYER,
         type: "line",
-        source: TWILIGHT_LINES,
+        source: TWILIGHT_LINES_LAYER,
         paint: {
             "line-color": theme.line,
             "line-width": [
@@ -144,9 +145,9 @@ export function addGreylineLayers(map, settings) {
 
 //clear all graphics (for when they disable greyline viewing)
 export function clearGreyline(map) {
-    map.getSource(TWILIGHT_LINES)?.setData(EMPTY_FEATURE_COLLECTION);
-    map.getSource(NIGHT_PATH)?.setData(EMPTY_FEATURE_COLLECTION);
-    map.getSource(DAY_PATH)?.setData(EMPTY_FEATURE_COLLECTION);
+    map.getSource(TWILIGHT_LINES_LAYER)?.setData(EMPTY_FEATURE_COLLECTION);
+    map.getSource(NIGHT_LAYER)?.setData(EMPTY_FEATURE_COLLECTION);
+    map.getSource(DAY_LAYER)?.setData(EMPTY_FEATURE_COLLECTION);
 }
 
 //this is what actually draws the greylines. Dynamically generating
@@ -154,13 +155,13 @@ export function clearGreyline(map) {
 export function updateGreyline(map, settings) {
     const now = new Date();
 
-    map.getSource(TWILIGHT_LINES)?.setData(
+    map.getSource(TWILIGHT_LINES_LAYER)?.setData(
         getTwilightGeoJSON(now, settings.elevationValues),
     );
-    map.getSource(NIGHT_PATH)?.setData(
+    map.getSource(NIGHT_LAYER)?.setData(
         getNightGeoJSON(now, settings.elevationValues),
     );
-    map.getSource(DAY_PATH)?.setData(
+    map.getSource(DAY_LAYER)?.setData(
         getDayGeoJSON(now, settings.elevationValues),
     );
 }

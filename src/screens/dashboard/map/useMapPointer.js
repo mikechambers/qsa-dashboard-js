@@ -23,7 +23,7 @@
 
 import { useEffect, useRef } from "react";
 import { spotKey, rxSpotKey } from "@/utils/selection";
-import { SPOT_PATH, RX_SPOT_PATH } from "./config";
+import { SPOT_LAYER, RX_SPOT_LAYER } from "./config";
 
 //the selection key of the marker at a point on the map, or undefined.
 //An RX spot's marker is on top of a TX spot, so it wins
@@ -33,12 +33,12 @@ const getKeyAt = (map, point) => {
             ? map.queryRenderedFeatures(point, { layers: [layer] })[0]
             : undefined;
 
-    const rxSpot = hit(RX_SPOT_PATH);
+    const rxSpot = hit(RX_SPOT_LAYER);
     if (rxSpot) {
         return rxSpotKey(rxSpot.properties.call, rxSpot.properties.band);
     }
 
-    const spot = hit(SPOT_PATH);
+    const spot = hit(SPOT_LAYER);
     if (spot) return spotKey(spot.properties.spotId);
 };
 
