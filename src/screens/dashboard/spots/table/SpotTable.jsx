@@ -329,6 +329,7 @@ export const SpotTable = ({ onCollapse }) => {
                                             <CallsignCell callsign={row.call} />
                                             <TypeLine
                                                 type={row.type}
+                                                dx={row.dx}
                                                 date={row.date}
                                             />
                                         </Table.Td>

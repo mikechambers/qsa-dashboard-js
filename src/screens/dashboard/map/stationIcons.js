@@ -47,10 +47,13 @@ export const getStationSignal = (type, snr) =>
 export const getStationColor = (type, signal) =>
     signal ? SignalColor.getColor(signal) : STATION_COLORS[type];
 
-export const getStationIconId = (type, signal) =>
-    signal ? `station-${type}-${signal}` : `station-${type}`;
+//dx is from isCqDx
+export const getStationIconId = (type, signal, dx) => {
+    const variant = dx ? "DX" : signal;
+    return variant ? `station-${type}-${variant}` : `station-${type}`;
+};
 
-const drawIcon = (type, signal) => {
+const drawIcon = (type, signal, dx) => {
     const canvas = document.createElement("canvas");
     canvas.width = ICON_WIDTH * PIXEL_RATIO;
     canvas.height = ICON_HEIGHT * PIXEL_RATIO;
@@ -72,7 +75,7 @@ const drawIcon = (type, signal) => {
         ctx.font = "bold 10px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("CQ", 0, -16.5);
+        ctx.fillText(dx ? "DX" : "CQ", 0, -16.5);
     } else {
         ctx.beginPath();
         ctx.arc(0, -17, 3.5, 0, Math.PI * 2);
@@ -82,20 +85,21 @@ const drawIcon = (type, signal) => {
     return canvas;
 };
 
-export const getStationIconURL = (type, signal) =>
-    drawIcon(type, signal).toDataURL();
+export const getStationIconURL = (type, signal, dx) =>
+    drawIcon(type, signal, dx).toDataURL();
 
 export function addStationIcons(map) {
     const icons = [
         [StationType.CQ],
+        [StationType.CQ, undefined, true],
         ...SignalColor.cases.map((signal) => [StationType.HEARD, signal]),
     ];
 
-    for (const [type, signal] of icons) {
-        const canvas = drawIcon(type, signal);
+    for (const [type, signal, dx] of icons) {
+        const canvas = drawIcon(type, signal, dx);
 
         map.addImage(
-            getStationIconId(type, signal),
+            getStationIconId(type, signal, dx),
             canvas
                 .getContext("2d")
                 .getImageData(0, 0, canvas.width, canvas.height),

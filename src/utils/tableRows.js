@@ -23,7 +23,11 @@
 
 //the rows of the table: PSK Reporter spots and stations we have heard
 
-import { StationType, STATION_TYPE_LIST } from "@/enums/StationType";
+import {
+    isCqDx,
+    StationType,
+    STATION_TYPE_LIST,
+} from "@/enums/StationType";
 import { TableTab } from "@/enums/TableTab";
 import { spotKey, stationKey } from "@/utils/selection";
 
@@ -31,6 +35,7 @@ import { spotKey, stationKey } from "@/utils/selection";
 //spots, so that what shows one doesn't need to know which:
 //
 //  key, type, call, date
+//  dx: a CQ DX (heard stations only)
 //  dxcc, countryCode, location (has the grid), distance
 //  band, frequency, mode
 //  snr: of the report this row itself is, which is also in one of
@@ -60,6 +65,7 @@ export const spotRow = (spot) => ({
 export const stationRow = ({ type, spot }) => ({
     key: stationKey(spot.senderCall, spot.band),
     type,
+    dx: isCqDx(type, spot),
     call: spot.senderCall,
     date: spot.date,
     dxcc: spot.senderDXCC,

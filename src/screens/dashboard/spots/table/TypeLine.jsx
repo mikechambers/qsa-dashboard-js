@@ -32,16 +32,17 @@ import { TypeIcon } from "../../map/TypeIcon";
 const Age = ({ date }) => shortAge(date, useSecondTick());
 
 //under the callsign: what the row is, and how old
-export const TypeLine = ({ type, date }) => (
+export const TypeLine = ({ type, dx, date }) => (
     <Group gap={4} wrap="nowrap">
-        <TypeIcon type={type} size={0.55} />
+        <TypeIcon type={type} dx={dx} size={0.55} />
         <Text
             size="xs"
             fw={600}
             c={STATION_COLORS[type]}
             style={{ whiteSpace: "nowrap" }}
         >
-            {STATION_TYPE_INFO[type].name} · <Age date={date} />
+            {STATION_TYPE_INFO[type].name}
+            {dx && " DX"} · <Age date={date} />
         </Text>
     </Group>
 );

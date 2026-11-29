@@ -74,6 +74,7 @@ const SignalBlock = ({ label, report }) => (
 //the detail card contents for a spot or a heard station
 export const StationCard = ({
     type,
+    dx, //a CQ DX
     status, //replaces the usual phrase, e.g. "Calling you"
     typeNote, //added to the phrase, e.g. "DX" or "POTA" for CQs
     call,
@@ -104,7 +105,7 @@ export const StationCard = ({
             className={classes.typeTag}
             style={{ background: STATION_COLORS[type] }}
         >
-            {name}
+            {dx ? `${name} DX` : name}
         </span>
     );
 
@@ -151,7 +152,9 @@ export const StationCard = ({
         );
     }
 
-    const usualPhrase = typeNote ? (taggedPhrase ?? phrase) : phrase;
+    let usualPhrase = typeNote ? (taggedPhrase ?? phrase) : phrase;
+    //short, to fit beside the longer tag
+    if (dx) usualPhrase = "Distant stations";
     const description = [status ?? usualPhrase, typeNote]
         .filter(Boolean)
         .join(" · ");

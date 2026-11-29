@@ -23,7 +23,7 @@
 
 import { useEffect } from "react";
 import greatCircle from "@turf/great-circle";
-import { StationType } from "@/enums/StationType";
+import { isCqDx, StationType } from "@/enums/StationType";
 import { STATION_LINE_PATH, STATION_PATH } from "./config";
 import { getStationMapCoordinates } from "./spotCoordinates";
 import { getStationIconId, getStationSignal } from "./stationIcons";
@@ -39,7 +39,11 @@ const getOrder = ({ type, working, callingYou }) => {
 //those calling us or being worked
 export function useStationLayer(map, ready, stations, location) {
     const getIcon = ({ type, spot }) =>
-        getStationIconId(type, getStationSignal(type, spot.snr));
+        getStationIconId(
+            type,
+            getStationSignal(type, spot.snr),
+            isCqDx(type, spot),
+        );
 
     //only redraw when a station is added, removed, moves or changes
     const key = stations

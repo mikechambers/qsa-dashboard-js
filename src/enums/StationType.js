@@ -55,4 +55,8 @@ export const STATION_TYPE_INFO = Object.freeze({
     },
 });
 
+//a CQ asking for distant stations. Still a CQ, but marked differently
+export const isCqDx = (type, spot) =>
+    type === StationType.CQ && spot.cqModifier === "DX";
+
 export const STATION_TYPE_LIST = Object.freeze(Object.keys(STATION_TYPE_INFO));

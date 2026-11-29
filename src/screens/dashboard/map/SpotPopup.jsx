@@ -119,8 +119,12 @@ const HeardStation = ({ station, onUnpin, open, toggle }) => {
         <StationCard
             {...cardProps(row, settings.unitType)}
             status={describeStation(station, status?.deCall)}
+            dx={row.dx}
+            //a CQ DX says so in its tag and phrase instead
             typeNote={
-                row.type === StationType.CQ ? spot.cqModifier : undefined
+                row.type === StationType.CQ && !row.dx
+                    ? spot.cqModifier
+                    : undefined
             }
             theyHearYou={theyHearYou}
             youHearThem={row.youHearThem}

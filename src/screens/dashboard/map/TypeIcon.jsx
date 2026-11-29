@@ -26,7 +26,7 @@ import { STATION_COLORS } from "./config";
 import { getStationIconURL } from "./stationIcons";
 
 //the map symbol for a type, for use in buttons
-export const TypeIcon = ({ type, size = 1 }) =>
+export const TypeIcon = ({ type, dx, size = 1 }) =>
     type === StationType.SPOT ? (
         <svg
             width={16 * size}
@@ -40,7 +40,7 @@ export const TypeIcon = ({ type, size = 1 }) =>
         </svg>
     ) : (
         <img
-            src={getStationIconURL(type)}
+            src={getStationIconURL(type, undefined, dx)}
             alt=""
             width={20 * size}
             height={25 * size}

@@ -23,7 +23,7 @@
 
 import { describe, expect, it } from "vitest";
 import { SignalColor } from "@/enums/SignalColors";
-import { StationType } from "@/enums/StationType";
+import { isCqDx, StationType } from "@/enums/StationType";
 import { STATION_COLORS } from "../config";
 import {
     getStationColor,
@@ -44,6 +44,15 @@ describe("station pin colors", () => {
                 getStationSignal(StationType.HEARD, -20),
             ),
         );
+    });
+
+    it("gives CQ DX its own pin", () => {
+        expect(getStationIconId(StationType.CQ, undefined, true)).not.toBe(
+            getStationIconId(StationType.CQ),
+        );
+        expect(isCqDx(StationType.CQ, { cqModifier: "DX" })).toBe(true);
+        expect(isCqDx(StationType.CQ, { cqModifier: "POTA" })).toBe(false);
+        expect(isCqDx(StationType.HEARD, { cqModifier: "DX" })).toBe(false);
     });
 
     it("leaves CQ stations the color of their type", () => {
