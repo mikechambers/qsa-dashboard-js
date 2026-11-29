@@ -185,10 +185,12 @@ const getElevationValues = (elevations) => {
  *
  * Each feature has properties { elevation } so a MapLibre layer can style
  * them with a data-driven expression, e.g.
- *   ["match", ["get", "elevation"], 0, "#fff", -6, "#aaa", ...]
+ *   ["match", ["get", "elevation"], -0.83, "#fff", -6, "#aaa", ...]
+ * (the values are from ElevationValue.getValue)
  *
  * @param {Date} date
- * @param {number[]} elevations  sun elevations to draw (see TWILIGHT)
+ * @param {string[]} elevations  names of the sun elevations to draw
+ *     (ElevationValue)
  * @returns {object} GeoJSON FeatureCollection
  */
 export function getTwilightGeoJSON(date = new Date(), elevations) {

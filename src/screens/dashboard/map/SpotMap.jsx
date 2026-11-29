@@ -207,7 +207,7 @@ export const SpotMap = ({ spots, location }) => {
 
             <RxSpotLayer map={map} ready={layersReady} location={location} />
             <RxRangeLayer map={map} ready={layersReady} location={location} />
-            <SelectionLayer map={map} ready={ready} location={location} />
+            <SelectionLayer map={map} ready={layersReady} location={location} />
 
             <SNRKey
                 selectedSpot={selectedSpot}

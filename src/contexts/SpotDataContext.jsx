@@ -43,7 +43,7 @@ import {
 } from "@/consts/config";
 import { ALL_CASES } from "@/consts";
 import { useSettings } from "./SettingsContext";
-import { MOCK_RX_SPOTS, MOCK_TX_SPOTS } from "@/debug";
+import { MOCK_RX_SPOTS, MOCK_TX_SPOTS } from "@/demo";
 import { Mode } from "@/enums/Mode";
 import { gridStore } from "@/utils/gridStore";
 import { Platform } from "@/enums/Platform";

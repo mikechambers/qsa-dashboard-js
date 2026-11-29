@@ -23,6 +23,7 @@
 
 import { DisplayMode } from "../../../enums/DisplayMode";
 import {
+    ElevationValue,
     getTwilightGeoJSON,
     getNightGeoJSON,
     getDayGeoJSON,
@@ -44,17 +45,13 @@ const TWILIGHT_PALETTE = {
         dayFillOpacity: 0.08,
         line: "#55555555",
         lineWidth: 1.0,
-        lineOpacity: [
-            "match",
-            ["get", "elevation"],
-            0,
-            1,
-            -6,
-            0.9,
-            -12,
-            0.8,
-            0.6,
-        ],
+        //by ElevationValue name. The grey line itself is the strongest
+        lineOpacity: {
+            HORIZON: 1,
+            CIVIL: 0.9,
+            NAUTICAL: 0.8,
+            ASTRONOMICAL: 0.6,
+        },
     },
     light: {
         fill: "#000000",
@@ -63,19 +60,27 @@ const TWILIGHT_PALETTE = {
         dayFillOpacity: 0, //day off in light mode
         line: "#AAAAAA55",
         lineWidth: 1,
-        lineOpacity: [
-            "match",
-            ["get", "elevation"],
-            0,
-            0.9,
-            -6,
-            0.7,
-            -12,
-            0.6,
-            0.45,
-        ],
+        lineOpacity: {
+            HORIZON: 0.9,
+            CIVIL: 0.7,
+            NAUTICAL: 0.6,
+            ASTRONOMICAL: 0.45,
+        },
     },
 };
+
+//a MapLibre expression picking a value for each line by its elevation.
+//values is { [ElevationValue name]: value }. The features only have the
+//elevation in degrees, so match on that
+const byElevation = (values, fallback) => [
+    "match",
+    ["get", "elevation"],
+    ...Object.entries(values).flatMap(([name, value]) => [
+        ElevationValue.getValue(name),
+        value,
+    ]),
+    fallback,
+];
 
 //this function initializes layers need to draw greylines graphics
 //they don't actually draw it, just set up the layers
@@ -131,14 +136,15 @@ export function addGreylineLayers(map, settings) {
         source: TWILIGHT_LINES_LAYER,
         paint: {
             "line-color": theme.line,
-            "line-width": [
-                "match",
-                ["get", "elevation"],
-                0,
-                theme.lineWidth + 1,
+            //the grey line itself is drawn wider
+            "line-width": byElevation(
+                { [ElevationValue.HORIZON]: theme.lineWidth + 1 },
                 theme.lineWidth,
-            ],
-            "line-opacity": theme.lineOpacity,
+            ),
+            "line-opacity": byElevation(
+                theme.lineOpacity,
+                theme.lineOpacity.ASTRONOMICAL,
+            ),
         },
     });
 }
