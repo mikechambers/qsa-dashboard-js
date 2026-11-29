@@ -24,32 +24,32 @@
 import { useAppState } from "@/contexts/AppStateContext";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
-import { StationType, STATION_TYPE_LIST } from "@/enums/StationType";
+import { SpotType, SPOT_TYPE_LIST } from "@/enums/SpotType";
 
 //the types there can be. Only WSJT-X knows who is calling CQ
-export function useStationTypes() {
+export function useSpotTypes() {
     const { available } = useWsjtx();
 
     return available
-        ? STATION_TYPE_LIST
-        : STATION_TYPE_LIST.filter((type) => type !== StationType.CQ);
+        ? SPOT_TYPE_LIST
+        : SPOT_TYPE_LIST.filter((type) => type !== SpotType.CQ);
 }
 
-//which types are turned on, as { [StationType]: boolean }. The only place
+//which types are turned on, as { [SpotType]: boolean }. The only place
 //that knows which piece of app state belongs to which type
 export function useShownTypes() {
     const { appState, setShowTx, setShowRx, setShowCQ } = useAppState();
 
     const show = {
-        [StationType.TX]: appState.showTx,
-        [StationType.RX]: appState.showRx,
-        [StationType.CQ]: appState.showCQ,
+        [SpotType.TX]: appState.showTx,
+        [SpotType.RX]: appState.showRx,
+        [SpotType.CQ]: appState.showCQ,
     };
 
     const setters = {
-        [StationType.TX]: setShowTx,
-        [StationType.RX]: setShowRx,
-        [StationType.CQ]: setShowCQ,
+        [SpotType.TX]: setShowTx,
+        [SpotType.RX]: setShowRx,
+        [SpotType.CQ]: setShowCQ,
     };
 
     const setTypeShown = (type, on) => setters[type](on);
@@ -66,7 +66,7 @@ export function useShownTypes() {
 export function useTypeFilter() {
     const { show, setShow } = useShownTypes();
     const { filteredTxSpots } = useSpotData();
-    const types = useStationTypes();
+    const types = useSpotTypes();
 
     const all = (on) => Object.fromEntries(types.map((t) => [t, on]));
 
@@ -77,6 +77,6 @@ export function useTypeFilter() {
         isFiltered: !types.every((t) => show[t]),
         reset: () => setShow(all(true)),
         //the TX spots to list and count
-        shownTxSpots: show[StationType.TX] ? filteredTxSpots : [],
+        shownTxSpots: show[SpotType.TX] ? filteredTxSpots : [],
     };
 }

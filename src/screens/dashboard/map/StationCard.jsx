@@ -23,13 +23,13 @@
 
 import { ActionIcon, Group, Stack, Text } from "@mantine/core";
 import { IconPinFilled } from "@tabler/icons-react";
-import { STATION_TYPE_INFO, StationType } from "@/enums/StationType";
+import { SPOT_TYPE_INFO, SpotType } from "@/enums/SpotType";
 import { getCSSColorForSNR } from "@/utils/view";
 
 import { BandBadge } from "../spots/BandBadge";
 import { ModeField } from "../spots/ModeBadge";
 import { CallsignField } from "../spots/detail/CallsignField";
-import { STATION_COLORS } from "./config";
+import { SPOT_TYPE_COLORS } from "./config";
 
 import classes from "./SpotPopup.module.css";
 
@@ -94,7 +94,7 @@ export const StationCard = ({
     open,
     toggle,
 }) => {
-    const { name, phrase, taggedPhrase } = STATION_TYPE_INFO[type];
+    const { name, phrase, taggedPhrase } = SPOT_TYPE_INFO[type];
 
     const bar = (
         <SignalBar theyHearYou={theyHearYou} youHearThem={youHearThem} />
@@ -103,7 +103,7 @@ export const StationCard = ({
     const typeTag = (
         <span
             className={classes.typeTag}
-            style={{ background: STATION_COLORS[type] }}
+            style={{ background: SPOT_TYPE_COLORS[type] }}
         >
             {dx ? `${name} DX` : name}
         </span>
@@ -123,7 +123,7 @@ export const StationCard = ({
 
     //a pinned station card needs the room for the pin button. A spot keeps its
     //badges, as the mode isn't shown anywhere else
-    const showBadges = !onUnpin || type === StationType.TX;
+    const showBadges = !onUnpin || type === SpotType.TX;
 
     //collapsed: the essentials on one line
     if (!open) {

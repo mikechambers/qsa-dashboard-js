@@ -21,32 +21,32 @@
  * SOFTWARE.
  */
 
-//what a station on the map or in the detail card is doing
-const StationTypes = {
+//what kind of spot a table row, map pin or detail card is
+const SpotTypes = {
     CQ: "CQ", //calling anyone (WSJT-X)
     RX: "RX", //any other station we hear (WSJT-X or PSK Reporter)
     TX: "TX", //heard our signal (PSK Reporter)
 };
 
-export const StationType = Object.freeze({
-    ...StationTypes,
+export const SpotType = Object.freeze({
+    ...SpotTypes,
 });
 
 //what the UI calls each type, in the order they are listed. name is the short
 //form, for tags and tight spaces
-export const STATION_TYPE_INFO = Object.freeze({
-    [StationType.TX]: {
+export const SPOT_TYPE_INFO = Object.freeze({
+    [SpotType.TX]: {
         name: "TX",
         plural: "Spots (TX)",
         description: "Spots (TX): they heard you",
         phrase: "Heard your signal",
     },
-    [StationType.RX]: {
+    [SpotType.RX]: {
         name: "RX",
         plural: "Spots (RX)",
         description: "Spots (RX): you heard them",
     },
-    [StationType.CQ]: {
+    [SpotType.CQ]: {
         name: "CQ",
         plural: "CQ",
         description: "Calling CQ",
@@ -58,6 +58,6 @@ export const STATION_TYPE_INFO = Object.freeze({
 
 //a CQ asking for distant stations. Still a CQ, but marked differently
 export const isCqDx = (type, spot) =>
-    type === StationType.CQ && spot.cqModifier === "DX";
+    type === SpotType.CQ && spot.cqModifier === "DX";
 
-export const STATION_TYPE_LIST = Object.freeze(Object.keys(STATION_TYPE_INFO));
+export const SPOT_TYPE_LIST = Object.freeze(Object.keys(SPOT_TYPE_INFO));

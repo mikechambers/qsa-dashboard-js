@@ -21,12 +21,12 @@
  * SOFTWARE.
  */
 
-import { StationType } from "./StationType";
+import { SpotType } from "./SpotType";
 
 //the table's tabs. Each is a setting of the type filter
 export const TableTab = Object.freeze({
     ALL: "ALL",
-    TX: StationType.TX,
-    RX: StationType.RX,
-    CQ: StationType.CQ,
+    TX: SpotType.TX,
+    RX: SpotType.RX,
+    CQ: SpotType.CQ,
 });

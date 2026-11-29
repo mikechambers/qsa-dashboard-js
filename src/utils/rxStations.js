@@ -26,7 +26,7 @@
 
 import { CQ_EXPIRY_MS } from "@/consts/config";
 import { DecodeType } from "@/enums/DecodeType";
-import { StationType } from "@/enums/StationType";
+import { SpotType } from "@/enums/SpotType";
 
 //messages that end a contact, so aren't calling us
 const SIGN_OFFS = [DecodeType.RR73, DecodeType.SEVENTY_THREE];
@@ -101,8 +101,8 @@ export function getRxStations(
         stations.push({
             type:
                 recent && spot.decodeType === DecodeType.CQ
-                    ? StationType.CQ
-                    : StationType.RX,
+                    ? SpotType.CQ
+                    : SpotType.RX,
             spot,
             callingYou:
                 recent &&
@@ -122,6 +122,6 @@ export function getRxStations(
 export const isMappable = (spot) =>
     Boolean(spot.senderLocation) && spot.locationSource !== "country";
 
-//the stations to show, given the type filter ({ [StationType]: boolean })
+//the stations to show, given the type filter ({ [SpotType]: boolean })
 export const getShownStations = (stations, show) =>
     stations.filter((s) => show[s.type]);

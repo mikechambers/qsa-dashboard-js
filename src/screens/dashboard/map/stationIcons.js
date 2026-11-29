@@ -24,8 +24,8 @@
 //the teardrop markers for stations WSJT-X is hearing. Drawn once here, and
 //used both on the map and in the map buttons
 import { SignalColor } from "@/enums/SignalColors";
-import { StationType } from "@/enums/StationType";
-import { STATION_COLORS } from "./config";
+import { SpotType } from "@/enums/SpotType";
+import { SPOT_TYPE_COLORS } from "./config";
 
 export const ICON_WIDTH = 24;
 export const ICON_HEIGHT = 30;
@@ -41,11 +41,11 @@ const TEARDROP =
 //RX stations are colored by how strong their signal is, on the same scale
 //as spots. Returns the SignalColor name, or undefined for other types
 export const getStationSignal = (type, snr) =>
-    type === StationType.RX ? SignalColor.getNameForSNR(snr) : undefined;
+    type === SpotType.RX ? SignalColor.getNameForSNR(snr) : undefined;
 
 //signal is from getStationSignal. Without one, it is the color of the type
 export const getStationColor = (type, signal) =>
-    signal ? SignalColor.getColor(signal) : STATION_COLORS[type];
+    signal ? SignalColor.getColor(signal) : SPOT_TYPE_COLORS[type];
 
 //dx is from isCqDx
 export const getStationIconId = (type, signal, dx) => {
@@ -71,7 +71,7 @@ const drawIcon = (type, signal, dx) => {
     ctx.stroke(teardrop);
 
     ctx.fillStyle = "white";
-    if (type === StationType.CQ) {
+    if (type === SpotType.CQ) {
         ctx.font = "bold 10px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -90,9 +90,9 @@ export const getStationIconURL = (type, signal, dx) =>
 
 export function addStationIcons(map) {
     const icons = [
-        [StationType.CQ],
-        [StationType.CQ, undefined, true],
-        ...SignalColor.cases.map((signal) => [StationType.RX, signal]),
+        [SpotType.CQ],
+        [SpotType.CQ, undefined, true],
+        ...SignalColor.cases.map((signal) => [SpotType.RX, signal]),
     ];
 
     for (const [type, signal, dx] of icons) {

@@ -24,8 +24,8 @@
 import { Group, Select } from "@mantine/core";
 import { IconCheck } from "@tabler/icons-react";
 import { ALL_CASES } from "@/consts";
-import { STATION_TYPE_INFO } from "@/enums/StationType";
-import { useShownTypes, useStationTypes } from "@/hooks/useTypeFilter";
+import { SPOT_TYPE_INFO } from "@/enums/SpotType";
+import { useShownTypes, useSpotTypes } from "@/hooks/useTypeFilter";
 import { TypeIcon } from "../map/TypeIcon";
 
 //which types to show: all of them, or just TX spots, RX stations or stations
@@ -33,9 +33,9 @@ import { TypeIcon } from "../map/TypeIcon";
 export const TypeFilter = () => {
     const { show, setShow } = useShownTypes();
 
-    const types = useStationTypes().map((type) => ({
+    const types = useSpotTypes().map((type) => ({
         type,
-        label: STATION_TYPE_INFO[type].plural,
+        label: SPOT_TYPE_INFO[type].plural,
         on: show[type],
     }));
 

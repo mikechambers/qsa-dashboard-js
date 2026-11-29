@@ -42,7 +42,7 @@ const EXIT_MS = 200;
 //from getSelectionTarget, undefined if nothing is selected
 export function useSelectionMarker(map, ready, target, location) {
     const key = target?.key;
-    const type = target?.stationType;
+    const type = target?.spotType;
     const position = target?.coordinates.join();
     const color = target?.color;
     const dx = target?.dx;

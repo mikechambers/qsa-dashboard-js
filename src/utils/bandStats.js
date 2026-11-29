@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { StationType } from "@/enums/StationType";
+import { SpotType } from "@/enums/SpotType";
 
 //one number per band: how many rows, when it was last heard, average snr,
 //and the furthest distance. Most rows first, ties go to the most recently heard.
@@ -46,7 +46,7 @@ export const getBandStats = (rows) => {
         }
 
         s.count++;
-        if (row.type === StationType.TX) s.txCount++;
+        if (row.type === SpotType.TX) s.txCount++;
         s.snrTotal += row.snr ?? 0;
         s.last = Math.max(s.last, new Date(row.date).getTime() || 0);
         s.furthest = Math.max(s.furthest, row.distance ?? 0);

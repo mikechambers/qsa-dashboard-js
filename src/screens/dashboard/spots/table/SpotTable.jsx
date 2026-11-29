@@ -44,7 +44,7 @@ import { CallsignCell } from "./CallsignCell";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { useFilteredStations } from "@/hooks/useStations";
-import { StationType } from "@/enums/StationType";
+import { SpotType } from "@/enums/SpotType";
 import { TableTab } from "@/enums/TableTab";
 import { getTheyHearYou } from "@/utils/signalReports";
 import {
@@ -283,7 +283,7 @@ export const SpotTable = ({ onCollapse }) => {
 
                                 //how they hear us, for stations calling CQ
                                 const report =
-                                    row.type === StationType.CQ
+                                    row.type === SpotType.CQ
                                         ? getTheyHearYou({
                                               call: row.call,
                                               band: row.band,
@@ -315,7 +315,7 @@ export const SpotTable = ({ onCollapse }) => {
                                             )
                                         }
                                         id={
-                                            row.type === StationType.TX
+                                            row.type === SpotType.TX
                                                 ? `spot-row-${row.spot.id}`
                                                 : undefined
                                         }

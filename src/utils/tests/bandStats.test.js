@@ -23,9 +23,9 @@
 
 import { describe, expect, it } from "vitest";
 import { getBandStats, pickBands } from "../bandStats";
-import { StationType } from "@/enums/StationType";
+import { SpotType } from "@/enums/SpotType";
 
-const row = (band, distance = 0, type = StationType.TX) => ({
+const row = (band, distance = 0, type = SpotType.TX) => ({
     band,
     distance,
     type,

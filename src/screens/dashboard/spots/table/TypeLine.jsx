@@ -22,10 +22,10 @@
  */
 
 import { Group, Text } from "@mantine/core";
-import { STATION_TYPE_INFO } from "@/enums/StationType";
+import { SPOT_TYPE_INFO } from "@/enums/SpotType";
 import { useSecondTick } from "@/hooks/useSecondTick";
 import { shortAge } from "@/utils/tableRows";
-import { STATION_COLORS } from "../../map/config";
+import { SPOT_TYPE_COLORS } from "../../map/config";
 import { TypeIcon } from "../../map/TypeIcon";
 
 //only this rerenders on each tick, not the table
@@ -38,10 +38,10 @@ export const TypeLine = ({ type, dx, date }) => (
         <Text
             size="xs"
             fw={600}
-            c={STATION_COLORS[type]}
+            c={SPOT_TYPE_COLORS[type]}
             style={{ whiteSpace: "nowrap" }}
         >
-            {STATION_TYPE_INFO[type].name}
+            {SPOT_TYPE_INFO[type].name}
             {dx && " DX"} · <Age date={date} />
         </Text>
     </Group>

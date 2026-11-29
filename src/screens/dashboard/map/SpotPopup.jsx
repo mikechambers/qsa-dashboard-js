@@ -27,7 +27,7 @@ import { IconChevronDown, IconChevronUp } from "@tabler/icons-react";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
-import { StationType } from "@/enums/StationType";
+import { SpotType } from "@/enums/SpotType";
 import { useShownStations } from "@/hooks/useStations";
 import { useRxSpots } from "@/hooks/useRxSpots";
 import { getTheyHearYou, getYouHearThem } from "@/utils/signalReports";
@@ -122,7 +122,7 @@ const RxStation = ({ station, onUnpin, open, toggle }) => {
             dx={row.dx}
             //a CQ DX says so in its tag and phrase instead
             typeNote={
-                row.type === StationType.CQ && !row.dx
+                row.type === SpotType.CQ && !row.dx
                     ? spot.cqModifier
                     : undefined
             }
@@ -133,7 +133,7 @@ const RxStation = ({ station, onUnpin, open, toggle }) => {
             note={reportNote(theyHearYou)}
             //WSJT-X only accepts replies to CQs
             action={
-                row.type === StationType.CQ && (
+                row.type === SpotType.CQ && (
                     <ReplyButton
                         key={spot.senderCall}
                         spot={spot}

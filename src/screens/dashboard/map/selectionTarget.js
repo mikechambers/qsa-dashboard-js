@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { isCqDx } from "@/enums/StationType";
+import { isCqDx } from "@/enums/SpotType";
 import { getCSSColorForSNR } from "@/utils/view";
 import {
     getSpotMapCoordinates,
@@ -36,7 +36,7 @@ import { getStationColor, getStationSignal } from "./stationIcons";
 //  coordinates: where its marker is drawn (jitter included)
 //  at: where it is, for moving the map to it
 //  color, line (draw a line from home)
-//  stationType, signal, dx: for the pin (see stationIcons). Not set for a spot
+//  spotType, signal, dx: for the pin (see stationIcons). Not set for a spot
 export function getSelectionTarget(key, spot, station) {
     if (spot) {
         if (!spot.receiverLocation) return;
@@ -58,7 +58,7 @@ export function getSelectionTarget(key, spot, station) {
             coordinates: getStationMapCoordinates(station.spot),
             at: station.spot.senderLocation.coordinates,
             color: getStationColor(station.type, signal),
-            stationType: station.type,
+            spotType: station.type,
             signal,
             dx: isCqDx(station.type, station.spot),
             //calling us and being worked already have a line from home

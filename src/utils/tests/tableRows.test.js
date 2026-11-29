@@ -22,7 +22,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { StationType } from "@/enums/StationType";
+import { SpotType } from "@/enums/SpotType";
 import { TableTab } from "@/enums/TableTab";
 import {
     getSelectedTab,
@@ -51,15 +51,15 @@ const station = (type, call, seconds) => ({
 });
 
 const show = (tx, rx, cq) => ({
-    [StationType.TX]: tx,
-    [StationType.RX]: rx,
-    [StationType.CQ]: cq,
+    [SpotType.TX]: tx,
+    [SpotType.RX]: rx,
+    [SpotType.CQ]: cq,
 });
 
 const spots = [spot(2, "A", 30), spot(1, "A", 10)];
 const stations = [
-    station(StationType.RX, "B", 20),
-    station(StationType.CQ, "C", 40),
+    station(SpotType.RX, "B", 20),
+    station(SpotType.CQ, "C", 40),
 ];
 
 describe("getTableRows", () => {
@@ -101,7 +101,7 @@ describe("getTableRows", () => {
             ],
             [
                 {
-                    type: StationType.RX,
+                    type: SpotType.RX,
                     spot: {
                         senderCall: "B",
                         date: at(1),
@@ -136,7 +136,7 @@ describe("getTableRows", () => {
             [],
             [
                 {
-                    type: StationType.CQ,
+                    type: SpotType.CQ,
                     spot: { senderCall: "C", date: at(1), frequency: 1500 },
                 },
             ],

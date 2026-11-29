@@ -30,7 +30,7 @@ import { IconCurrentLocation } from "@tabler/icons-react";
 import { ActionIcon } from "@mantine/core";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useAppState } from "@/contexts/AppStateContext";
-import { StationType } from "@/enums/StationType";
+import { SpotType } from "@/enums/SpotType";
 import { useShownTypes } from "@/hooks/useTypeFilter";
 import { SNRLegend } from "./SNRKey";
 import { MapControls } from "./MapControls";
@@ -82,7 +82,7 @@ export const SpotMap = ({ spots, location }) => {
         focusRequest,
     } = useSelectedSpot();
     const { furthestTxSpot } = useSpotData();
-    const txShown = useShownTypes().show[StationType.TX];
+    const txShown = useShownTypes().show[SpotType.TX];
 
     const mapContainer = useRef(null);
 

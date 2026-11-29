@@ -25,9 +25,9 @@
 
 import {
     isCqDx,
-    StationType,
-    STATION_TYPE_LIST,
-} from "@/enums/StationType";
+    SpotType,
+    SPOT_TYPE_LIST,
+} from "@/enums/SpotType";
 import { TableTab } from "@/enums/TableTab";
 import { spotKey, stationKey } from "@/utils/selection";
 
@@ -46,7 +46,7 @@ import { spotKey, stationKey } from "@/utils/selection";
 
 export const spotRow = (spot) => ({
     key: spotKey(spot.sequence),
-    type: StationType.TX,
+    type: SpotType.TX,
     call: spot.receiverCall,
     date: spot.date,
     dxcc: spot.receiverDXCC,
@@ -81,7 +81,7 @@ export const stationRow = ({ type, spot }) => ({
     spot,
 });
 
-//show is the type filter, { [StationType]: boolean }. The rows of the types
+//show is the type filter, { [SpotType]: boolean }. The rows of the types
 //it has on, newest first
 export function getTableRows(spots, stations, show) {
     return [...spots.map(spotRow), ...stations.map(stationRow)]
@@ -96,14 +96,14 @@ export function getTabCounts(spots, stations) {
     return {
         [TableTab.ALL]: spots.length + stations.length,
         [TableTab.TX]: spots.length,
-        [TableTab.RX]: ofType(StationType.RX),
-        [TableTab.CQ]: ofType(StationType.CQ),
+        [TableTab.RX]: ofType(SpotType.RX),
+        [TableTab.CQ]: ofType(SpotType.CQ),
     };
 }
 
 //the tab matching the type filter. undefined for a mix that no tab has (which
 //the map buttons can pick)
-export function getSelectedTab(show, types = STATION_TYPE_LIST) {
+export function getSelectedTab(show, types = SPOT_TYPE_LIST) {
     const on = types.filter((type) => show[type]);
 
     if (on.length === types.length) return TableTab.ALL;
@@ -111,7 +111,7 @@ export function getSelectedTab(show, types = STATION_TYPE_LIST) {
 }
 
 //the type filter that picking a tab sets
-export const getTabFilter = (tab, types = STATION_TYPE_LIST) =>
+export const getTabFilter = (tab, types = SPOT_TYPE_LIST) =>
     Object.fromEntries(
         types.map((type) => [type, tab === TableTab.ALL || tab === type]),
     );

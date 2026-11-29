@@ -24,8 +24,8 @@
 import { ActionIcon, Stack, Tooltip } from "@mantine/core";
 import { IconCircleDashed, IconSunMoon } from "@tabler/icons-react";
 import { useSettings } from "@/contexts/SettingsContext";
-import { STATION_TYPE_INFO } from "@/enums/StationType";
-import { useShownTypes, useStationTypes } from "@/hooks/useTypeFilter";
+import { SPOT_TYPE_INFO } from "@/enums/SpotType";
+import { useShownTypes, useSpotTypes } from "@/hooks/useTypeFilter";
 import { TypeIcon } from "./TypeIcon";
 
 const MapToggle = ({ label, on, onChange, children, ...props }) => (
@@ -50,7 +50,7 @@ const MapToggle = ({ label, on, onChange, children, ...props }) => (
 export const MapControls = () => {
     const { settings, setShowGreyline, setShowDistanceOverlay } = useSettings();
     const { show, setTypeShown } = useShownTypes();
-    const types = useStationTypes();
+    const types = useSpotTypes();
 
     const toggles = [
         {
@@ -72,7 +72,7 @@ export const MapControls = () => {
 
     //show or hide each kind of marker
     const markers = types.map((type) => ({
-        label: STATION_TYPE_INFO[type].description,
+        label: SPOT_TYPE_INFO[type].description,
         icon: () => <TypeIcon type={type} />,
         on: show[type],
         onChange: (on) => setTypeShown(type, on),

@@ -21,13 +21,13 @@
  * SOFTWARE.
  */
 
-import { StationType } from "@/enums/StationType";
-import { STATION_COLORS } from "./config";
+import { SpotType } from "@/enums/SpotType";
+import { SPOT_TYPE_COLORS } from "./config";
 import { getStationIconURL } from "./stationIcons";
 
 //the map symbol for a type, for use in buttons
 export const TypeIcon = ({ type, dx, size = 1 }) =>
-    type === StationType.TX ? (
+    type === SpotType.TX ? (
         <svg
             width={16 * size}
             height={16 * size}
@@ -36,7 +36,7 @@ export const TypeIcon = ({ type, dx, size = 1 }) =>
             //don't let a narrow row squeeze it away
             style={{ flexShrink: 0 }}
         >
-            <circle cx="8" cy="8" r="7" fill={STATION_COLORS[type]} />
+            <circle cx="8" cy="8" r="7" fill={SPOT_TYPE_COLORS[type]} />
         </svg>
     ) : (
         <img

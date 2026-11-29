@@ -23,7 +23,7 @@
 
 import { useEffect } from "react";
 import greatCircle from "@turf/great-circle";
-import { isCqDx, StationType } from "@/enums/StationType";
+import { isCqDx, SpotType } from "@/enums/SpotType";
 import { STATION_LINE_PATH, STATION_PATH } from "./config";
 import { getStationMapCoordinates } from "./spotCoordinates";
 import { getStationIconId, getStationSignal } from "./stationIcons";
@@ -32,7 +32,7 @@ import { getStationIconId, getStationSignal } from "./stationIcons";
 const getOrder = ({ type, working, callingYou }) => {
     if (working) return 3;
     if (callingYou) return 2;
-    return type === StationType.CQ ? 1 : 0;
+    return type === SpotType.CQ ? 1 : 0;
 };
 
 //hook that draws the stations from getRxStations, with lines from home to

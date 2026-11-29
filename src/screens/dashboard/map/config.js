@@ -22,7 +22,7 @@
  */
 
 import { Platform } from "@/enums/Platform";
-import { StationType } from "@/enums/StationType";
+import { SpotType } from "@/enums/SpotType";
 import { PLATFORM } from "@/utils/platform";
 
 //empty featurecollection to use to clear layers
@@ -43,10 +43,10 @@ export const STATION_CALLING_LAYER = "STATION_CALLING_LAYER";
 export const STATION_LINE_COLOR = "#c2255c";
 //colors for the type of station. Not signal strength colors, so they aren't
 //mistaken for spots
-export const STATION_COLORS = {
-    [StationType.CQ]: "#9c36b5",
-    [StationType.RX]: "#2f63a6",
-    [StationType.TX]: "#495057",
+export const SPOT_TYPE_COLORS = {
+    [SpotType.CQ]: "#9c36b5",
+    [SpotType.RX]: "#2f63a6",
+    [SpotType.TX]: "#495057",
 };
 export const DISTANCE_RANGE_PATH = "DISTANCE_RANGE_PATH";
 export const FURTHEST_RANGE_PATH = "FURTHEST_RANGE_PATH";

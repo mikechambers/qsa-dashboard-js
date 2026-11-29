@@ -23,8 +23,8 @@
 
 import { describe, expect, it } from "vitest";
 import { SignalColor } from "@/enums/SignalColors";
-import { isCqDx, StationType } from "@/enums/StationType";
-import { STATION_COLORS } from "../config";
+import { isCqDx, SpotType } from "@/enums/SpotType";
+import { SPOT_TYPE_COLORS } from "../config";
 import {
     getStationColor,
     getStationIconId,
@@ -33,33 +33,33 @@ import {
 
 describe("station pin colors", () => {
     it("colors an RX station by its signal strength", () => {
-        const signal = getStationSignal(StationType.RX, 5);
+        const signal = getStationSignal(SpotType.RX, 5);
         expect(signal).toBe(SignalColor.STRONG);
-        expect(getStationColor(StationType.RX, signal)).toBe(
+        expect(getStationColor(SpotType.RX, signal)).toBe(
             SignalColor.getColorForSNR(5),
         );
-        expect(getStationIconId(StationType.RX, signal)).not.toBe(
+        expect(getStationIconId(SpotType.RX, signal)).not.toBe(
             getStationIconId(
-                StationType.RX,
-                getStationSignal(StationType.RX, -20),
+                SpotType.RX,
+                getStationSignal(SpotType.RX, -20),
             ),
         );
     });
 
     it("gives CQ DX its own pin", () => {
-        expect(getStationIconId(StationType.CQ, undefined, true)).not.toBe(
-            getStationIconId(StationType.CQ),
+        expect(getStationIconId(SpotType.CQ, undefined, true)).not.toBe(
+            getStationIconId(SpotType.CQ),
         );
-        expect(isCqDx(StationType.CQ, { cqModifier: "DX" })).toBe(true);
-        expect(isCqDx(StationType.CQ, { cqModifier: "POTA" })).toBe(false);
-        expect(isCqDx(StationType.RX, { cqModifier: "DX" })).toBe(false);
+        expect(isCqDx(SpotType.CQ, { cqModifier: "DX" })).toBe(true);
+        expect(isCqDx(SpotType.CQ, { cqModifier: "POTA" })).toBe(false);
+        expect(isCqDx(SpotType.RX, { cqModifier: "DX" })).toBe(false);
     });
 
     it("leaves CQ stations the color of their type", () => {
-        const signal = getStationSignal(StationType.CQ, 5);
+        const signal = getStationSignal(SpotType.CQ, 5);
         expect(signal).toBeUndefined();
-        expect(getStationColor(StationType.CQ, signal)).toBe(
-            STATION_COLORS[StationType.CQ],
+        expect(getStationColor(SpotType.CQ, signal)).toBe(
+            SPOT_TYPE_COLORS[SpotType.CQ],
         );
     });
 });

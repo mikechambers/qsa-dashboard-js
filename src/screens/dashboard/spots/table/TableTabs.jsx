@@ -22,17 +22,17 @@
  */
 
 import { SegmentedControl, Stack, Group, Text, Tooltip } from "@mantine/core";
-import { STATION_TYPE_INFO, STATION_TYPE_LIST } from "@/enums/StationType";
+import { SPOT_TYPE_INFO, SPOT_TYPE_LIST } from "@/enums/SpotType";
 import { TableTab } from "@/enums/TableTab";
 import { TypeIcon } from "../../map/TypeIcon";
 
 //All, then one for each type
 const TABS = [
     { value: TableTab.ALL, name: "All", description: "All" },
-    ...STATION_TYPE_LIST.map((type) => ({
+    ...SPOT_TYPE_LIST.map((type) => ({
         value: type,
-        name: STATION_TYPE_INFO[type].plural,
-        description: STATION_TYPE_INFO[type].description,
+        name: SPOT_TYPE_INFO[type].plural,
+        description: SPOT_TYPE_INFO[type].description,
         type,
     })),
 ];

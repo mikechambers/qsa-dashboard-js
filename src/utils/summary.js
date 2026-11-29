@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { StationType } from "@/enums/StationType";
+import { SpotType } from "@/enums/SpotType";
 
 //the numbers at the top of the dashboard. rows are from getTableRows (newest
 //first), and myCall isn't counted as a station
@@ -42,7 +42,7 @@ export function getSummary(rows, myCall = "") {
 
         if (row.distance === undefined) continue;
 
-        if (row.type !== StationType.TX) {
+        if (row.type !== SpotType.TX) {
             if (!furthestRx || row.distance > furthestRx.distance)
                 furthestRx = row;
         } else if (!furthestTx || row.distance > furthestTx.distance) {
@@ -54,7 +54,7 @@ export function getSummary(rows, myCall = "") {
         furthestTx,
         furthestRx,
         //the pod is for TX only
-        mostRecentTx: rows.find((row) => row.type === StationType.TX),
+        mostRecentTx: rows.find((row) => row.type === SpotType.TX),
         stationCount: calls.size,
         countryCount: countries.size,
     };

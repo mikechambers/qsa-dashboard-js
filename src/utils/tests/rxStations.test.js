@@ -32,7 +32,7 @@ import {
 } from "../rxStations";
 import { CQ_EXPIRY_MS } from "@/consts/config";
 import { DecodeType } from "@/enums/DecodeType";
-import { StationType } from "@/enums/StationType";
+import { SpotType } from "@/enums/SpotType";
 
 const NOW = Date.UTC(2026, 0, 1, 12, 0, 0);
 
@@ -65,7 +65,7 @@ describe("getRxStations", () => {
         ];
         const types = getRxStations(decodes, { now: NOW }).map((s) => s.type);
 
-        expect(types).toEqual([StationType.CQ, StationType.RX]);
+        expect(types).toEqual([SpotType.CQ, SpotType.RX]);
     });
 
     it("marks stations calling us, until they sign off", () => {
@@ -122,7 +122,7 @@ describe("getRxStations", () => {
         ];
         const types = getRxStations(decodes, { now: NOW }).map((s) => s.type);
 
-        expect(types).toEqual([StationType.RX, StationType.CQ]);
+        expect(types).toEqual([SpotType.RX, SpotType.CQ]);
     });
 
     it("stops showing an old call to us as calling you", () => {
@@ -154,8 +154,8 @@ describe("getRxStations", () => {
         });
 
         expect(stations.map((s) => [s.type, s.working])).toEqual([
-            [StationType.RX, false],
-            [StationType.CQ, true],
+            [SpotType.RX, false],
+            [SpotType.CQ, true],
         ]);
     });
 
@@ -167,7 +167,7 @@ describe("getRxStations", () => {
         });
 
         expect(station).toMatchObject({
-            type: StationType.RX,
+            type: SpotType.RX,
             working: false,
         });
     });
@@ -228,18 +228,18 @@ describe("getWorkingCall", () => {
 
 describe("getShownStations", () => {
     const station = (values) => ({
-        type: StationType.RX,
+        type: SpotType.RX,
         ...values,
     });
 
     it("hides filtered types, including stations with a line", () => {
         const stations = [
             station(),
-            station({ type: StationType.CQ }),
+            station({ type: SpotType.CQ }),
             station({ callingYou: true }),
             station({ working: true }),
         ];
-        const show = { [StationType.RX]: false, [StationType.CQ]: true };
+        const show = { [SpotType.RX]: false, [SpotType.CQ]: true };
 
         expect(getShownStations(stations, show)).toEqual([stations[1]]);
     });
