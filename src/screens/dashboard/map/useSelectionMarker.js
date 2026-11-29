@@ -30,7 +30,7 @@ import {
     EMPTY_FEATURE_COLLECTION,
 } from "./config";
 import { isMapAlive } from "./mapView";
-import { getStationIconURL } from "./stationIcons";
+import { getRxSpotIconURL } from "./rxSpotIcons";
 
 import classes from "./SpotPopup.module.css";
 
@@ -63,7 +63,7 @@ export function useSelectionMarker(map, ready, target, location) {
         if (type) {
             center = document.createElement("img");
             center.className = classes.pin;
-            center.src = getStationIconURL(type, target.signal, target.dx);
+            center.src = getRxSpotIconURL(type, target.signal, target.dx);
             center.alt = "";
         } else {
             center = document.createElement("div");

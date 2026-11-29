@@ -47,7 +47,7 @@ export const DECODE_LIMIT = 500;
 export const CQ_EXPIRY_MS = 75_000;
 
 //how often to check what has expired or aged out
-export const STATION_REFRESH_MS = 5000;
+export const RX_STATUS_REFRESH_MS = 5000;
 export const AGE_FILTER_REFRESH_MS = 5000;
 //how often the shared clock ticks, which keeps the ages in the table current
 export const SECOND_TICK_MS = 1000;

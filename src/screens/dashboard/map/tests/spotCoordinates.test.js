@@ -24,7 +24,7 @@
 import { describe, it, expect } from "vitest";
 import {
     getSpotMapCoordinates,
-    getStationMapCoordinates,
+    getRxSpotMapCoordinates,
 } from "../spotCoordinates";
 import { gridToLocation } from "@/utils/geo";
 
@@ -73,9 +73,9 @@ describe("getSpotMapCoordinates", () => {
     });
 });
 
-describe("getStationMapCoordinates", () => {
+describe("getRxSpotMapCoordinates", () => {
     it("puts an RX station on the same point as its spots", () => {
-        expect(getStationMapCoordinates(rx(), true)).toEqual(
+        expect(getRxSpotMapCoordinates(rx(), true)).toEqual(
             getSpotMapCoordinates(spot(), true),
         );
     });

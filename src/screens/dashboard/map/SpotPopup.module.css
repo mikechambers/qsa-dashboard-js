@@ -55,7 +55,7 @@
 }
 
 /* the selected RX / CQ station: its marker, larger. The tip is at the
-   marker's position, 28/30 of the way down the image (see stationIcons.js),
+   marker's position, 28/30 of the way down the image (see rxSpotIcons.js),
    and it grows from there */
 .pin {
     position: absolute;

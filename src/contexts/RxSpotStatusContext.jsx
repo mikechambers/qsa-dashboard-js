@@ -22,23 +22,23 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { STATION_REFRESH_MS } from "@/consts/config";
+import { RX_STATUS_REFRESH_MS } from "@/consts/config";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { Band } from "@/enums/Band";
-import { RxStationsContext } from "@/hooks/useRxStations";
+import { RxSpotStatusContext } from "@/hooks/useRxSpotStatuses";
 import { useRxSpots } from "@/hooks/useRxSpots";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import {
-    getRxStations,
+    getRxSpotStatuses,
     getWorkingCall,
     isMappable,
-} from "@/utils/rxStations";
+} from "@/utils/rxSpotStatus";
 import { gridStore, withKnownGrid } from "@/utils/gridStore";
 import { withRxDistance } from "@/utils/spots";
 
-//works out the stations we have heard, once for everything that shows them.
+//works out the RX spot statuses, once for everything that shows them.
 //Must be inside SpotDataProvider and WsjtxProvider
-export function RxStationsProvider({ children }) {
+export function RxSpotStatusProvider({ children }) {
     const { home } = useSpotData();
     const { connected, status } = useWsjtx();
     const rxSpots = useRxSpots();
@@ -51,7 +51,7 @@ export function RxStationsProvider({ children }) {
 
         const timer = setInterval(
             () => setTick((t) => t + 1),
-            STATION_REFRESH_MS,
+            RX_STATUS_REFRESH_MS,
         );
         return () => clearInterval(timer);
     }, [any]);
@@ -63,28 +63,28 @@ export function RxStationsProvider({ children }) {
     const workingCall = getWorkingCall(status);
 
     //a new array each tick, so that what uses it rerenders
-    const stations = useMemo(() => {
+    const rxSpotStatuses = useMemo(() => {
         //a station we have no grid for isn't shown anywhere, even one calling
         //us or being worked. WSJT-X covers those
-        return getRxStations(rxSpots, {
+        return getRxSpotStatuses(rxSpots, {
             band,
             myCall,
             workingCall,
             live: connected,
         })
-            .map((station) => ({
-                ...station,
+            .map((rxSpotStatus) => ({
+                ...rxSpotStatus,
                 spot: withRxDistance(
-                    withKnownGrid(station.spot, gridStore),
+                    withKnownGrid(rxSpotStatus.spot, gridStore),
                     home,
                 ),
             }))
-            .filter((station) => isMappable(station.spot));
+            .filter((rxSpotStatus) => isMappable(rxSpotStatus.spot));
     }, [rxSpots, tick, connected, band, myCall, workingCall, home]);
 
     return (
-        <RxStationsContext.Provider value={stations}>
+        <RxSpotStatusContext.Provider value={rxSpotStatuses}>
             {children}
-        </RxStationsContext.Provider>
+        </RxSpotStatusContext.Provider>
     );
 }

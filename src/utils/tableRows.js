@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-//the rows of the table: PSK Reporter spots and stations we have heard
+//the rows of the table: TX spots and RX spot statuses
 
 import {
     isCqDx,
@@ -29,13 +29,13 @@ import {
     SPOT_TYPE_LIST,
 } from "@/enums/SpotType";
 import { TableTab } from "@/enums/TableTab";
-import { spotKey, stationKey } from "@/utils/selection";
+import { spotKey, rxSpotKey } from "@/utils/selection";
 
 //a row is the same shape whether it came from the TX spots or the RX
 //spots, so that what shows one doesn't need to know which:
 //
 //  key, type, call, date
-//  dx: a CQ DX (RX stations only)
+//  dx: a CQ DX (RX only)
 //  dxcc, countryCode, location (has the grid), distance
 //  band, frequency, mode
 //  snr: of the report this row itself is, which is also in one of
@@ -61,9 +61,9 @@ export const spotRow = (spot) => ({
     spot,
 });
 
-//station is from getRxStations
-export const stationRow = ({ type, spot }) => ({
-    key: stationKey(spot.senderCall, spot.band),
+//rxSpotStatus is from getRxSpotStatuses
+export const rxSpotStatusRow = ({ type, spot }) => ({
+    key: rxSpotKey(spot.senderCall, spot.band),
     type,
     dx: isCqDx(type, spot),
     call: spot.senderCall,
@@ -83,18 +83,19 @@ export const stationRow = ({ type, spot }) => ({
 
 //show is the type filter, { [SpotType]: boolean }. The rows of the types
 //it has on, newest first
-export function getTableRows(spots, stations, show) {
-    return [...spots.map(spotRow), ...stations.map(stationRow)]
+export function getTableRows(spots, rxSpotStatuses, show) {
+    return [...spots.map(spotRow), ...rxSpotStatuses.map(rxSpotStatusRow)]
         .filter((row) => show[row.type])
         .sort((a, b) => b.date - a.date);
 }
 
 //how many rows each tab would have, whatever the type filter is set to
-export function getTabCounts(spots, stations) {
-    const ofType = (type) => stations.filter((s) => s.type === type).length;
+export function getTabCounts(spots, rxSpotStatuses) {
+    const ofType = (type) =>
+        rxSpotStatuses.filter((s) => s.type === type).length;
 
     return {
-        [TableTab.ALL]: spots.length + stations.length,
+        [TableTab.ALL]: spots.length + rxSpotStatuses.length,
         [TableTab.TX]: spots.length,
         [TableTab.RX]: ofType(SpotType.RX),
         [TableTab.CQ]: ofType(SpotType.CQ),

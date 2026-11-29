@@ -99,9 +99,9 @@ export class SpotFilter {
         return true;
     }
 
-    //stations we have heard, from getRxStations
-    filterRx(stations, now = Date.now()) {
-        return stations.filter(({ spot }) =>
+    //RX spot statuses, from getRxSpotStatuses
+    filterRx(rxSpotStatuses, now = Date.now()) {
+        return rxSpotStatuses.filter(({ spot }) =>
             this.matches(spot, spot.senderCall, now),
         );
     }

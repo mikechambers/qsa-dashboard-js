@@ -29,12 +29,12 @@ import {
     CONNECTION_POINT,
     CIRCLE_RADIUS,
     CIRCLE_STROKE,
-    STATION_PATH,
-    STATION_LINE_PATH,
-    STATION_CALLING_LAYER,
-    STATION_LINE_COLOR,
+    RX_SPOT_PATH,
+    RX_SPOT_LINE_PATH,
+    RX_SPOT_CALLING_LAYER,
+    RX_SPOT_LINE_COLOR,
 } from "./config";
-import { addStationIcons, ICON_PADDING } from "./stationIcons";
+import { addRxSpotIcons, ICON_PADDING } from "./rxSpotIcons";
 
 //adds the layers to draw the spot graphics on
 //doesn't draw to them yet.
@@ -103,48 +103,48 @@ export function addConnectionPointLayer(map) {
 
 //adds the lines from home to stations calling us or being worked. Added before
 //the spots, so they are drawn underneath
-export function addStationLineLayers(map) {
-    map.addSource(STATION_LINE_PATH, {
+export function addRxSpotLineLayers(map) {
+    map.addSource(RX_SPOT_LINE_PATH, {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
     });
 
     //dashes can't vary by feature, so there is a layer for each kind of line
     map.addLayer({
-        id: STATION_CALLING_LAYER,
-        source: STATION_LINE_PATH,
+        id: RX_SPOT_CALLING_LAYER,
+        source: RX_SPOT_LINE_PATH,
         type: "line",
         filter: ["!", ["get", "working"]],
         layout: { "line-cap": "round" },
         paint: {
-            "line-color": STATION_LINE_COLOR,
+            "line-color": RX_SPOT_LINE_COLOR,
             "line-width": 2,
             "line-dasharray": [1, 3],
         },
     });
 
     map.addLayer({
-        id: `${STATION_LINE_PATH}_WORKING`,
-        source: STATION_LINE_PATH,
+        id: `${RX_SPOT_LINE_PATH}_WORKING`,
+        source: RX_SPOT_LINE_PATH,
         type: "line",
         filter: ["get", "working"],
         layout: { "line-cap": "round" },
-        paint: { "line-color": STATION_LINE_COLOR, "line-width": 3 },
+        paint: { "line-color": RX_SPOT_LINE_COLOR, "line-width": 3 },
     });
 }
 
 //adds the layer for the stations WSJT-X is hearing
-export function addStationLayer(map) {
-    addStationIcons(map);
+export function addRxSpotLayer(map) {
+    addRxSpotIcons(map);
 
-    map.addSource(STATION_PATH, {
+    map.addSource(RX_SPOT_PATH, {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
     });
 
     map.addLayer({
-        id: STATION_PATH,
-        source: STATION_PATH,
+        id: RX_SPOT_PATH,
+        source: RX_SPOT_PATH,
         type: "symbol",
         layout: {
             "icon-image": ["get", "icon"],

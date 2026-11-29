@@ -23,8 +23,8 @@
 
 import { useMemo } from "react";
 import { useSpotData } from "@/contexts/SpotDataContext";
-import { useRxStations } from "@/hooks/useRxStations";
-import { useFilteredStations } from "@/hooks/useStations";
+import { useRxSpotStatuses } from "@/hooks/useRxSpotStatuses";
+import { useFilteredRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
 import { ALL_CASES } from "@/consts";
 import { getTableRows } from "@/utils/tableRows";
@@ -44,18 +44,18 @@ export const useSummaryData = () => {
 
     //it counts the types being viewed, the same as the table
     const { show } = useTypeFilter();
-    const stations = useFilteredStations();
+    const rxSpotStatuses = useFilteredRxSpotStatuses();
     //as for spots, the bands ignore the band filter
-    const bandRxStations = filter
+    const bandRxSpotStatuses = filter
         .with({ band: ALL_CASES })
-        .filterRx(useRxStations());
-    const bandRows = getTableRows(bandTxSpots, bandRxStations, show);
+        .filterRx(useRxSpotStatuses());
+    const bandRows = getTableRows(bandTxSpots, bandRxSpotStatuses, show);
 
     //the summary is of the same rows as the table
     const summary = getSummary(
-        getTableRows(filteredTxSpots, stations, show),
+        getTableRows(filteredTxSpots, rxSpotStatuses, show),
         activeCallsign,
     );
 
-    return { bandTxSpots, bandRxStations, bandRows, summary };
+    return { bandTxSpots, bandRxSpotStatuses, bandRows, summary };
 };

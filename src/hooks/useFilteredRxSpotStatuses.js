@@ -21,12 +21,26 @@
  * SOFTWARE.
  */
 
-import { createContext, useContext } from "react";
+import { useMemo } from "react";
+import { useSpotData } from "@/contexts/SpotDataContext";
+import { useRxSpotStatuses } from "@/hooks/useRxSpotStatuses";
+import { useShownTypes } from "@/hooks/useTypeFilter";
+import { getShownRxSpotStatuses } from "@/utils/rxSpotStatus";
 
-//filled in by RxStationsProvider
-export const RxStationsContext = createContext([]);
+//the RX spot statuses that pass the filters, other than the type filter
+export function useFilteredRxSpotStatuses() {
+    const rxSpotStatuses = useRxSpotStatuses();
+    const { filter } = useSpotData();
 
-//every station we have heard, before any filters (see useStations)
-export function useRxStations() {
-    return useContext(RxStationsContext);
+    return useMemo(
+        () => filter.filterRx(rxSpotStatuses),
+        [filter, rxSpotStatuses],
+    );
+}
+
+//the RX spot statuses that pass all the filters
+export function useShownRxSpotStatuses() {
+    const { show } = useShownTypes();
+
+    return getShownRxSpotStatuses(useFilteredRxSpotStatuses(), show);
 }

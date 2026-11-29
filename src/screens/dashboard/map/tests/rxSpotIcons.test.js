@@ -26,29 +26,29 @@ import { SignalColor } from "@/enums/SignalColors";
 import { isCqDx, SpotType } from "@/enums/SpotType";
 import { SPOT_TYPE_COLORS } from "../config";
 import {
-    getStationColor,
-    getStationIconId,
-    getStationSignal,
-} from "../stationIcons";
+    getRxSpotColor,
+    getRxSpotIconId,
+    getRxSpotSignal,
+} from "../rxSpotIcons";
 
 describe("station pin colors", () => {
     it("colors an RX station by its signal strength", () => {
-        const signal = getStationSignal(SpotType.RX, 5);
+        const signal = getRxSpotSignal(SpotType.RX, 5);
         expect(signal).toBe(SignalColor.STRONG);
-        expect(getStationColor(SpotType.RX, signal)).toBe(
+        expect(getRxSpotColor(SpotType.RX, signal)).toBe(
             SignalColor.getColorForSNR(5),
         );
-        expect(getStationIconId(SpotType.RX, signal)).not.toBe(
-            getStationIconId(
+        expect(getRxSpotIconId(SpotType.RX, signal)).not.toBe(
+            getRxSpotIconId(
                 SpotType.RX,
-                getStationSignal(SpotType.RX, -20),
+                getRxSpotSignal(SpotType.RX, -20),
             ),
         );
     });
 
     it("gives CQ DX its own pin", () => {
-        expect(getStationIconId(SpotType.CQ, undefined, true)).not.toBe(
-            getStationIconId(SpotType.CQ),
+        expect(getRxSpotIconId(SpotType.CQ, undefined, true)).not.toBe(
+            getRxSpotIconId(SpotType.CQ),
         );
         expect(isCqDx(SpotType.CQ, { cqModifier: "DX" })).toBe(true);
         expect(isCqDx(SpotType.CQ, { cqModifier: "POTA" })).toBe(false);
@@ -56,9 +56,9 @@ describe("station pin colors", () => {
     });
 
     it("leaves CQ stations the color of their type", () => {
-        const signal = getStationSignal(SpotType.CQ, 5);
+        const signal = getRxSpotSignal(SpotType.CQ, 5);
         expect(signal).toBeUndefined();
-        expect(getStationColor(SpotType.CQ, signal)).toBe(
+        expect(getRxSpotColor(SpotType.CQ, signal)).toBe(
             SPOT_TYPE_COLORS[SpotType.CQ],
         );
     });

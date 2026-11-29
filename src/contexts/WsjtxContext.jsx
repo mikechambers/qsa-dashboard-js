@@ -37,7 +37,7 @@ import {
     WSJTX_BATCH_MS,
     WSJTX_TIMEOUT_MS,
 } from "@/consts/config";
-import { mergeRx } from "@/utils/rxStations";
+import { mergeRx } from "@/utils/rxSpotStatus";
 import { IS_DEV } from "@/consts";
 
 const WsjtxContext = createContext(null);

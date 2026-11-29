@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-//works out which stations we have heard, and which of them are calling CQ,
+//works out the status of each RX spot: whether its station is calling CQ,
 //calling us or being worked right now
 
 import { CQ_EXPIRY_MS } from "@/consts/config";
@@ -45,7 +45,7 @@ export function getWorkingCall(status) {
 }
 
 //a station is kept once for each band it was heard on
-const stationId = ({ senderCall, band }) => `${senderCall}|${band ?? ""}`;
+const rxSpotId = ({ senderCall, band }) => `${senderCall}|${band ?? ""}`;
 
 //the latest spot of each station on each band, newest first, from the RX
 //spots. newer and older must be newest first, and everything in newer more
@@ -56,7 +56,7 @@ export function mergeRx(newer, older, limit) {
     for (const spot of [...newer, ...older]) {
         if (!spot.senderCall) continue;
 
-        const id = stationId(spot);
+        const id = rxSpotId(spot);
         if (!latest.has(id)) latest.set(id, spot);
         if (latest.size >= limit) break;
     }
@@ -77,12 +77,12 @@ export const mergeLateRx = (batch, prev, limit) =>
 //only a station on it can be calling CQ, calling us or being worked. live is
 //false once WSJT-X has gone, when none of them can be. Only a WsjtxSpot has a
 //message, so others are never any of those
-export function getRxStations(
+export function getRxSpotStatuses(
     spots,
     { now = Date.now(), band, myCall, workingCall, live = true } = {},
 ) {
     const seen = new Set();
-    const stations = [];
+    const rxSpotStatuses = [];
 
     for (const spot of spots) {
         const call = spot.senderCall;
@@ -90,7 +90,7 @@ export function getRxStations(
         if (!call || call === myCall) continue;
 
         //only the latest thing a station said counts
-        const id = stationId(spot);
+        const id = rxSpotId(spot);
         if (seen.has(id)) continue;
         seen.add(id);
 
@@ -98,7 +98,7 @@ export function getRxStations(
         const recent = onBand && now - spot.date.getTime() <= CQ_EXPIRY_MS;
         const working = onBand && call === workingCall;
 
-        stations.push({
+        rxSpotStatuses.push({
             type:
                 recent && spot.decodeType === DecodeType.CQ
                     ? SpotType.CQ
@@ -114,14 +114,14 @@ export function getRxStations(
         });
     }
 
-    return stations;
+    return rxSpotStatuses;
 }
 
-//whether we know where an RX station is. The middle of its country isn't
+//whether we know where an RX spot's station is. The middle of its country isn't
 //good enough to put it on the map
 export const isMappable = (spot) =>
     Boolean(spot.senderLocation) && spot.locationSource !== "country";
 
-//the stations to show, given the type filter ({ [SpotType]: boolean })
-export const getShownStations = (stations, show) =>
-    stations.filter((s) => show[s.type]);
+//the RX spot statuses to show, given the type filter ({ [SpotType]: boolean })
+export const getShownRxSpotStatuses = (rxSpotStatuses, show) =>
+    rxSpotStatuses.filter((s) => show[s.type]);

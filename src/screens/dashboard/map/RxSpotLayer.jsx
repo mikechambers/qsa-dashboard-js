@@ -21,23 +21,29 @@
  * SOFTWARE.
  */
 
-import { useMemo } from "react";
-import { useSpotData } from "@/contexts/SpotDataContext";
-import { useRxStations } from "@/hooks/useRxStations";
-import { useShownTypes } from "@/hooks/useTypeFilter";
-import { getShownStations } from "@/utils/rxStations";
+import { useEffect } from "react";
+import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
+import { useShownRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
+import { rxSpotStatusRow } from "@/utils/tableRows";
+import { getRxSpotCall } from "@/utils/selection";
+import { useRxSpotLayer } from "./useRxSpotLayer";
 
-//the stations that pass the filters, other than the type filter
-export function useFilteredStations() {
-    const stations = useRxStations();
-    const { filter } = useSpotData();
+//stations we have heard. A separate component so that new ones don't rerender
+//the whole map
+export const RxSpotLayer = ({ map, ready, location }) => {
+    const { selectedKey, pin } = useSelectedSpot();
+    const rxSpotStatuses = useShownRxSpotStatuses();
 
-    return useMemo(() => filter.filterRx(stations), [filter, stations]);
-}
+    useRxSpotLayer(map, ready, rxSpotStatuses, location);
 
-//the stations that pass all the filters
-export function useShownStations() {
-    const { show } = useShownTypes();
+    //don't show a hidden (or cleared) station again if it comes back later
+    const gone =
+        getRxSpotCall(selectedKey) !== undefined &&
+        !rxSpotStatuses.some((s) => rxSpotStatusRow(s).key === selectedKey);
 
-    return getShownStations(useFilteredStations(), show);
-}
+    useEffect(() => {
+        if (gone) pin(undefined);
+    }, [gone, pin]);
+
+    return null;
+};

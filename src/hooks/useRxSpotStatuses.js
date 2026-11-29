@@ -21,29 +21,12 @@
  * SOFTWARE.
  */
 
-import { useEffect } from "react";
-import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
-import { useShownStations } from "@/hooks/useStations";
-import { stationRow } from "@/utils/tableRows";
-import { getStationCall } from "@/utils/selection";
-import { useStationLayer } from "./useStationLayer";
+import { createContext, useContext } from "react";
 
-//stations we have heard. A separate component so that new ones don't rerender
-//the whole map
-export const StationLayer = ({ map, ready, location }) => {
-    const { selectedKey, pin } = useSelectedSpot();
-    const stations = useShownStations();
+//filled in by RxSpotStatusProvider
+export const RxSpotStatusContext = createContext([]);
 
-    useStationLayer(map, ready, stations, location);
-
-    //don't show a hidden (or cleared) station again if it comes back later
-    const gone =
-        getStationCall(selectedKey) !== undefined &&
-        !stations.some((s) => stationRow(s).key === selectedKey);
-
-    useEffect(() => {
-        if (gone) pin(undefined);
-    }, [gone, pin]);
-
-    return null;
-};
+//every RX spot status, before any filters (see useFilteredRxSpotStatuses)
+export function useRxSpotStatuses() {
+    return useContext(RxSpotStatusContext);
+}

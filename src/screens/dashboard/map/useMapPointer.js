@@ -22,27 +22,27 @@
  */
 
 import { useEffect, useRef } from "react";
-import { spotKey, stationKey } from "@/utils/selection";
-import { SPOT_PATH, STATION_PATH } from "./config";
+import { spotKey, rxSpotKey } from "@/utils/selection";
+import { SPOT_PATH, RX_SPOT_PATH } from "./config";
 
 //the selection key of the marker at a point on the map, or undefined.
-//A station's marker is on top of the spot, so it wins
+//An RX spot's marker is on top of a TX spot, so it wins
 const getKeyAt = (map, point) => {
     const hit = (layer) =>
         map.getLayer(layer)
             ? map.queryRenderedFeatures(point, { layers: [layer] })[0]
             : undefined;
 
-    const station = hit(STATION_PATH);
-    if (station) {
-        return stationKey(station.properties.call, station.properties.band);
+    const rxSpot = hit(RX_SPOT_PATH);
+    if (rxSpot) {
+        return rxSpotKey(rxSpot.properties.call, rxSpot.properties.band);
     }
 
     const spot = hit(SPOT_PATH);
     if (spot) return spotKey(spot.properties.spotId);
 };
 
-//hook for the mouse (and taps) on spots and stations. onHover is called with
+//hook for the mouse (and taps) on TX and RX spots. onHover is called with
 //the key under the mouse. onClick is called with the key clicked, or undefined
 //for a click anywhere else
 export function useMapPointer(map, ready, onHover, onClick) {

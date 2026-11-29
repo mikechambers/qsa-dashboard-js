@@ -52,14 +52,15 @@ export const PodContainer = () => {
     //phones only get the essentials: no session timer, bands or charts
     const compact = useBreakpoint() === Breakpoint.COMPACT;
 
-    const { bandTxSpots, bandRxStations, bandRows, summary } = useSummaryData();
+    const { bandTxSpots, bandRxSpotStatuses, bandRows, summary } =
+        useSummaryData();
 
     //width the tiles need (the tile, 6px gaps, plus the Paper's padding and
     //border), capped at 350 so that with many bands they scroll instead.
     //Counts the bands of every type, so that changing the type filter doesn't
     //move the pod to another row and shift the page
     const bandCount = new Set(
-        [...bandTxSpots, ...bandRxStations.map((s) => s.spot)]
+        [...bandTxSpots, ...bandRxSpotStatuses.map((s) => s.spot)]
             .map((item) => item.band)
             .filter(Boolean),
     ).size;

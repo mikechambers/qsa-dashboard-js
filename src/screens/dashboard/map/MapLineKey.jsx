@@ -23,14 +23,14 @@
 
 import { Group, Paper, Text } from "@mantine/core";
 import { useWsjtx } from "@/contexts/WsjtxContext";
-import { STATION_LINE_COLOR } from "./config";
+import { RX_SPOT_LINE_COLOR } from "./config";
 
 const LineKey = ({ label, width, dashes }) => (
     <Group gap={4} wrap="nowrap">
         <svg width="24" height="6" aria-hidden="true">
             <path
                 d="M2 3H22"
-                stroke={STATION_LINE_COLOR}
+                stroke={RX_SPOT_LINE_COLOR}
                 strokeWidth={width}
                 strokeDasharray={dashes}
                 strokeLinecap="round"

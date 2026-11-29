@@ -42,7 +42,7 @@ import { useMapInstance } from "./useMapInstance";
 import { useHomeMarker } from "./useHomeMarker";
 import { useSpotLayer } from "./useSpotLayer";
 import { SpotPopup } from "./SpotPopup";
-import { StationLayer } from "./StationLayer";
+import { RxSpotLayer } from "./RxSpotLayer";
 import { RxRangeLayer } from "./RxRangeLayer";
 import { SelectionLayer } from "./SelectionLayer";
 import { useMapPointer } from "./useMapPointer";
@@ -56,8 +56,8 @@ import { useGreyline } from "./useGreyline";
 import {
     addConnectionLineLayer,
     addConnectionPointLayer,
-    addStationLayer,
-    addStationLineLayers,
+    addRxSpotLayer,
+    addRxSpotLineLayers,
     addSpotLayer,
 } from "./spotLayers";
 
@@ -109,11 +109,11 @@ export const SpotMap = ({ spots, location }) => {
         //todo: could just pass in ready to these also, or dont pass into
         //use greyLine and the calls below
         addGreylineLayers(map, settings);
-        addStationLineLayers(map);
+        addRxSpotLineLayers(map);
         addSpotLayer(map);
         addConnectionLineLayer(map);
         addConnectionPointLayer(map);
-        addStationLayer(map);
+        addRxSpotLayer(map);
         setLayersReady(true);
 
         return () => setLayersReady(false);
@@ -205,7 +205,7 @@ export const SpotMap = ({ spots, location }) => {
             <MapControls />
             <MapLineKey />
 
-            <StationLayer map={map} ready={layersReady} location={location} />
+            <RxSpotLayer map={map} ready={layersReady} location={location} />
             <RxRangeLayer map={map} ready={layersReady} location={location} />
             <SelectionLayer map={map} ready={ready} location={location} />
 

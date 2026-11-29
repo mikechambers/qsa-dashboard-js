@@ -72,7 +72,7 @@ const SignalBlock = ({ label, report }) => (
 );
 
 //the detail card contents for a TX spot or an RX station
-export const StationCard = ({
+export const SpotCard = ({
     type,
     dx, //a CQ DX
     status, //replaces the usual phrase, e.g. "Calling you"

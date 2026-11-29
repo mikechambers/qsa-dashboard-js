@@ -40,7 +40,7 @@ const spot = (sequence, call, seconds) => ({
     date: at(seconds),
 });
 
-const station = (type, call, seconds) => ({
+const rxSpotStatus = (type, call, seconds) => ({
     type,
     spot: {
         senderCall: call,
@@ -57,14 +57,14 @@ const show = (tx, rx, cq) => ({
 });
 
 const spots = [spot(2, "A", 30), spot(1, "A", 10)];
-const stations = [
-    station(SpotType.RX, "B", 20),
-    station(SpotType.CQ, "C", 40),
+const rxSpotStatuses = [
+    rxSpotStatus(SpotType.RX, "B", 20),
+    rxSpotStatus(SpotType.CQ, "C", 40),
 ];
 
 describe("getTableRows", () => {
     const calls = (filter) =>
-        getTableRows(spots, stations, filter).map((r) => r.call);
+        getTableRows(spots, rxSpotStatuses, filter).map((r) => r.call);
 
     it("mixes everything, newest first", () => {
         expect(calls(show(true, true, true))).toEqual(["C", "A", "B", "A"]);
@@ -78,16 +78,15 @@ describe("getTableRows", () => {
     });
 
     it("gives every row its own key", () => {
-        const keys = getTableRows(spots, stations, show(true, true, true)).map(
-            (r) => r.key,
-        );
+        const rows = getTableRows(spots, rxSpotStatuses, show(true, true, true));
+        const keys = rows.map((r) => r.key);
         expect(new Set(keys).size).toBe(keys.length);
     });
 
     it("gives spots and stations the same details", () => {
         const dxcc = { countryCode: "fr" };
         const location = { grid: "JN18" };
-        const [fromSpot, fromStation] = getTableRows(
+        const [fromSpot, fromRxSpotStatus] = getTableRows(
             [
                 {
                     sequence: 1,
@@ -122,13 +121,13 @@ describe("getTableRows", () => {
             snr: -5,
             theyHearYou: { snr: -5, date: at(2) },
         });
-        expect(fromStation).toMatchObject({
+        expect(fromRxSpotStatus).toMatchObject({
             ...shared,
             snr: -9,
             youHearThem: { snr: -9, date: at(1) },
         });
         expect(fromSpot.youHearThem).toBeUndefined();
-        expect(fromStation.theyHearYou).toBeUndefined();
+        expect(fromRxSpotStatus.theyHearYou).toBeUndefined();
     });
 
     it("has no frequency without a band", () => {
@@ -148,7 +147,7 @@ describe("getTableRows", () => {
 
 describe("tabs and the type filter", () => {
     it("counts every tab", () => {
-        expect(getTabCounts(spots, stations)).toEqual({
+        expect(getTabCounts(spots, rxSpotStatuses)).toEqual({
             [TableTab.ALL]: 4,
             [TableTab.TX]: 2,
             [TableTab.RX]: 1,

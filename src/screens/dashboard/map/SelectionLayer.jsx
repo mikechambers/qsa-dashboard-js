@@ -24,8 +24,8 @@
 import { useEffect } from "react";
 import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
 import { useAppState } from "@/contexts/AppStateContext";
-import { useShownStations } from "@/hooks/useStations";
-import { stationRow } from "@/utils/tableRows";
+import { useShownRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
+import { rxSpotStatusRow } from "@/utils/tableRows";
 import { fitPath, isInView } from "./mapView";
 import { getSelectionTarget } from "./selectionTarget";
 import { useSelectionMarker } from "./useSelectionMarker";
@@ -35,16 +35,16 @@ import { useSelectionMarker } from "./useSelectionMarker";
 const HOVER_FIT_DELAY_MS = 350;
 
 //shows the selected spot or station on the map. Its own component, as is
-//StationLayer, so that new decodes don't rerender the whole map
+//RxSpotLayer, so that new decodes don't rerender the whole map
 export const SelectionLayer = ({ map, ready, location }) => {
     const { appState } = useAppState();
     const { selectedKey, selectedSpot } = useSelectedSpot();
-    const stations = useShownStations();
+    const rxSpotStatuses = useShownRxSpotStatuses();
 
     const target = getSelectionTarget(
         selectedKey,
         selectedSpot,
-        stations.find((s) => stationRow(s).key === selectedKey),
+        rxSpotStatuses.find((s) => rxSpotStatusRow(s).key === selectedKey),
     );
 
     useSelectionMarker(map, ready, target, location);

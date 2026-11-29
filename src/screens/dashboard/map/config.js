@@ -35,12 +35,12 @@ export const LOCATION_COLOR = "#1c7ed6";
 export const CONNECTION_LINE_PATH = "CONNECTION_LINE_PATH";
 export const SPOT_PATH = "SPOT_PATH";
 export const CONNECTION_POINT = "CONNECTION_POINT";
-export const STATION_PATH = "STATION_PATH";
+export const RX_SPOT_PATH = "RX_SPOT_PATH";
 //lines from home to stations calling us (dashed) and being worked (solid)
-export const STATION_LINE_PATH = "STATION_LINE_PATH";
-export const STATION_CALLING_LAYER = "STATION_CALLING_LAYER";
+export const RX_SPOT_LINE_PATH = "RX_SPOT_LINE_PATH";
+export const RX_SPOT_CALLING_LAYER = "RX_SPOT_CALLING_LAYER";
 //line from home to the selected station
-export const STATION_LINE_COLOR = "#c2255c";
+export const RX_SPOT_LINE_COLOR = "#c2255c";
 //colors for the type of station. Not signal strength colors, so they aren't
 //mistaken for spots
 export const SPOT_TYPE_COLORS = {

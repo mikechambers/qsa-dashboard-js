@@ -25,19 +25,20 @@ import { isCqDx } from "@/enums/SpotType";
 import { getCSSColorForSNR } from "@/utils/view";
 import {
     getSpotMapCoordinates,
-    getStationMapCoordinates,
+    getRxSpotMapCoordinates,
 } from "./spotCoordinates";
-import { getStationColor, getStationSignal } from "./stationIcons";
+import { getRxSpotColor, getRxSpotSignal } from "./rxSpotIcons";
 
-//what the map needs to show the selection, from either a Spot or a station
-//(from getRxStations). undefined if there is nowhere to show it
+//what the map needs to show the selection, from either a Spot or an RX spot
+//status
+//(from getRxSpotStatuses). undefined if there is nowhere to show it
 //
 //  key
 //  coordinates: where its marker is drawn (jitter included)
 //  at: where it is, for moving the map to it
 //  color, line (draw a line from home)
-//  spotType, signal, dx: for the pin (see stationIcons). Not set for a spot
-export function getSelectionTarget(key, spot, station) {
+//  spotType, signal, dx: for the pin (see rxSpotIcons). Not set for a spot
+export function getSelectionTarget(key, spot, rxSpotStatus) {
     if (spot) {
         if (!spot.receiverLocation) return;
 
@@ -50,19 +51,22 @@ export function getSelectionTarget(key, spot, station) {
         };
     }
 
-    if (station) {
-        const signal = getStationSignal(station.type, station.spot.snr);
+    if (rxSpotStatus) {
+        const signal = getRxSpotSignal(
+            rxSpotStatus.type,
+            rxSpotStatus.spot.snr,
+        );
 
         return {
             key,
-            coordinates: getStationMapCoordinates(station.spot),
-            at: station.spot.senderLocation.coordinates,
-            color: getStationColor(station.type, signal),
-            spotType: station.type,
+            coordinates: getRxSpotMapCoordinates(rxSpotStatus.spot),
+            at: rxSpotStatus.spot.senderLocation.coordinates,
+            color: getRxSpotColor(rxSpotStatus.type, signal),
+            spotType: rxSpotStatus.type,
             signal,
-            dx: isCqDx(station.type, station.spot),
+            dx: isCqDx(rxSpotStatus.type, rxSpotStatus.spot),
             //calling us and being worked already have a line from home
-            line: !station.callingYou && !station.working,
+            line: !rxSpotStatus.callingYou && !rxSpotStatus.working,
         };
     }
 }

@@ -22,19 +22,19 @@
  */
 
 import { useSpotData } from "@/contexts/SpotDataContext";
-import { useRxStations } from "@/hooks/useRxStations";
-import { useShownStations } from "@/hooks/useStations";
+import { useRxSpotStatuses } from "@/hooks/useRxSpotStatuses";
+import { useShownRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
 
 //how many rows the filters leave, of how many there are
 export function useFilterCounts() {
     const { txSpots } = useSpotData();
     const { shownTxSpots } = useTypeFilter();
-    const stations = useRxStations();
-    const shownStations = useShownStations();
+    const rxSpotStatuses = useRxSpotStatuses();
+    const shownStations = useShownRxSpotStatuses();
 
     return {
         shown: shownTxSpots.length + shownStations.length,
-        total: txSpots.length + stations.length,
+        total: txSpots.length + rxSpotStatuses.length,
     };
 }

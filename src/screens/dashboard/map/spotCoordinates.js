@@ -53,5 +53,5 @@ export const getSpotMapCoordinates = (spot, jitterOn = ADD_SPOT_JITTER) =>
     getMapCoordinates(spot.receiverCall, spot.receiverLocation, jitterOn);
 
 //the same for an RX station, which is the sender of its spot
-export const getStationMapCoordinates = (spot, jitterOn = ADD_SPOT_JITTER) =>
+export const getRxSpotMapCoordinates = (spot, jitterOn = ADD_SPOT_JITTER) =>
     getMapCoordinates(spot.senderCall, spot.senderLocation, jitterOn);

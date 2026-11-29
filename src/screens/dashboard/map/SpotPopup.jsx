@@ -28,7 +28,7 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { SpotType } from "@/enums/SpotType";
-import { useShownStations } from "@/hooks/useStations";
+import { useShownRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
 import { useRxSpots } from "@/hooks/useRxSpots";
 import { getTheyHearYou, getYouHearThem } from "@/utils/signalReports";
 import {
@@ -36,11 +36,11 @@ import {
     formatFrequency,
     formatTime,
 } from "@/utils/view";
-import { spotRow, stationRow } from "@/utils/tableRows";
+import { spotRow, rxSpotStatusRow } from "@/utils/tableRows";
 import { getShortTimeZoneName, timeAgo } from "@/utils/date";
 
 import { ReplyButton } from "./ReplyButton";
-import { StationCard } from "./StationCard";
+import { SpotCard } from "./SpotCard";
 
 import classes from "./SpotPopup.module.css";
 
@@ -74,7 +74,7 @@ const reportNote = (report) => {
 };
 
 //what a station heard by WSJT-X is doing, for the top of its card
-const describeStation = ({ spot, callingYou, working }, myCall) => {
+const describeRxSpotStatus = ({ spot, callingYou, working }, myCall) => {
     if (working) return "Working them";
     if (callingYou) return "Calling you";
     if (myCall && spot.toCall === myCall) return "To you";
@@ -99,13 +99,13 @@ const cardProps = (row, unitType) => ({
     details: formatDetails(row.location?.grid, row.dxcc),
 });
 
-//card for an RX station
-const RxStation = ({ station, onUnpin, open, toggle }) => {
+//card for an RX spot
+const RxSpotCard = ({ rxSpotStatus, onUnpin, open, toggle }) => {
     const { settings } = useSettings();
     const { txSpots } = useSpotData();
     const { decodes, status } = useWsjtx();
-    const { spot } = station;
-    const row = stationRow(station);
+    const { spot } = rxSpotStatus;
+    const row = rxSpotStatusRow(rxSpotStatus);
 
     const theyHearYou = getTheyHearYou({
         call: row.call,
@@ -116,9 +116,9 @@ const RxStation = ({ station, onUnpin, open, toggle }) => {
     });
 
     return (
-        <StationCard
+        <SpotCard
             {...cardProps(row, settings.unitType)}
-            status={describeStation(station, status?.deCall)}
+            status={describeRxSpotStatus(rxSpotStatus, status?.deCall)}
             dx={row.dx}
             //a CQ DX says so in its tag and phrase instead
             typeNote={
@@ -148,8 +148,8 @@ const RxStation = ({ station, onUnpin, open, toggle }) => {
     );
 };
 
-//card for a PSK Reporter spot
-const SpotStation = ({ spot, onUnpin, open, toggle }) => {
+//card for a TX spot
+const TxSpotCard = ({ spot, onUnpin, open, toggle }) => {
     const { settings } = useSettings();
     const { available } = useWsjtx();
     const rxSpots = useRxSpots();
@@ -169,7 +169,7 @@ const SpotStation = ({ spot, onUnpin, open, toggle }) => {
         : `You haven't ${verb} them`;
 
     return (
-        <StationCard
+        <SpotCard
             {...cardProps(row, settings.unitType)}
             theyHearYou={row.theyHearYou}
             youHearThem={youHearThem}
@@ -182,8 +182,8 @@ const SpotStation = ({ spot, onUnpin, open, toggle }) => {
     );
 };
 
-//detail card, always at the top right of the map. Shows the selected spot or
-//RX station, and can be collapsed to a single line.
+//detail card, always at the top right of the map. Shows the selected TX or
+//RX spot, and can be collapsed to a single line.
 export const SpotPopup = ({
     spot,
     selectedKey,
@@ -191,8 +191,8 @@ export const SpotPopup = ({
     open,
     onOpenChange,
 }) => {
-    const station = useShownStations().find(
-        (s) => stationRow(s).key === selectedKey,
+    const rxSpotStatus = useShownRxSpotStatuses().find(
+        (s) => rxSpotStatusRow(s).key === selectedKey,
     );
 
     const toggle = (
@@ -212,10 +212,10 @@ export const SpotPopup = ({
     );
 
     let content;
-    if (station) {
+    if (rxSpotStatus) {
         content = (
-            <RxStation
-                station={station}
+            <RxSpotCard
+                rxSpotStatus={rxSpotStatus}
                 onUnpin={onUnpin}
                 open={open}
                 toggle={toggle}
@@ -223,7 +223,7 @@ export const SpotPopup = ({
         );
     } else if (spot) {
         content = (
-            <SpotStation
+            <TxSpotCard
                 spot={spot}
                 onUnpin={onUnpin}
                 open={open}

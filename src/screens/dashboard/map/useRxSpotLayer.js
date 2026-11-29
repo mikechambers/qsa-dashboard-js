@@ -24,9 +24,9 @@
 import { useEffect } from "react";
 import greatCircle from "@turf/great-circle";
 import { isCqDx, SpotType } from "@/enums/SpotType";
-import { STATION_LINE_PATH, STATION_PATH } from "./config";
-import { getStationMapCoordinates } from "./spotCoordinates";
-import { getStationIconId, getStationSignal } from "./stationIcons";
+import { RX_SPOT_LINE_PATH, RX_SPOT_PATH } from "./config";
+import { getRxSpotMapCoordinates } from "./spotCoordinates";
+import { getRxSpotIconId, getRxSpotSignal } from "./rxSpotIcons";
 
 //which is drawn on top where they overlap
 const getOrder = ({ type, working, callingYou }) => {
@@ -35,41 +35,41 @@ const getOrder = ({ type, working, callingYou }) => {
     return type === SpotType.CQ ? 1 : 0;
 };
 
-//hook that draws the stations from getRxStations, with lines from home to
-//those calling us or being worked
-export function useStationLayer(map, ready, stations, location) {
+//hook that draws the RX spot statuses from getRxSpotStatuses, with lines
+//from home to those calling us or being worked
+export function useRxSpotLayer(map, ready, rxSpotStatuses, location) {
     const getIcon = ({ type, spot }) =>
-        getStationIconId(
+        getRxSpotIconId(
             type,
-            getStationSignal(type, spot.snr),
+            getRxSpotSignal(type, spot.snr),
             isCqDx(type, spot),
         );
 
-    //only redraw when a station is added, removed, moves or changes
-    const key = stations
-        .map((station) => {
-            const { spot, working, callingYou } = station;
-            return `${spot.senderCall}:${spot.band}:${spot.senderLocation.grid}:${getIcon(station)}:${working}:${callingYou}`;
+    //only redraw when one is added, removed, moves or changes
+    const key = rxSpotStatuses
+        .map((rxSpotStatus) => {
+            const { spot, working, callingYou } = rxSpotStatus;
+            return `${spot.senderCall}:${spot.band}:${spot.senderLocation.grid}:${getIcon(rxSpotStatus)}:${working}:${callingYou}`;
         })
         .join(",");
 
     useEffect(() => {
         if (!map || !ready) return;
 
-        map.getSource(STATION_PATH)?.setData({
+        map.getSource(RX_SPOT_PATH)?.setData({
             type: "FeatureCollection",
             //oldest first, so the newest is on top where they share a spot
-            features: stations.toReversed().map((station) => ({
+            features: rxSpotStatuses.toReversed().map((rxSpotStatus) => ({
                 type: "Feature",
                 geometry: {
                     type: "Point",
-                    coordinates: getStationMapCoordinates(station.spot),
+                    coordinates: getRxSpotMapCoordinates(rxSpotStatus.spot),
                 },
                 properties: {
-                    call: station.spot.senderCall,
-                    band: station.spot.band,
-                    icon: getIcon(station),
-                    order: getOrder(station),
+                    call: rxSpotStatus.spot.senderCall,
+                    band: rxSpotStatus.spot.band,
+                    icon: getIcon(rxSpotStatus),
+                    order: getOrder(rxSpotStatus),
                 },
             })),
         });
@@ -79,15 +79,15 @@ export function useStationLayer(map, ready, stations, location) {
         if (!map || !ready) return;
 
         const lines = location
-            ? stations.filter((s) => s.working || s.callingYou)
+            ? rxSpotStatuses.filter((s) => s.working || s.callingYou)
             : [];
 
-        map.getSource(STATION_LINE_PATH)?.setData({
+        map.getSource(RX_SPOT_LINE_PATH)?.setData({
             type: "FeatureCollection",
             features: lines.map(({ spot, working }) =>
                 greatCircle(
                     location.coordinates,
-                    getStationMapCoordinates(spot),
+                    getRxSpotMapCoordinates(spot),
                     { npoints: 64, properties: { working } },
                 ),
             ),

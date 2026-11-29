@@ -191,7 +191,7 @@ describe("SpotFilter.filterTx", () => {
 describe("SpotFilter age and stations", () => {
     const NOW = Date.UTC(2026, 0, 1, 12, 0, 0);
     const minutesAgo = (m) => new Date(NOW - m * 60_000);
-    const station = (values) => ({
+    const rxSpotStatus = (values) => ({
         spot: {
             senderCall: "K1ABC",
             band: "20M",
@@ -205,19 +205,24 @@ describe("SpotFilter age and stations", () => {
     it("filters spots and stations by age", () => {
         const filter = new SpotFilter().with({ age: 5 });
         const spots = [{ date: minutesAgo(4) }, { date: minutesAgo(6) }];
-        const stations = [station(), station({ date: minutesAgo(6) })];
+        const rxSpotStatuses = [
+            rxSpotStatus(),
+            rxSpotStatus({ date: minutesAgo(6) }),
+        ];
 
         expect(filter.filterTx(spots, NOW)).toEqual([spots[0]]);
-        expect(filter.filterRx(stations, NOW)).toEqual([stations[0]]);
+        expect(filter.filterRx(rxSpotStatuses, NOW)).toEqual([
+            rxSpotStatuses[0],
+        ]);
         expect(filter.hasFilter()).toBe(true);
     });
 
     it("applies the other filters to stations", () => {
-        const stations = [
-            station(),
-            station({ senderCall: "DL2XYZ" }),
-            station({ band: "40M" }),
-            station({ snr: -20 }),
+        const rxSpotStatuses = [
+            rxSpotStatus(),
+            rxSpotStatus({ senderCall: "DL2XYZ" }),
+            rxSpotStatus({ band: "40M" }),
+            rxSpotStatus({ snr: -20 }),
         ];
         const filter = new SpotFilter().with({
             callsign: "k1",
@@ -225,6 +230,8 @@ describe("SpotFilter age and stations", () => {
             snr: -15,
         });
 
-        expect(filter.filterRx(stations, NOW)).toEqual([stations[0]]);
+        expect(filter.filterRx(rxSpotStatuses, NOW)).toEqual([
+            rxSpotStatuses[0],
+        ]);
     });
 });

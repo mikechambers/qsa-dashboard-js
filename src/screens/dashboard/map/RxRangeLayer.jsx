@@ -23,7 +23,7 @@
 
 import { useEffect } from "react";
 import { useSettings } from "@/contexts/SettingsContext";
-import { useShownStations } from "@/hooks/useStations";
+import { useShownRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
 import { convertAndFormatDistance } from "@/utils/view";
 import {
     EMPTY_FEATURE_COLLECTION,
@@ -39,7 +39,7 @@ export const RxRangeLayer = ({ map, ready, location }) => {
     const { unitType } = settings;
     const show = settings.showDistanceOverlay && settings.showMaxDistance;
 
-    const furthestKm = useShownStations().reduce(
+    const furthestKm = useShownRxSpotStatuses().reduce(
         (max, { spot }) => Math.max(max, spot.distance ?? 0),
         0,
     );

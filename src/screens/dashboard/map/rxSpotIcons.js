@@ -40,17 +40,17 @@ const TEARDROP =
 
 //RX stations are colored by how strong their signal is, on the same scale
 //as spots. Returns the SignalColor name, or undefined for other types
-export const getStationSignal = (type, snr) =>
+export const getRxSpotSignal = (type, snr) =>
     type === SpotType.RX ? SignalColor.getNameForSNR(snr) : undefined;
 
-//signal is from getStationSignal. Without one, it is the color of the type
-export const getStationColor = (type, signal) =>
+//signal is from getRxSpotSignal. Without one, it is the color of the type
+export const getRxSpotColor = (type, signal) =>
     signal ? SignalColor.getColor(signal) : SPOT_TYPE_COLORS[type];
 
 //dx is from isCqDx
-export const getStationIconId = (type, signal, dx) => {
+export const getRxSpotIconId = (type, signal, dx) => {
     const variant = dx ? "DX" : signal;
-    return variant ? `station-${type}-${variant}` : `station-${type}`;
+    return variant ? `rx-spot-${type}-${variant}` : `rx-spot-${type}`;
 };
 
 const drawIcon = (type, signal, dx) => {
@@ -63,7 +63,7 @@ const drawIcon = (type, signal, dx) => {
     ctx.translate(ICON_WIDTH / 2, ICON_HEIGHT - ICON_PADDING);
 
     const teardrop = new Path2D(TEARDROP);
-    ctx.fillStyle = getStationColor(type, signal);
+    ctx.fillStyle = getRxSpotColor(type, signal);
     ctx.fill(teardrop);
     ctx.strokeStyle = "white";
     ctx.lineWidth = 1.8;
@@ -85,10 +85,10 @@ const drawIcon = (type, signal, dx) => {
     return canvas;
 };
 
-export const getStationIconURL = (type, signal, dx) =>
+export const getRxSpotIconURL = (type, signal, dx) =>
     drawIcon(type, signal, dx).toDataURL();
 
-export function addStationIcons(map) {
+export function addRxSpotIcons(map) {
     const icons = [
         [SpotType.CQ],
         [SpotType.CQ, undefined, true],
@@ -99,7 +99,7 @@ export function addStationIcons(map) {
         const canvas = drawIcon(type, signal, dx);
 
         map.addImage(
-            getStationIconId(type, signal, dx),
+            getRxSpotIconId(type, signal, dx),
             canvas
                 .getContext("2d")
                 .getImageData(0, 0, canvas.width, canvas.height),

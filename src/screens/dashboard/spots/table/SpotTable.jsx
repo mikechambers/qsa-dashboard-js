@@ -43,7 +43,7 @@ import { useSpotData } from "@/contexts/SpotDataContext";
 import { CallsignCell } from "./CallsignCell";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
 import { useWsjtx } from "@/contexts/WsjtxContext";
-import { useFilteredStations } from "@/hooks/useStations";
+import { useFilteredRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
 import { SpotType } from "@/enums/SpotType";
 import { TableTab } from "@/enums/TableTab";
 import { getTheyHearYou } from "@/utils/signalReports";
@@ -95,12 +95,12 @@ export const SpotTable = ({ onCollapse }) => {
     const { settings } = useSettings();
 
     const { available, decodes, status, clearDecodes } = useWsjtx();
-    const stations = useFilteredStations();
+    const rxSpotStatuses = useFilteredRxSpotStatuses();
 
     //the tabs are the type filter, so they follow the map buttons and the
     //Type dropdown, and those follow them
     const tab = getSelectedTab(show, types);
-    const rows = getTableRows(shownTxSpots, stations, show);
+    const rows = getTableRows(shownTxSpots, rxSpotStatuses, show);
 
     const [emptyTitle, emptyDescription] = getEmptyText(tab, {
         hidden: !types.some((t) => show[t]),
@@ -214,7 +214,7 @@ export const SpotTable = ({ onCollapse }) => {
                     value={tab ?? null}
                     types={types}
                     onChange={(t) => setShow(getTabFilter(t, types))}
-                    counts={getTabCounts(filteredTxSpots, stations)}
+                    counts={getTabCounts(filteredTxSpots, rxSpotStatuses)}
                 />
             </div>
             {!rows.length ? (

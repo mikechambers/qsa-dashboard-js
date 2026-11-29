@@ -23,16 +23,16 @@
 
 //what the dashboard has selected, shown in the card, the table and the map.
 //There is only ever one, as { key, pinned }. key is a table row key (see
-//tableRows) for either a spot or a station heard by WSJT-X. Hovering previews
+//tableRows) for either a TX spot or an RX spot status. Hovering previews
 //something, clicking pins it so hovering doesn't replace it
 
 const SPOT_PREFIX = "spot-";
-const STATION_PREFIX = "station-";
+const RX_SPOT_PREFIX = "rx-";
 
 export const spotKey = (sequence) => `${SPOT_PREFIX}${sequence}`;
-//a station has a key for each band it was heard on
-export const stationKey = (call, band) =>
-    `${STATION_PREFIX}${call}${band ? `|${band}` : ""}`;
+//an RX spot status has a key for each band its station was heard on
+export const rxSpotKey = (call, band) =>
+    `${RX_SPOT_PREFIX}${call}${band ? `|${band}` : ""}`;
 
 //undefined if key isn't for a spot
 export const getSpotSequence = (key) =>
@@ -40,10 +40,10 @@ export const getSpotSequence = (key) =>
         ? Number(key.slice(SPOT_PREFIX.length))
         : undefined;
 
-//undefined if key isn't for a station
-export const getStationCall = (key) =>
-    key?.startsWith(STATION_PREFIX)
-        ? key.slice(STATION_PREFIX.length).split("|")[0]
+//undefined if key isn't for an RX spot status
+export const getRxSpotCall = (key) =>
+    key?.startsWith(RX_SPOT_PREFIX)
+        ? key.slice(RX_SPOT_PREFIX.length).split("|")[0]
         : undefined;
 
 export const NO_SELECTION = Object.freeze({ key: undefined, pinned: false });

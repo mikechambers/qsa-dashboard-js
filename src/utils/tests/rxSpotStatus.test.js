@@ -23,13 +23,13 @@
 
 import { describe, expect, it } from "vitest";
 import {
-    getRxStations,
-    getShownStations,
+    getRxSpotStatuses,
+    getShownRxSpotStatuses,
     getWorkingCall,
     isMappable,
     mergeRx,
     mergeLateRx,
-} from "../rxStations";
+} from "../rxSpotStatus";
 import { CQ_EXPIRY_MS } from "@/consts/config";
 import { DecodeType } from "@/enums/DecodeType";
 import { SpotType } from "@/enums/SpotType";
@@ -45,9 +45,9 @@ const decode = (values) => ({
 });
 
 const calls = (decodes, options) =>
-    getRxStations(decodes, { now: NOW, ...options }).map((s) => s.spot);
+    getRxSpotStatuses(decodes, { now: NOW, ...options }).map((s) => s.spot);
 
-describe("getRxStations", () => {
+describe("getRxSpotStatuses", () => {
     it("returns each station once, using its newest decode", () => {
         const decodes = [decode({ snr: -5 }), decode({ snr: -12 })];
 
@@ -63,7 +63,9 @@ describe("getRxStations", () => {
                 toCall: "N1XYZ",
             }),
         ];
-        const types = getRxStations(decodes, { now: NOW }).map((s) => s.type);
+        const types = getRxSpotStatuses(decodes, { now: NOW }).map(
+            (s) => s.type,
+        );
 
         expect(types).toEqual([SpotType.CQ, SpotType.RX]);
     });
@@ -76,7 +78,7 @@ describe("getRxStations", () => {
             to("G4ABC", DecodeType.SEVENTY_THREE),
             to("F5ABC", DecodeType.RR73),
         ];
-        const flags = getRxStations(decodes, {
+        const flags = getRxSpotStatuses(decodes, {
             now: NOW,
             myCall: "W6MSH",
         }).map((s) => s.callingYou);
@@ -90,13 +92,16 @@ describe("getRxStations", () => {
             decodeType: DecodeType.REPORT,
             date: new Date(NOW - CQ_EXPIRY_MS - 1),
         });
-        const [station] = getRxStations([old], {
+        const [rxSpotStatus] = getRxSpotStatuses([old], {
             now: NOW,
             myCall: "W6MSH",
             workingCall: "K1ABC",
         });
 
-        expect(station).toMatchObject({ working: true, callingYou: false });
+        expect(rxSpotStatus).toMatchObject({
+            working: true,
+            callingYou: false,
+        });
     });
 
     it("uses only the latest thing a station said", () => {
@@ -120,7 +125,9 @@ describe("getRxStations", () => {
                 date: new Date(NOW - CQ_EXPIRY_MS),
             }),
         ];
-        const types = getRxStations(decodes, { now: NOW }).map((s) => s.type);
+        const types = getRxSpotStatuses(decodes, { now: NOW }).map(
+            (s) => s.type,
+        );
 
         expect(types).toEqual([SpotType.RX, SpotType.CQ]);
     });
@@ -131,12 +138,12 @@ describe("getRxStations", () => {
             toCall: "W6MSH",
             date: new Date(NOW - CQ_EXPIRY_MS - 1),
         });
-        const [station] = getRxStations([old], {
+        const [rxSpotStatus] = getRxSpotStatuses([old], {
             now: NOW,
             myCall: "W6MSH",
         });
 
-        expect(station.callingYou).toBe(false);
+        expect(rxSpotStatus.callingYou).toBe(false);
     });
 
     it("keeps a played back decode with an old time stamp", () => {
@@ -147,26 +154,26 @@ describe("getRxStations", () => {
 
     it("keeps each band, with CQs only on the current one", () => {
         const decodes = [decode({ band: "40M" }), decode()];
-        const stations = getRxStations(decodes, {
+        const rxSpotStatuses = getRxSpotStatuses(decodes, {
             now: NOW,
             band: "20M",
             workingCall: "K1ABC",
         });
 
-        expect(stations.map((s) => [s.type, s.working])).toEqual([
+        expect(rxSpotStatuses.map((s) => [s.type, s.working])).toEqual([
             [SpotType.RX, false],
             [SpotType.CQ, true],
         ]);
     });
 
     it("has nothing live once WSJT-X has gone", () => {
-        const [station] = getRxStations([decode()], {
+        const [rxSpotStatus] = getRxSpotStatuses([decode()], {
             now: NOW,
             workingCall: "K1ABC",
             live: false,
         });
 
-        expect(station).toMatchObject({
+        expect(rxSpotStatus).toMatchObject({
             type: SpotType.RX,
             working: false,
         });
@@ -226,22 +233,24 @@ describe("getWorkingCall", () => {
     });
 });
 
-describe("getShownStations", () => {
-    const station = (values) => ({
+describe("getShownRxSpotStatuses", () => {
+    const rxSpotStatus = (values) => ({
         type: SpotType.RX,
         ...values,
     });
 
     it("hides filtered types, including stations with a line", () => {
-        const stations = [
-            station(),
-            station({ type: SpotType.CQ }),
-            station({ callingYou: true }),
-            station({ working: true }),
+        const rxSpotStatuses = [
+            rxSpotStatus(),
+            rxSpotStatus({ type: SpotType.CQ }),
+            rxSpotStatus({ callingYou: true }),
+            rxSpotStatus({ working: true }),
         ];
         const show = { [SpotType.RX]: false, [SpotType.CQ]: true };
 
-        expect(getShownStations(stations, show)).toEqual([stations[1]]);
+        expect(getShownRxSpotStatuses(rxSpotStatuses, show)).toEqual([
+            rxSpotStatuses[1],
+        ]);
     });
 });
 

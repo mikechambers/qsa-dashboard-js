@@ -47,7 +47,7 @@ import { Mode } from "@/enums/Mode";
 import { gridStore } from "@/utils/gridStore";
 import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
-import { mergeLateRx } from "@/utils/rxStations";
+import { mergeLateRx } from "@/utils/rxSpotStatus";
 import { addTxSpots, withTxDistance } from "@/utils/spots";
 import { gridToLocation } from "@/utils/geo";
 import { isValidMaidenHeadGrid } from "@/utils/radio";

@@ -25,25 +25,25 @@ import { describe, expect, it } from "vitest";
 import {
     NO_SELECTION,
     getSpotSequence,
-    getStationCall,
+    getRxSpotCall,
     hoverSelection,
     pinSelection,
     spotKey,
-    stationKey,
+    rxSpotKey,
     unpinSelection,
 } from "../selection";
 
 describe("selection keys", () => {
-    it("tells spots and stations apart", () => {
+    it("tells TX and RX spots apart", () => {
         expect(getSpotSequence(spotKey(12))).toBe(12);
-        expect(getStationCall(spotKey(12))).toBeUndefined();
-        expect(getStationCall(stationKey("VE3ABC/P"))).toBe("VE3ABC/P");
-        expect(getSpotSequence(stationKey("K1ABC"))).toBeUndefined();
+        expect(getRxSpotCall(spotKey(12))).toBeUndefined();
+        expect(getRxSpotCall(rxSpotKey("VE3ABC/P"))).toBe("VE3ABC/P");
+        expect(getSpotSequence(rxSpotKey("K1ABC"))).toBeUndefined();
     });
 
     it("handles nothing selected", () => {
         expect(getSpotSequence(undefined)).toBeUndefined();
-        expect(getStationCall(undefined)).toBeUndefined();
+        expect(getRxSpotCall(undefined)).toBeUndefined();
     });
 });
 
@@ -51,8 +51,8 @@ describe("selection", () => {
     it("previews what is hovered", () => {
         const first = hoverSelection(NO_SELECTION, spotKey(1));
         expect(first).toEqual({ key: "spot-1", pinned: false });
-        expect(hoverSelection(first, stationKey("K1ABC"))).toEqual({
-            key: "station-K1ABC",
+        expect(hoverSelection(first, rxSpotKey("K1ABC"))).toEqual({
+            key: "rx-K1ABC",
             pinned: false,
         });
     });
@@ -64,7 +64,7 @@ describe("selection", () => {
     });
 
     it("keeps what is pinned when something else is hovered", () => {
-        const pinned = pinSelection(stationKey("K1ABC"));
+        const pinned = pinSelection(rxSpotKey("K1ABC"));
         expect(hoverSelection(pinned, spotKey(1))).toBe(pinned);
     });
 
