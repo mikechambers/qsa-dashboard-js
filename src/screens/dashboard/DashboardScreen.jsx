@@ -28,6 +28,7 @@ import classes from "./DashboardScreen.module.css";
 import screenClasses from "../screens.module.css";
 
 import { useSettings } from "@/contexts/SettingsContext";
+import { useAppState } from "@/contexts/AppStateContext";
 import {
     isValidCallsign,
     isValidMaidenHeadGrid,
@@ -52,7 +53,8 @@ import { SETTINGS_PATH } from "@/consts/config";
 
 export default function DashboardScreen() {
     let params = useParams();
-    let { settings, setShowSpots } = useSettings();
+    const { settings } = useSettings();
+    const { appState, setShowSpots } = useAppState();
 
     const { filteredSeenSpots, setActiveCallsign, setHomeGrid } = useSpotData();
 
@@ -110,21 +112,21 @@ export default function DashboardScreen() {
 
                 <div
                     className={`${classes.dashboardScreenMain} ${
-                        settings.showSpots ? "" : classes.spotsCollapsed
+                        appState.showSpots ? "" : classes.spotsCollapsed
                     }`}
                 >
                     <div className={classes.summary}>
-                        <Collapse expanded={settings.showPods}>
+                        <Collapse expanded={appState.showPods}>
                             <PodContainer />
                         </Collapse>
-                        {!settings.showPods && <PodsTab />}
+                        {!appState.showPods && <PodsTab />}
                     </div>
 
                     <div className={classes.filter}>
-                        <Collapse expanded={settings.showFilters}>
+                        <Collapse expanded={appState.showFilters}>
                             <SpotFilterView />
                         </Collapse>
-                        {!settings.showFilters && <SpotFilterTab />}
+                        {!appState.showFilters && <SpotFilterTab />}
                     </div>
 
                     <div className={classes.spotMap}>
@@ -135,7 +137,7 @@ export default function DashboardScreen() {
                     </div>
 
                     <SpotsContainer
-                        open={settings.showSpots}
+                        open={appState.showSpots}
                         onOpenChange={setShowSpots}
                     />
                 </div>

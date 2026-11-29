@@ -23,7 +23,7 @@
 
 import { useEffect } from "react";
 import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
-import { useSettings } from "@/contexts/SettingsContext";
+import { useAppState } from "@/contexts/AppStateContext";
 import { useShownStations } from "@/hooks/useStations";
 import { stationRow } from "@/utils/tableRows";
 import { fitPath, isInView } from "./mapView";
@@ -37,7 +37,7 @@ const HOVER_FIT_DELAY_MS = 350;
 //shows the selected spot or station on the map. Its own component, as is
 //StationLayer, so that new decodes don't rerender the whole map
 export const SelectionLayer = ({ map, ready, location }) => {
-    const { settings } = useSettings();
+    const { appState } = useAppState();
     const { selectedKey, selectedSpot } = useSelectedSpot();
     const stations = useShownStations();
 
@@ -58,7 +58,7 @@ export const SelectionLayer = ({ map, ready, location }) => {
         if (!map || !ready || !location || !to) return;
         //don't move the map out from under a mouse that is on it
         if (map.getContainer().matches(":hover")) return;
-        if (isInView(map, to, settings.showSpotDetail)) return;
+        if (isInView(map, to, appState.showSpotDetail)) return;
 
         const timer = setTimeout(
             () => fitPath(map, location.coordinates, to),

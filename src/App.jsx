@@ -31,6 +31,7 @@ import { MantineProvider, createTheme } from "@mantine/core";
 
 import { Outlet, useLocation } from "react-router";
 import { SettingsProvider, useSettings } from "./contexts/SettingsContext";
+import { AppStateProvider } from "./contexts/AppStateContext";
 import { SpotDataProvider } from "./contexts/SpotDataContext";
 
 //const App = (props) => {
@@ -75,13 +76,15 @@ const theme = createTheme({
 export default function App() {
     return (
         <SettingsProvider>
-            <SpotDataProvider>
-                <WsjtxProvider>
-                    <ActiveStationsProvider>
-                        <ThemedApp />
-                    </ActiveStationsProvider>
-                </WsjtxProvider>
-            </SpotDataProvider>
+            <AppStateProvider>
+                <SpotDataProvider>
+                    <WsjtxProvider>
+                        <ActiveStationsProvider>
+                            <ThemedApp />
+                        </ActiveStationsProvider>
+                    </WsjtxProvider>
+                </SpotDataProvider>
+            </AppStateProvider>
         </SettingsProvider>
     );
 }

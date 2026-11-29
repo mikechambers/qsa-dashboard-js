@@ -40,6 +40,7 @@ import { Band } from "../../../enums/Band";
 import { ALL_CASES } from "../../../consts";
 import { Mode } from "../../../enums/Mode";
 import { useSettings } from "../../../contexts/SettingsContext";
+import { useAppState } from "../../../contexts/AppStateContext";
 import { UnitType } from "../../../enums/UnitType";
 import { IconChevronUp } from "@tabler/icons-react";
 import { kilometersToMiles, milesToKilometers } from "@/utils/geo";
@@ -63,7 +64,8 @@ export const SpotFilterView = () => {
     const { filter, setFilter } = useSpotData();
     const { shown, total, noun } = useFilterCounts();
     const types = useTypeFilter();
-    const { settings, setShowFilters } = useSettings();
+    const { settings } = useSettings();
+    const { setShowFilters } = useAppState();
 
     const distanceValues =
         settings.unitType === UnitType.METRIC

@@ -24,7 +24,7 @@
 import { ActionIcon, Group, Text } from "@mantine/core";
 import { IconChevronDown } from "@tabler/icons-react";
 
-import { useSettings } from "@/contexts/SettingsContext";
+import { useAppState } from "@/contexts/AppStateContext";
 import { useSpotData } from "@/contexts/SpotDataContext";
 
 import classes from "../DashboardScreen.module.css";
@@ -34,7 +34,7 @@ import { useFilterCounts } from "@/hooks/useFilterCounts";
 
 //shown in place of the filters when they are collapsed. Click to open.
 export const SpotFilterTab = () => {
-    const { setShowFilters } = useSettings();
+    const { setShowFilters } = useAppState();
     const { filter } = useSpotData();
     const { shown, total, noun } = useFilterCounts();
     const types = useTypeFilter();

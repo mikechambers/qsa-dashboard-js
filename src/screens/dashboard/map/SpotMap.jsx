@@ -29,6 +29,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { IconCurrentLocation } from "@tabler/icons-react";
 import { ActionIcon } from "@mantine/core";
 import { useSettings } from "@/contexts/SettingsContext";
+import { useAppState } from "@/contexts/AppStateContext";
 import { StationType } from "@/enums/StationType";
 import { useShownTypes } from "@/hooks/useTypeFilter";
 import { SNRLegend } from "./SNRKey";
@@ -69,7 +70,8 @@ import { SPOT_PATH } from "./config";
 setWorkerUrl(workerUrl);
 
 export const SpotMap = ({ spots, location }) => {
-    const { settings, setShowSpotDetail } = useSettings();
+    const { settings } = useSettings();
+    const { appState, setShowSpotDetail } = useAppState();
     const {
         selectedKey,
         selectedSpot,
@@ -196,7 +198,7 @@ export const SpotMap = ({ spots, location }) => {
                 spot={selectedSpot}
                 selectedKey={selectedKey}
                 onUnpin={pinned ? unpin : undefined}
-                open={settings.showSpotDetail}
+                open={appState.showSpotDetail}
                 onOpenChange={setShowSpotDetail}
             />
 

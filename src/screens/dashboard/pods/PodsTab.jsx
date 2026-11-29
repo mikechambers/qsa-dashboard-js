@@ -25,6 +25,7 @@ import { ActionIcon } from "@mantine/core";
 import { IconChevronDown } from "@tabler/icons-react";
 
 import { useSettings } from "@/contexts/SettingsContext";
+import { useAppState } from "@/contexts/AppStateContext";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { Breakpoint } from "@/enums/Breakpoint";
@@ -97,7 +98,7 @@ const Bands = ({ rows, onMore }) => {
 //shown in place of the pods when they are collapsed: the same numbers on one
 //line. The arrow, or any space between the items, opens the pods
 export const PodsTab = () => {
-    const { setShowPods } = useSettings();
+    const { setShowPods } = useAppState();
     const { mostRecentSpot } = useSpotData();
     const { bandRows, summary } = useSummaryData();
     //as for the pods, phones only get the essentials

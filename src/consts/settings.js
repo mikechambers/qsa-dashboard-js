@@ -26,8 +26,6 @@ import { TimeMode } from "@/enums/TimeMode";
 import { UnitType } from "@/enums/UnitType";
 import { ElevationValue } from "@/lib/twilight";
 
-export const SETTINGS_NAMESPACE = "qsa.setting";
-
 export const CALLSIGN_DEFAULT = "";
 export const GRID_DEFAULT = "";
 export const UNIT_TYPE_DEFAULT = UnitType.METRIC;
@@ -41,6 +39,7 @@ export const GREYLINE_ELEVATION_VALUES_DEFAULT = [
     ElevationValue.NAUTICAL,
 ];
 
+export const DISTANCE_OVERLAY_ENABLED_DEFAULT = true;
 export const DISTANCE_RINGS_ENABLED_DEFAULT = true;
 export const DISPLAY_MAX_DISTANCE_DEFAULT = true;
 

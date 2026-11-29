@@ -28,6 +28,7 @@ import { useSummaryData } from "./useSummaryData";
 import { useSpotData } from "@/contexts/SpotDataContext";
 
 import { useSettings } from "@/contexts/SettingsContext";
+import { useAppState } from "@/contexts/AppStateContext";
 import { ElapsedTimePod } from "./ElapsedTimePod";
 
 import { FurthestSpotPod } from "./FurthestSpotPod";
@@ -47,7 +48,8 @@ const TILE_WIDTH = 106;
 
 export const PodContainer = () => {
     const { mostRecentSpot, filteredSeenSpots } = useSpotData();
-    const { settings, setShowPods } = useSettings();
+    const { settings } = useSettings();
+    const { appState, setShowPods } = useAppState();
     //phones only get the essentials: no session timer, bands or charts
     const compact = useBreakpoint() === Breakpoint.COMPACT;
 
@@ -131,7 +133,7 @@ export const PodContainer = () => {
 
                 {/* web only, and not on phones. Not rendered at all there, since
                         a hidden chart has no size and warns about it */}
-                {settings.showPods &&
+                {appState.showPods &&
                     !compact &&
                     PLATFORM !== Platform.DESKTOP && (
                         <ChartContainer

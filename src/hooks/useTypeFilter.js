@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { useSettings } from "@/contexts/SettingsContext";
+import { useAppState } from "@/contexts/AppStateContext";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { StationType, STATION_TYPE_LIST } from "@/enums/StationType";
@@ -36,15 +36,15 @@ export function useStationTypes() {
 }
 
 //which types are turned on, as { [StationType]: boolean }. The only place
-//that knows which setting belongs to which type
+//that knows which piece of app state belongs to which type
 export function useShownTypes() {
-    const { settings, setShowSpotMarkers, setShowHeard, setShowCQ } =
-        useSettings();
+    const { appState, setShowSpotMarkers, setShowHeard, setShowCQ } =
+        useAppState();
 
     const show = {
-        [StationType.SPOT]: settings.showSpotMarkers,
-        [StationType.HEARD]: settings.showHeard,
-        [StationType.CQ]: settings.showCQ,
+        [StationType.SPOT]: appState.showSpotMarkers,
+        [StationType.HEARD]: appState.showHeard,
+        [StationType.CQ]: appState.showCQ,
     };
 
     const setters = {
@@ -62,7 +62,7 @@ export function useShownTypes() {
     return { show, setShow, setTypeShown };
 }
 
-//the filter on type (spot, heard, CQ). It is the same settings as the map's
+//the filter on type (spot, heard, CQ). It is the same app state as the map's
 //toggle buttons and the table's tabs
 export function useTypeFilter() {
     const { show, setShow } = useShownTypes();

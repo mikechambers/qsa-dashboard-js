@@ -88,3 +88,6 @@ export const MAP_DISTANCE_RING_PALETTE = {
         label: "#f1f3f5",
     },
 };
+
+//prefix for everything saved in localStorage
+export const STORAGE_NAMESPACE = "qsa.setting";
