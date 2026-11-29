@@ -23,6 +23,8 @@
 
 //checks and wording for the WSJT-X settings
 
+import { ListenErrorKind } from "@/enums/ListenErrorKind";
+
 //an IPv4 address, such as 127.0.0.1
 export function isValidAddress(address) {
     const parts = address.trim().split(".");
@@ -42,17 +44,17 @@ export function isValidPort(port) {
 //what's wrong, for each kind of ListenError from the Rust listener
 function describeError(error, address, port) {
     switch (error.kind) {
-        case "inUse":
+        case ListenErrorKind.IN_USE:
             return {
                 title: `Port ${port} is in use`,
                 detail: "Close the other program, or use a multicast address in both.",
             };
-        case "notLocal":
+        case ListenErrorKind.NOT_LOCAL:
             return {
                 title: `Can't listen on ${address}`,
                 detail: "It must be an address of this computer, or a multicast address.",
             };
-        case "invalidAddress":
+        case ListenErrorKind.INVALID_ADDRESS:
             return {
                 title: `${address} is not a valid address`,
                 detail: "Enter an address such as 127.0.0.1.",

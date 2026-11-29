@@ -33,6 +33,7 @@ import { createGridStore } from "./gridStore";
 import { isValidMaidenheadGrid } from "./radio";
 import { parseWsjtxMessage } from "./wsjtxMessage";
 import { LocationSource } from "@/enums/LocationSource";
+import { WsjtxMessageType } from "@/enums/WsjtxMessageType";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -89,12 +90,12 @@ export function createSpotBuilder({ grids = createGridStore() } = {}) {
         //takes any WSJT-X event. Returns a WsjtxSpot for Decode messages,
         //otherwise undefined
         handle(event, now = new Date()) {
-            if (event.type === "status") {
+            if (event.type === WsjtxMessageType.STATUS) {
                 latestStatus = event;
                 return;
             }
 
-            if (event.type !== "decode") return;
+            if (event.type !== WsjtxMessageType.DECODE) return;
 
             //one from before WSJT-X changed doesn't apply
             const status =

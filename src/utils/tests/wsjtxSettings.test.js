@@ -27,6 +27,7 @@ import {
     isValidAddress,
     isValidPort,
 } from "../wsjtxSettings";
+import { ListenErrorKind } from "@/enums/ListenErrorKind";
 
 describe("isValidAddress", () => {
     it("accepts direct and multicast addresses", () => {
@@ -89,7 +90,7 @@ describe("getConnectionStatus", () => {
     it("says why it isn't listening", () => {
         const inUse = getConnectionStatus({
             ...base,
-            error: { kind: "inUse" },
+            error: { kind: ListenErrorKind.IN_USE },
         });
         expect(inUse).toMatchObject({
             color: "red",
@@ -98,7 +99,7 @@ describe("getConnectionStatus", () => {
 
         const other = getConnectionStatus({
             ...base,
-            error: { kind: "other", message: "no network" },
+            error: { kind: ListenErrorKind.OTHER, message: "no network" },
         });
         expect(other.detail).toBe("no network");
     });

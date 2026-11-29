@@ -127,9 +127,10 @@ pub struct Connection {
   peer: Mutex<Option<Peer>>,
 }
 
-// Why we aren't listening, for the web app to explain
+// Why we aren't listening, for the web app to explain. The kind names must
+// match ListenErrorKind in JavaScript
 #[derive(Debug, Serialize)]
-#[serde(tag = "kind", rename_all = "camelCase")]
+#[serde(tag = "kind", rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum ListenError {
   InvalidAddress,
   // another program has the port

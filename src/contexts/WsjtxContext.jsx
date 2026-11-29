@@ -39,6 +39,8 @@ import {
 } from "@/consts/config";
 import { mergeRx } from "@/utils/rxSpotStatus";
 import { IS_DEV } from "@/consts";
+import { WsjtxMessageType } from "@/enums/WsjtxMessageType";
+import { ListenErrorKind } from "@/enums/ListenErrorKind";
 
 const WsjtxContext = createContext(null);
 
@@ -79,7 +81,11 @@ export function WsjtxProvider({ children }) {
             console.error("WSJT-X: could not listen", e);
             if (!current) return;
             //anything but a ListenError is a message
-            setError(e?.kind ? e : { kind: "other", message: String(e) });
+            setError(
+                e?.kind
+                    ? e
+                    : { kind: ListenErrorKind.OTHER, message: String(e) },
+            );
         });
 
         return () => {
@@ -98,7 +104,7 @@ export function WsjtxProvider({ children }) {
                 else console.log("wsjtx", message);
             }
 
-            if (message.type === "close") {
+            if (message.type === WsjtxMessageType.CLOSE) {
                 setConnected(false);
                 setStatus(null);
                 return;
@@ -108,7 +114,7 @@ export function WsjtxProvider({ children }) {
             lastHeardRef.current = Date.now();
             setConnected(true);
 
-            if (message.type === "status") {
+            if (message.type === WsjtxMessageType.STATUS) {
                 setStatus(message);
 
                 //spots that got here before the first status have no band yet

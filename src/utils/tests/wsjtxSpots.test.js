@@ -31,9 +31,10 @@ import { loadCallsignLookup } from "@/utils/callsignLookup";
 import { createGridStore } from "@/utils/gridStore";
 import { Band } from "@/enums/Band";
 import { LocationSource } from "@/enums/LocationSource";
+import { WsjtxMessageType } from "@/enums/WsjtxMessageType";
 
 const status = {
-    type: "status",
+    type: WsjtxMessageType.STATUS,
     id: "WSJT-X",
     dialFrequency: 14_074_000,
     mode: "FT8",
@@ -41,7 +42,7 @@ const status = {
 };
 
 const decode = (message) => ({
-    type: "decode",
+    type: WsjtxMessageType.DECODE,
     id: "WSJT-X",
     time: 45_000,
     snr: -12,

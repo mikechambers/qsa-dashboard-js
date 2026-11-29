@@ -8,11 +8,12 @@ use serde::{Deserialize, Serialize};
 
 const MAGIC: u32 = 0xadbccbda;
 
-// Sent to JavaScript as { type: "decode", message: "CQ ...", ... }
+// Sent to JavaScript as { type: "DECODE", message: "CQ ...", ... }. The type
+// names must match WsjtxMessageType in JavaScript
 #[derive(Clone, Debug, PartialEq, Serialize)]
 #[serde(
   tag = "type",
-  rename_all = "camelCase",
+  rename_all = "SCREAMING_SNAKE_CASE",
   rename_all_fields = "camelCase"
 )]
 pub enum Message {
