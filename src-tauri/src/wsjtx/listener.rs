@@ -223,7 +223,7 @@ fn open_socket(address: Ipv4Addr, port: u16) -> io::Result<UdpSocket> {
 // Called from JavaScript to reply to a CQ. JavaScript only names the instance,
 // which has to be the one in use, so it can't make us send anywhere else
 #[tauri::command]
-pub fn wsjtx_reply(connection: State<Connection>, id: String, decode: Reply) -> Result<(), String> {
+pub fn wsjtx_reply(connection: State<Connection>, id: String, reply: Reply) -> Result<(), String> {
   let current = connection.listener.lock().map_err(|e| e.to_string())?;
   let socket = &current.as_ref().ok_or("Not listening for WSJT-X")?.socket;
   let address = connection
@@ -236,10 +236,10 @@ pub fn wsjtx_reply(connection: State<Connection>, id: String, decode: Reply) -> 
     .ok_or("WSJT-X has not been heard from")?;
 
   socket
-    .send_to(&protocol::reply_packet(&id, &decode), address)
+    .send_to(&protocol::reply_packet(&id, &reply), address)
     .map_err(|e| e.to_string())?;
 
-  println!("WSJT-X: sent reply to \"{}\"", decode.message);
+  println!("WSJT-X: sent reply to \"{}\"", reply.message);
   Ok(())
 }
 

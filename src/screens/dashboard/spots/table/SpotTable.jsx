@@ -94,7 +94,7 @@ export const SpotTable = ({ onCollapse }) => {
 
     const { settings } = useSettings();
 
-    const { available, decodes, status, clearDecodes } = useWsjtx();
+    const { available, rxSpotLog, status, clearRxSpots } = useWsjtx();
     const rxSpotStatuses = useFilteredRxSpotStatuses();
 
     //the tabs are the type filter, so they follow the map buttons and the
@@ -122,7 +122,7 @@ export const SpotTable = ({ onCollapse }) => {
             labels: { confirm: "Delete", cancel: "Cancel" },
             onConfirm: () => {
                 clearSpots();
-                clearDecodes();
+                clearRxSpots();
             },
         });
 
@@ -287,8 +287,8 @@ export const SpotTable = ({ onCollapse }) => {
                                         ? getTheyHearYou({
                                               call: row.call,
                                               band: row.band,
-                                              decodes,
-                                              spots: txSpots,
+                                              rxSpots: rxSpotLog,
+                                              txSpots,
                                               myCall: status?.deCall,
                                           })
                                         : undefined;

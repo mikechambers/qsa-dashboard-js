@@ -38,7 +38,7 @@ const hashCall = (call = "") =>
 const getMapCoordinates = (call, location, jitterOn) => {
     if (!jitterOn) return location.coordinates;
 
-    //6 characters is as precise as a decode can be placed (see gridStore)
+    //6 characters is as precise as an RX spot can be placed (see gridStore)
     const square =
         location.grid.length > 6
             ? gridToLocation(location.grid.slice(0, 6))

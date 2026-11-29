@@ -46,7 +46,7 @@ const query = { call: "K1ABC", band: "20M", myCall: "W6MSH" };
 
 describe("signal reports", () => {
     it("uses a PSK Reporter spot", () => {
-        expect(getTheyHearYou({ ...query, spots: [spot] })).toMatchObject({
+        expect(getTheyHearYou({ ...query, txSpots: [spot] })).toMatchObject({
             snr: -14,
             source: "pskreporter",
         });
@@ -55,15 +55,15 @@ describe("signal reports", () => {
     it("prefers whichever report is newer", () => {
         const found = getTheyHearYou({
             ...query,
-            spots: [spot],
-            decodes: [reply],
+            txSpots: [spot],
+            rxSpots: [reply],
         });
 
         expect(found).toMatchObject({ snr: -7, source: "message" });
     });
 
     it("does not pair readings from different bands", () => {
-        const other = { ...query, band: "40M", spots: [spot] };
+        const other = { ...query, band: "40M", txSpots: [spot] };
 
         expect(getTheyHearYou(other)).toBeUndefined();
     });
@@ -72,14 +72,14 @@ describe("signal reports", () => {
         const found = getTheyHearYou({
             ...query,
             band: undefined,
-            spots: [spot],
+            txSpots: [spot],
         });
 
         expect(found.snr).toBe(-14);
     });
 
     it("finds how we hear them", () => {
-        expect(getYouHearThem({ ...query, decodes: [reply] }).snr).toBe(-2);
-        expect(getYouHearThem({ ...query, decodes: [] })).toBeUndefined();
+        expect(getYouHearThem({ ...query, rxSpots: [reply] }).snr).toBe(-2);
+        expect(getYouHearThem({ ...query, rxSpots: [] })).toBeUndefined();
     });
 });

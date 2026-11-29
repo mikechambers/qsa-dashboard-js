@@ -34,7 +34,7 @@ import { useSpotData } from "./SpotDataContext";
 const SelectedSpotContext = createContext(null);
 
 //the one selected spot or station (see utils/selection). Only the key is kept
-//here: station details change with every decode, so what needs them looks them
+//here: station details change with every RX spot, so what needs them looks them
 //up itself, rather than rerendering everything that uses this
 export function SelectedSpotProvider({ children }) {
     const [selection, setSelection] = useState(NO_SELECTION);

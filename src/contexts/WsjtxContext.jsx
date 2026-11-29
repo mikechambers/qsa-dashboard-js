@@ -27,12 +27,12 @@ import { PLATFORM } from "@/utils/platform";
 import {
     configureWsjtx,
     listenForIgnoredWsjtx,
-    listenToDecodes,
+    listenToWsjtxSpots,
 } from "@/utils/wsjtx";
 import { useSettings } from "@/contexts/SettingsContext";
-import { applyStatus } from "@/utils/wsjtxDecoder";
+import { applyStatus } from "@/utils/wsjtxSpots";
 import {
-    DECODE_LIMIT,
+    RX_SPOT_LOG_LIMIT,
     RX_LIMIT,
     WSJTX_BATCH_MS,
     WSJTX_TIMEOUT_MS,
@@ -52,16 +52,17 @@ export function WsjtxProvider({ children }) {
     const [attempt, setAttempt] = useState(0); //changes to try again
     const [connected, setConnected] = useState(false);
     const [status, setStatus] = useState(null);
-    const [decodes, setDecodes] = useState([]); //newest first
+    //every RX spot from WSJT-X, newest first, up to RX_SPOT_LOG_LIMIT
+    const [rxSpotLog, setRxSpotLog] = useState([]);
     //the latest spot of each station on each band, newest first. Kept after
     //WSJT-X closes
     const [rxSpots, setRxSpots] = useState([]);
 
     //a second WSJT-X that is being ignored, as { sender, id }. Only one is
-    //supported, so status and decodes here are always from a single instance
+    //supported, so status and spots here are always from a single instance
     const [ignored, setIgnored] = useState(null);
 
-    const batchRef = useRef([]);
+    const rxBatchRef = useRef([]);
     const lastIgnoredRef = useRef(0);
     const lastHeardRef = useRef(0);
 
@@ -90,10 +91,10 @@ export function WsjtxProvider({ children }) {
     useEffect(() => {
         if (!desktop || !wsjtxEnabled) return;
 
-        const stopListening = listenToDecodes((message, decode) => {
+        const stopListening = listenToWsjtxSpots((message, spot) => {
             //not in release builds, as a busy band is a steady stream
             if (IS_DEV) {
-                if (decode) console.log("decode", decode.text, decode);
+                if (spot) console.log("spot", spot.text, spot);
                 else console.log("wsjtx", message);
             }
 
@@ -110,10 +111,10 @@ export function WsjtxProvider({ children }) {
             if (message.type === "status") {
                 setStatus(message);
 
-                //decodes that got here before the first status have no band yet
+                //spots that got here before the first status have no band yet
                 const apply = (d) => applyStatus(d, message);
-                batchRef.current = batchRef.current.map(apply);
-                setDecodes((prev) => {
+                rxBatchRef.current = rxBatchRef.current.map(apply);
+                setRxSpotLog((prev) => {
                     const next = prev.map(apply);
                     //keep the same array if nothing changed, to not rerender
                     return next.some((d, i) => d !== prev[i]) ? next : prev;
@@ -125,7 +126,7 @@ export function WsjtxProvider({ children }) {
                         : prev;
                 });
             }
-            if (decode) batchRef.current.unshift(decode);
+            if (spot) rxBatchRef.current.unshift(spot);
         });
 
         const stopIgnored = listenForIgnoredWsjtx((next) => {
@@ -144,11 +145,11 @@ export function WsjtxProvider({ children }) {
                 setStatus(null);
             }
 
-            if (batchRef.current.length > 0) {
-                const batch = batchRef.current;
-                batchRef.current = [];
-                setDecodes((prev) =>
-                    [...batch, ...prev].slice(0, DECODE_LIMIT),
+            if (rxBatchRef.current.length > 0) {
+                const batch = rxBatchRef.current;
+                rxBatchRef.current = [];
+                setRxSpotLog((prev) =>
+                    [...batch, ...prev].slice(0, RX_SPOT_LOG_LIMIT),
                 );
                 setRxSpots((prev) => mergeRx(batch, prev, RX_LIMIT));
             }
@@ -161,19 +162,19 @@ export function WsjtxProvider({ children }) {
             setIgnored(null);
 
             //what we heard was from the old connection
-            batchRef.current = [];
+            rxBatchRef.current = [];
             lastHeardRef.current = 0;
             setConnected(false);
             setStatus(null);
-            setDecodes([]);
+            setRxSpotLog([]);
             setRxSpots([]);
         };
     }, [desktop, wsjtxEnabled, wsjtxAddress, wsjtxPort]);
 
     //forget everything heard so far
-    const clearDecodes = () => {
-        batchRef.current = [];
-        setDecodes([]);
+    const clearRxSpots = () => {
+        rxBatchRef.current = [];
+        setRxSpotLog([]);
         setRxSpots([]);
     };
 
@@ -189,9 +190,9 @@ export function WsjtxProvider({ children }) {
                 connected,
                 status,
                 ignored,
-                decodes,
+                rxSpotLog,
                 rxSpots,
-                clearDecodes,
+                clearRxSpots,
             }}
         >
             {children}

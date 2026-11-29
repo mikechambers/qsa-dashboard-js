@@ -103,15 +103,15 @@ const cardProps = (row, unitType) => ({
 const RxSpotCard = ({ rxSpotStatus, onUnpin, open, toggle }) => {
     const { settings } = useSettings();
     const { txSpots } = useSpotData();
-    const { decodes, status } = useWsjtx();
+    const { rxSpotLog, status } = useWsjtx();
     const { spot } = rxSpotStatus;
     const row = rxSpotStatusRow(rxSpotStatus);
 
     const theyHearYou = getTheyHearYou({
         call: row.call,
         band: row.band,
-        decodes,
-        spots: txSpots,
+        rxSpots: rxSpotLog,
+        txSpots,
         myCall: status?.deCall,
     });
 
@@ -159,7 +159,7 @@ const TxSpotCard = ({ spot, onUnpin, open, toggle }) => {
     const youHearThem = getYouHearThem({
         call: row.call,
         band: row.band,
-        decodes: rxSpots,
+        rxSpots,
     });
 
     //without WSJT-X, all we know is what we reported to PSK Reporter

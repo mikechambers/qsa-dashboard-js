@@ -24,9 +24,9 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import {
     applyStatus,
-    createDecoder,
-    decodeDate,
-} from "@/utils/wsjtxDecoder";
+    createSpotBuilder,
+    wsjtxTimeToDate,
+} from "@/utils/wsjtxSpots";
 import { loadCallsignLookup } from "@/utils/callsignLookup";
 import { createGridStore } from "@/utils/gridStore";
 import { Band } from "@/enums/Band";
@@ -49,17 +49,17 @@ const decode = (message) => ({
     lowConfidence: false,
 });
 
-describe("createDecoder", () => {
+describe("createSpotBuilder", () => {
     let lookup;
     beforeAll(async () => {
         lookup = await loadCallsignLookup();
     });
 
     const setup = () => {
-        const decoder = createDecoder();
-        decoder.setCallsignLookup(lookup);
-        decoder.handle(status);
-        return decoder;
+        const spotBuilder = createSpotBuilder();
+        spotBuilder.setCallsignLookup(lookup);
+        spotBuilder.handle(status);
+        return spotBuilder;
     };
 
     it("fills in details from status and callsign", () => {
@@ -79,7 +79,7 @@ describe("createDecoder", () => {
 
     it("adds grids it decodes to the grid store", () => {
         const grids = createGridStore();
-        createDecoder({ grids }).handle(decode("CQ K1ABC FN42"));
+        createSpotBuilder({ grids }).handle(decode("CQ K1ABC FN42"));
 
         expect(grids.find("K1ABC")).toEqual({
             grid: "FN42",
@@ -95,7 +95,7 @@ describe("createDecoder", () => {
     });
 
     it("copes without status or country data", () => {
-        const d = createDecoder().handle(decode("CQ K1ABC"));
+        const d = createSpotBuilder().handle(decode("CQ K1ABC"));
 
         expect(d.senderCall).toBe("K1ABC");
         expect(d.band).toBeUndefined();
@@ -105,7 +105,7 @@ describe("createDecoder", () => {
 
 describe("applyStatus", () => {
     it("fills in a decode that arrived before the status", () => {
-        const early = createDecoder().handle(decode("CQ K1ABC FN42"));
+        const early = createSpotBuilder().handle(decode("CQ K1ABC FN42"));
         expect(early.band).toBeUndefined();
 
         const filled = applyStatus(early, status);
@@ -118,7 +118,7 @@ describe("applyStatus", () => {
     });
 
     it("leaves other decodes alone", () => {
-        const early = createDecoder().handle(decode("CQ K1ABC FN42"));
+        const early = createSpotBuilder().handle(decode("CQ K1ABC FN42"));
         expect(applyStatus(early, { ...status, id: "other" })).toBe(early);
 
         const filled = applyStatus(early, status);
@@ -128,11 +128,11 @@ describe("applyStatus", () => {
     });
 });
 
-describe("decodeDate", () => {
+describe("wsjtxTimeToDate", () => {
     it("uses yesterday for a late decode arriving after midnight", () => {
         const now = new Date("2026-11-26T00:00:05Z");
 
-        expect(decodeDate(86_385_000, now).toISOString()).toBe(
+        expect(wsjtxTimeToDate(86_385_000, now).toISOString()).toBe(
             "2026-11-25T23:59:45.000Z",
         );
     });

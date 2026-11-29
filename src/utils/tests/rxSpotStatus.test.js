@@ -36,7 +36,7 @@ import { SpotType } from "@/enums/SpotType";
 
 const NOW = Date.UTC(2026, 0, 1, 12, 0, 0);
 
-const decode = (values) => ({
+const rxSpot = (values) => ({
     senderCall: "K1ABC",
     decodeType: DecodeType.CQ,
     band: "20M",
@@ -44,26 +44,26 @@ const decode = (values) => ({
     ...values,
 });
 
-const calls = (decodes, options) =>
-    getRxSpotStatuses(decodes, { now: NOW, ...options }).map((s) => s.spot);
+const calls = (rxSpots, options) =>
+    getRxSpotStatuses(rxSpots, { now: NOW, ...options }).map((s) => s.spot);
 
 describe("getRxSpotStatuses", () => {
-    it("returns each station once, using its newest decode", () => {
-        const decodes = [decode({ snr: -5 }), decode({ snr: -12 })];
+    it("returns each station once, using its newest spot", () => {
+        const rxSpots = [rxSpot({ snr: -5 }), rxSpot({ snr: -12 })];
 
-        expect(calls(decodes)).toEqual([decodes[0]]);
+        expect(calls(rxSpots)).toEqual([rxSpots[0]]);
     });
 
     it("tells CQs from other stations", () => {
-        const decodes = [
-            decode(),
-            decode({
+        const rxSpots = [
+            rxSpot(),
+            rxSpot({
                 senderCall: "DL2XYZ",
                 decodeType: DecodeType.REPORT,
                 toCall: "N1XYZ",
             }),
         ];
-        const types = getRxSpotStatuses(decodes, { now: NOW }).map(
+        const types = getRxSpotStatuses(rxSpots, { now: NOW }).map(
             (s) => s.type,
         );
 
@@ -72,13 +72,13 @@ describe("getRxSpotStatuses", () => {
 
     it("marks stations calling us, until they sign off", () => {
         const to = (senderCall, decodeType) =>
-            decode({ senderCall, decodeType, toCall: "W6MSH" });
-        const decodes = [
+            rxSpot({ senderCall, decodeType, toCall: "W6MSH" });
+        const rxSpots = [
             to("DL2XYZ", DecodeType.GRID),
             to("G4ABC", DecodeType.SEVENTY_THREE),
             to("F5ABC", DecodeType.RR73),
         ];
-        const flags = getRxSpotStatuses(decodes, {
+        const flags = getRxSpotStatuses(rxSpots, {
             now: NOW,
             myCall: "W6MSH",
         }).map((s) => s.callingYou);
@@ -87,7 +87,7 @@ describe("getRxSpotStatuses", () => {
     });
 
     it("marks the station being worked, and keeps it if it fades", () => {
-        const old = decode({
+        const old = rxSpot({
             toCall: "W6MSH",
             decodeType: DecodeType.REPORT,
             date: new Date(NOW - CQ_EXPIRY_MS - 1),
@@ -105,27 +105,27 @@ describe("getRxSpotStatuses", () => {
     });
 
     it("uses only the latest thing a station said", () => {
-        const decodes = [
-            decode({ decodeType: DecodeType.REPORT, toCall: "N1XYZ" }),
-            decode(),
+        const rxSpots = [
+            rxSpot({ decodeType: DecodeType.REPORT, toCall: "N1XYZ" }),
+            rxSpot(),
         ];
 
-        expect(calls(decodes)).toEqual([decodes[0]]);
+        expect(calls(rxSpots)).toEqual([rxSpots[0]]);
     });
 
     it("leaves out our own call", () => {
-        expect(calls([decode()], { myCall: "K1ABC" })).toEqual([]);
+        expect(calls([rxSpot()], { myCall: "K1ABC" })).toEqual([]);
     });
 
     it("shows an old CQ as RX, and keeps it", () => {
-        const decodes = [
-            decode({ date: new Date(NOW - CQ_EXPIRY_MS - 1) }),
-            decode({
+        const rxSpots = [
+            rxSpot({ date: new Date(NOW - CQ_EXPIRY_MS - 1) }),
+            rxSpot({
                 senderCall: "DL2XYZ",
                 date: new Date(NOW - CQ_EXPIRY_MS),
             }),
         ];
-        const types = getRxSpotStatuses(decodes, { now: NOW }).map(
+        const types = getRxSpotStatuses(rxSpots, { now: NOW }).map(
             (s) => s.type,
         );
 
@@ -133,7 +133,7 @@ describe("getRxSpotStatuses", () => {
     });
 
     it("stops showing an old call to us as calling you", () => {
-        const old = decode({
+        const old = rxSpot({
             decodeType: DecodeType.GRID,
             toCall: "W6MSH",
             date: new Date(NOW - CQ_EXPIRY_MS - 1),
@@ -146,15 +146,15 @@ describe("getRxSpotStatuses", () => {
         expect(rxSpotStatus.callingYou).toBe(false);
     });
 
-    it("keeps a played back decode with an old time stamp", () => {
-        const decodes = [decode({ date: new Date(NOW - 5 * 60 * 60 * 1000) })];
+    it("keeps a played back spot with an old time stamp", () => {
+        const rxSpots = [rxSpot({ date: new Date(NOW - 5 * 60 * 60 * 1000) })];
 
-        expect(calls(decodes)).toEqual(decodes);
+        expect(calls(rxSpots)).toEqual(rxSpots);
     });
 
     it("keeps each band, with CQs only on the current one", () => {
-        const decodes = [decode({ band: "40M" }), decode()];
-        const rxSpotStatuses = getRxSpotStatuses(decodes, {
+        const rxSpots = [rxSpot({ band: "40M" }), rxSpot()];
+        const rxSpotStatuses = getRxSpotStatuses(rxSpots, {
             now: NOW,
             band: "20M",
             workingCall: "K1ABC",
@@ -167,7 +167,7 @@ describe("getRxSpotStatuses", () => {
     });
 
     it("has nothing live once WSJT-X has gone", () => {
-        const [rxSpotStatus] = getRxSpotStatuses([decode()], {
+        const [rxSpotStatus] = getRxSpotStatuses([rxSpot()], {
             now: NOW,
             workingCall: "K1ABC",
             live: false,
@@ -182,8 +182,8 @@ describe("getRxSpotStatuses", () => {
 
 describe("mergeRx", () => {
     it("keeps the latest of each station on each band, up to a limit", () => {
-        const older = [decode({ snr: 1 }), decode({ band: "40M" })];
-        const newer = [decode({ snr: 2 }), decode({ senderCall: undefined })];
+        const older = [rxSpot({ snr: 1 }), rxSpot({ band: "40M" })];
+        const newer = [rxSpot({ snr: 2 }), rxSpot({ senderCall: undefined })];
 
         expect(mergeRx(newer, older, 10)).toEqual([newer[0], older[1]]);
         expect(mergeRx(newer, older, 1)).toEqual([newer[0]]);

@@ -35,7 +35,7 @@ import { useSelectionMarker } from "./useSelectionMarker";
 const HOVER_FIT_DELAY_MS = 350;
 
 //shows the selected spot or station on the map. Its own component, as is
-//RxSpotLayer, so that new decodes don't rerender the whole map
+//RxSpotLayer, so that new RX spots don't rerender the whole map
 export const SelectionLayer = ({ map, ready, location }) => {
     const { appState } = useAppState();
     const { selectedKey, selectedSpot } = useSelectedSpot();

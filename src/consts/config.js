@@ -40,8 +40,8 @@ export const TX_LIMIT = 3000;
 export const RX_LIMIT = 3000;
 
 //todo: is this still needed
-//how many of the latest decodes are kept
-export const DECODE_LIMIT = 500;
+//how many WSJT-X RX spots are kept in the log (see rxSpotLog)
+export const RX_SPOT_LOG_LIMIT = 500;
 
 //after this a CQ is shown as RX, and a station no longer as calling you
 export const CQ_EXPIRY_MS = 75_000;
@@ -55,7 +55,7 @@ export const SECOND_TICK_MS = 1000;
 export const BANDS_REFRESH_MS = 15_000;
 //how often the grey line is redrawn, so it stays in the right place
 export const TWILIGHT_REFRESH_MS = 60_000;
-//decodes arrive in bursts, so they are added in batches this often
+//WSJT-X spots arrive in bursts, so they are added in batches this often
 export const WSJTX_BATCH_MS = 500;
 //WSJT-X is gone after this long without a message. It sends a heartbeat every
 //15 seconds, so this allows for a couple to go missing

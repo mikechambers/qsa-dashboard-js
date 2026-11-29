@@ -35,9 +35,9 @@ import { parseWsjtxMessage } from "./wsjtxMessage";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-//decodes only carry the time of day (UTC), so pick the date that puts it
-//closest to now
-export function decodeDate(msSinceMidnight, now = new Date()) {
+//Decode messages only carry the time of day (UTC), so pick the date that
+//puts it closest to now
+export function wsjtxTimeToDate(msSinceMidnight, now = new Date()) {
     const midnight = Math.floor(now.getTime() / DAY_MS) * DAY_MS;
     let time = midnight + msSinceMidnight;
 
@@ -50,18 +50,18 @@ export function decodeDate(msSinceMidnight, now = new Date()) {
 const toLocation = (grid) =>
     grid && isValidMaidenHeadGrid(grid) ? gridToLocation(grid) : undefined;
 
-//a decode that arrived before the first status from its WSJT-X is missing what
-//comes from the status. Returns a copy with it filled in, or the same decode if
+//a spot that arrived before the first status from its WSJT-X is missing what
+//comes from the status. Returns a copy with it filled in, or the same spot if
 //there is nothing to fill in
-export function applyStatus(decode, status) {
-    if (decode.frequency !== undefined || decode.raw.id !== status.id) {
-        return decode;
+export function applyStatus(spot, status) {
+    if (spot.frequency !== undefined || spot.raw.id !== status.id) {
+        return spot;
     }
 
-    const frequency = status.dialFrequency + decode.raw.deltaFrequency;
+    const frequency = status.dialFrequency + spot.raw.deltaFrequency;
     const home = toLocation(status.deGrid);
 
-    return decode.with({
+    return spot.with({
         frequency,
         band: Band.fromFrequency(frequency),
         mode: Mode.fromData(status.mode),
@@ -72,8 +72,8 @@ export function applyStatus(decode, status) {
 
 //lookupCallsign(call) returns { dxccCode, lat, lon } or undefined. It is
 //passed in because the country data is large and loaded separately.
-//Grids decoded are added to the grid store
-export function createDecoder({ grids = createGridStore() } = {}) {
+//Grids in messages are added to the grid store
+export function createSpotBuilder({ grids = createGridStore() } = {}) {
     //only one WSJT-X is supported (see listener.rs), so only the latest status
     //is kept
     let latestStatus;
@@ -85,8 +85,8 @@ export function createDecoder({ grids = createGridStore() } = {}) {
             lookupCallsign = lookup;
         },
 
-        //takes any WSJT-X event. Returns a WsjtxSpot for decodes, otherwise
-        //undefined
+        //takes any WSJT-X event. Returns a WsjtxSpot for Decode messages,
+        //otherwise undefined
         handle(event, now = new Date()) {
             if (event.type === "status") {
                 latestStatus = event;
@@ -130,7 +130,7 @@ export function createDecoder({ grids = createGridStore() } = {}) {
 
             return new WsjtxSpot({
                 sequence,
-                transmissionDate: decodeDate(event.time, now),
+                transmissionDate: wsjtxTimeToDate(event.time, now),
                 receptionDate: now,
                 decodeType,
                 senderCall: call,

@@ -25,7 +25,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "./platform";
-import { createDecoder } from "./wsjtxDecoder";
+import { createSpotBuilder } from "./wsjtxSpots";
 import { gridStore } from "./gridStore";
 import { loadCallsignLookup } from "./callsignLookup";
 
@@ -72,27 +72,29 @@ export function listenForIgnoredWsjtx(onIgnored) {
     };
 }
 
-//asks WSJT-X to reply to a CQ, as if the decode was double clicked there.
+//asks WSJT-X to reply to a CQ, as if the spot's message was double clicked
+//there.
 //This can make the radio transmit, so only call it when the user asks
-export function sendReply(decode) {
-    const { id, ...fields } = decode.raw;
+export function sendReply(spot) {
+    const { id, ...fields } = spot.raw;
 
-    return invoke("wsjtx_reply", { id, decode: fields });
+    return invoke("wsjtx_reply", { id, reply: fields });
 }
 
-//like listenToWsjtx, but also turns decodes into WsjtxSpot objects.
-//onMessage is called with (message, decode). decode is only set for decodes
-export function listenToDecodes(onMessage) {
+//like listenToWsjtx, but also turns Decode messages into WsjtxSpot objects.
+//onMessage is called with (message, spot). spot is only set for Decode
+//messages
+export function listenToWsjtxSpots(onMessage) {
     if (PLATFORM !== Platform.DESKTOP) return () => {};
 
-    const decoder = createDecoder({ grids: gridStore });
+    const spotBuilder = createSpotBuilder({ grids: gridStore });
 
-    //decodes arriving before this finishes won't have country info
+    //spots arriving before this finishes won't have country info
     loadCallsignLookup()
-        .then((lookup) => decoder.setCallsignLookup(lookup))
+        .then((lookup) => spotBuilder.setCallsignLookup(lookup))
         .catch((e) => console.error("Error loading country data", e));
 
     return listenToWsjtx((message) =>
-        onMessage(message, decoder.handle(message)),
+        onMessage(message, spotBuilder.handle(message)),
     );
 }

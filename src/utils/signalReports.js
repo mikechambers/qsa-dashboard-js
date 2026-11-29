@@ -26,17 +26,17 @@
 //if we don't know one of the bands (no radio connected), assume they match
 const sameBand = (a, b) => !a || !b || a === b;
 
-//newest decode matching the test. decodes must be newest first
-const find = (decodes, call, band, test = () => true) =>
-    decodes.find(
+//newest RX spot matching the test. rxSpots must be newest first
+const find = (rxSpots, call, band, test = () => true) =>
+    rxSpots.find(
         (d) => d.senderCall === call && sameBand(d.band, band) && test(d),
     );
 
 //how we hear them, from WSJT-X. { snr, date } or undefined
-export function getYouHearThem({ call, band, decodes = [] }) {
-    const decode = find(decodes, call, band);
+export function getYouHearThem({ call, band, rxSpots = [] }) {
+    const rxSpot = find(rxSpots, call, band);
 
-    return decode && { snr: decode.snr, date: decode.date };
+    return rxSpot && { snr: rxSpot.snr, date: rxSpot.date };
 }
 
 //how they hear us: the newest of a report they sent us over the air, or a PSK
@@ -44,28 +44,28 @@ export function getYouHearThem({ call, band, decodes = [] }) {
 export function getTheyHearYou({
     call,
     band,
-    decodes = [],
-    spots = [],
+    rxSpots = [],
+    txSpots = [],
     myCall,
 }) {
     const reports = [];
 
-    const decode = find(
-        decodes,
+    const rxSpot = find(
+        rxSpots,
         call,
         band,
         (d) => myCall && d.toCall === myCall && d.report !== undefined,
     );
 
-    if (decode) {
+    if (rxSpot) {
         reports.push({
-            snr: decode.report,
-            date: decode.date,
+            snr: rxSpot.report,
+            date: rxSpot.date,
             source: "message",
         });
     }
 
-    for (const spot of spots) {
+    for (const spot of txSpots) {
         if (spot.receiverCall === call && sameBand(spot.band, band)) {
             reports.push({
                 snr: spot.snr,

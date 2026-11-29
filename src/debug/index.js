@@ -656,7 +656,7 @@ const HAND_SPOTS = [
 );
 
 // ---- spots matching the WSJT-X test recording (210703_133430.wav) -----------
-// So spots can be paired with decodes. F5RXL, EA2BFM and DL8YHR are calling CQ
+// So TX and RX spots can be paired. F5RXL, EA2BFM and DL8YHR are calling CQ
 // in the recording. HA0DU, EA3AGB and HA5WA call K1JT, so show as responses
 // when "My Call" in WSJT-X is set to K1JT.
 // [seconds ago, receiver call, snr, receiver grid, receiver dxcc]
