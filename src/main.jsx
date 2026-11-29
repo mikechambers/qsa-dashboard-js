@@ -30,6 +30,7 @@ import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
 import { blockContextMenu } from "@/utils/contextMenu";
 import { AboutScreen } from "@/screens/about/AboutScreen";
+import { IS_DEV } from "./consts";
 
 //loaded on first visit, so their code stays out of the initial bundle
 const ConfigScreen = lazy(() => import("@/screens/config/ConfigScreen"));
@@ -42,7 +43,7 @@ const DashboardScreen = lazy(
 const START_PATH = PLATFORM === Platform.DESKTOP ? DASHBOARD_PATH : ABOUT_PATH;
 
 //left on in dev, for Inspect Element, and on the web
-if (PLATFORM === Platform.DESKTOP && !import.meta.env.DEV) {
+if (PLATFORM === Platform.DESKTOP && !IS_DEV) {
     blockContextMenu(window);
 }
 

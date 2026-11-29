@@ -38,6 +38,7 @@ import {
     WSJTX_TIMEOUT_MS,
 } from "@/consts/config";
 import { mergeRx } from "@/utils/rxStations";
+import { IS_DEV } from "@/consts";
 
 const WsjtxContext = createContext(null);
 
@@ -91,7 +92,7 @@ export function WsjtxProvider({ children }) {
 
         const stopListening = listenToDecodes((message, decode) => {
             //not in release builds, as a busy band is a steady stream
-            if (import.meta.env.DEV) {
+            if (IS_DEV) {
                 if (decode) console.log("decode", decode.text, decode);
                 else console.log("wsjtx", message);
             }
