@@ -23,6 +23,7 @@
 
 import { describe, it, expect } from "vitest";
 import Spot from "@/models/Spot";
+import WsjtxSpot from "@/models/WsjtxSpot";
 import { Mode } from "@/enums/Mode";
 
 //same shape PSK Reporter sends over MQTT
@@ -78,11 +79,9 @@ describe("Spot.fromData", () => {
         expect(s.receiverLocation.coordinates).toHaveLength(2);
     });
 
-    it("works out the distance between sender and receiver in km", () => {
-        //California Bay Area to New England is roughly 4,300 km
-        const s = Spot.fromData(message());
-        expect(s.distance).toBeGreaterThan(4000);
-        expect(s.distance).toBeLessThan(4700);
+    //it depends on where we are now, so is added later
+    it("has no distance yet", () => {
+        expect(Spot.fromData(message()).distance).toBeUndefined();
     });
 
     it("looks up the DXCC entity for the receiver", () => {
@@ -107,5 +106,27 @@ describe("Spot.fromData", () => {
         expect(() => Spot.fromData(message({ rl: "" }))).toThrow();
         expect(() => Spot.fromData(message({ rl: undefined }))).toThrow();
         expect(() => Spot.fromData(message({ rl: "ZZ99" }))).toThrow();
+    });
+});
+
+describe("with", () => {
+    it("returns a changed copy and leaves the original alone", () => {
+        const a = Spot.fromData(message());
+        const b = a.with({ distance: 5 });
+
+        expect(b).toBeInstanceOf(Spot);
+        expect(b.date).toBe(a.date);
+        expect(b.distance).toBe(5);
+        expect(a.distance).toBeUndefined();
+    });
+
+    it("keeps a WsjtxSpot one, with its extra fields", () => {
+        const raw = { id: "WSJT-X" };
+        const copy = new WsjtxSpot({ senderCall: "K1ABC", raw }).with({
+            snr: -3,
+        });
+
+        expect(copy).toBeInstanceOf(WsjtxSpot);
+        expect(copy).toMatchObject({ senderCall: "K1ABC", raw, snr: -3 });
     });
 });

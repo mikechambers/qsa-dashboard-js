@@ -21,6 +21,8 @@
  * SOFTWARE.
  */
 
+//todo: NotificationType
+//todo: uppercase (double check)
 export const NotificationKind = Object.freeze({
     INFO: "info",
     WARNING: "warning",

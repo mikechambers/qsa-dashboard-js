@@ -22,17 +22,14 @@
  */
 
 import { describe, expect, it } from "vitest";
-import Decode from "@/models/Decode";
+import WsjtxSpot from "@/models/WsjtxSpot";
 import { createGridStore, withKnownGrid } from "../gridStore";
 import { gridToLocation } from "../geo";
 
-const home = gridToLocation("CM87");
-
-const rough = new Decode({
-    call: "K1ABC",
-    location: { latitude: 38, longitude: -97 },
+const rough = new WsjtxSpot({
+    senderCall: "K1ABC",
+    senderLocation: { latitude: 38, longitude: -97 },
     locationSource: "country",
-    distance: 2000,
 });
 
 describe("createGridStore", () => {
@@ -84,36 +81,38 @@ describe("withKnownGrid", () => {
     it("makes a grid from a message more precise", () => {
         const grids = createGridStore();
         grids.addReported("K1ABC", "FN42ab");
-        const own = new Decode({
-            call: "K1ABC",
-            location: gridToLocation("FN42"),
+        const own = new WsjtxSpot({
+            senderCall: "K1ABC",
+            senderLocation: gridToLocation("FN42"),
             locationSource: "message",
         });
 
-        const d = withKnownGrid(own, grids, home);
-        expect(d.location.grid.toUpperCase()).toBe("FN42AB");
+        const d = withKnownGrid(own, grids);
+        expect(d.senderLocation.grid.toUpperCase()).toBe("FN42AB");
         expect(d.locationSource).toBe("message");
     });
 
-    it("places a station and works out the distance again", () => {
+    it("places a station in its country", () => {
         const grids = createGridStore();
         grids.addReported("K1ABC", "FN42");
 
-        const d = withKnownGrid(rough, grids, home);
+        const d = withKnownGrid(rough, grids);
 
-        expect(d).toBeInstanceOf(Decode);
+        expect(d).toBeInstanceOf(WsjtxSpot);
         expect(d.locationSource).toBe("spot");
-        expect(d.location.grid).toBe("FN42");
-        expect(d.distance).toBeGreaterThan(4000);
+        expect(d.senderLocation.grid).toBe("FN42");
         expect(rough.locationSource).toBe("country");
     });
 
     it("leaves a decode with its own grid, or an unknown station", () => {
         const grids = createGridStore();
-        expect(withKnownGrid(rough, grids, home)).toBe(rough);
+        expect(withKnownGrid(rough, grids)).toBe(rough);
 
         grids.addReported("K1ABC", "FN42");
-        const own = new Decode({ call: "K1ABC", locationSource: "message" });
-        expect(withKnownGrid(own, grids, home)).toBe(own);
+        const own = new WsjtxSpot({
+            senderCall: "K1ABC",
+            locationSource: "message",
+        });
+        expect(withKnownGrid(own, grids)).toBe(own);
     });
 });

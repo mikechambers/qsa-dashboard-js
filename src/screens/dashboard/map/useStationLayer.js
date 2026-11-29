@@ -38,14 +38,14 @@ const getOrder = ({ type, working, callingYou }) => {
 //hook that draws the stations from getActiveStations, with lines from home to
 //those calling us or being worked
 export function useStationLayer(map, ready, stations, location) {
-    const getIcon = ({ type, decode }) =>
-        getStationIconId(type, getStationSignal(type, decode.snr));
+    const getIcon = ({ type, spot }) =>
+        getStationIconId(type, getStationSignal(type, spot.snr));
 
     //only redraw when a station is added, removed, moves or changes
     const key = stations
         .map((station) => {
-            const { decode, working, callingYou } = station;
-            return `${decode.call}:${decode.band}:${decode.location.grid}:${getIcon(station)}:${working}:${callingYou}`;
+            const { spot, working, callingYou } = station;
+            return `${spot.senderCall}:${spot.band}:${spot.senderLocation.grid}:${getIcon(station)}:${working}:${callingYou}`;
         })
         .join(",");
 
@@ -59,11 +59,11 @@ export function useStationLayer(map, ready, stations, location) {
                 type: "Feature",
                 geometry: {
                     type: "Point",
-                    coordinates: getStationMapCoordinates(station.decode),
+                    coordinates: getStationMapCoordinates(station.spot),
                 },
                 properties: {
-                    call: station.decode.call,
-                    band: station.decode.band,
+                    call: station.spot.senderCall,
+                    band: station.spot.band,
                     icon: getIcon(station),
                     order: getOrder(station),
                 },
@@ -80,10 +80,10 @@ export function useStationLayer(map, ready, stations, location) {
 
         map.getSource(STATION_LINE_PATH)?.setData({
             type: "FeatureCollection",
-            features: lines.map(({ decode, working }) =>
+            features: lines.map(({ spot, working }) =>
                 greatCircle(
                     location.coordinates,
-                    getStationMapCoordinates(decode),
+                    getStationMapCoordinates(spot),
                     { npoints: 64, properties: { working } },
                 ),
             ),

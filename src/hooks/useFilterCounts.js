@@ -28,14 +28,14 @@ import { useTypeFilter } from "@/hooks/useTypeFilter";
 
 //how many rows the filters leave, of how many there are
 export function useFilterCounts() {
-    const { spots } = useSpotData();
+    const { seenSpots } = useSpotData();
     const { shownSpots } = useTypeFilter();
     const stations = useActiveStations();
     const shownStations = useShownStations();
 
     return {
         shown: shownSpots.length + shownStations.length,
-        total: spots.length + stations.length,
+        total: seenSpots.length + stations.length,
         noun: "stations",
     };
 }

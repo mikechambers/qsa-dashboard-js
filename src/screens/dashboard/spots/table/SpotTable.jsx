@@ -80,7 +80,7 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
 };
 
 export const SpotTable = ({ onCollapse }) => {
-    const { spots, filteredSpots, filter, clearSpots } = useSpotData();
+    const { seenSpots, filteredSeenSpots, filter, clearSpots } = useSpotData();
     const { types, shownSpots, show, setShow } = useTypeFilter();
     //the row under the mouse
     const hoveredKey = useRef(null);
@@ -211,7 +211,7 @@ export const SpotTable = ({ onCollapse }) => {
                     value={tab ?? null}
                     types={types}
                     onChange={(t) => setShow(getTabFilter(t, types))}
-                    counts={getTabCounts(filteredSpots, stations)}
+                    counts={getTabCounts(filteredSeenSpots, stations)}
                 />
             </div>
             {!rows.length ? (
@@ -276,7 +276,6 @@ export const SpotTable = ({ onCollapse }) => {
                             )}
                             {virtualItems.map((virtualRow) => {
                                 const row = rows[virtualRow.index];
-                                const { spot } = row;
                                 const selected = row.key === selectedKey;
 
                                 //how they hear us, for stations calling CQ
@@ -286,7 +285,7 @@ export const SpotTable = ({ onCollapse }) => {
                                               call: row.call,
                                               band: row.band,
                                               decodes,
-                                              spots,
+                                              spots: seenSpots,
                                               myCall: status?.deCall,
                                           })
                                         : undefined;
@@ -313,8 +312,8 @@ export const SpotTable = ({ onCollapse }) => {
                                             )
                                         }
                                         id={
-                                            spot
-                                                ? `spot-row-${spot.id}`
+                                            row.type === StationType.SPOT
+                                                ? `spot-row-${row.spot.id}`
                                                 : undefined
                                         }
                                         key={row.key}

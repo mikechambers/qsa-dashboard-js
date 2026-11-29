@@ -52,9 +52,9 @@ export function WsjtxProvider({ children }) {
     const [connected, setConnected] = useState(false);
     const [status, setStatus] = useState(null);
     const [decodes, setDecodes] = useState([]); //newest first
-    //the latest decode of each station on each band, newest first. Kept after
+    //the latest spot of each station on each band, newest first. Kept after
     //WSJT-X closes
-    const [heard, setHeard] = useState([]);
+    const [heardSpots, setHeardSpots] = useState([]);
 
     //a second WSJT-X that is being ignored, as { sender, id }. Only one is
     //supported, so status and decodes here are always from a single instance
@@ -117,7 +117,7 @@ export function WsjtxProvider({ children }) {
                     //keep the same array if nothing changed, to not rerender
                     return next.some((d, i) => d !== prev[i]) ? next : prev;
                 });
-                setHeard((prev) => {
+                setHeardSpots((prev) => {
                     const next = prev.map(apply);
                     return next.some((d, i) => d !== prev[i])
                         ? mergeHeard(next, [], HEARD_LIMIT)
@@ -149,7 +149,7 @@ export function WsjtxProvider({ children }) {
                 setDecodes((prev) =>
                     [...batch, ...prev].slice(0, DECODE_LIMIT),
                 );
-                setHeard((prev) => mergeHeard(batch, prev, HEARD_LIMIT));
+                setHeardSpots((prev) => mergeHeard(batch, prev, HEARD_LIMIT));
             }
         }, WSJTX_BATCH_MS);
 
@@ -165,7 +165,7 @@ export function WsjtxProvider({ children }) {
             setConnected(false);
             setStatus(null);
             setDecodes([]);
-            setHeard([]);
+            setHeardSpots([]);
         };
     }, [desktop, wsjtxEnabled, wsjtxAddress, wsjtxPort]);
 
@@ -173,7 +173,7 @@ export function WsjtxProvider({ children }) {
     const clearDecodes = () => {
         batchRef.current = [];
         setDecodes([]);
-        setHeard([]);
+        setHeardSpots([]);
     };
 
     return (
@@ -189,7 +189,7 @@ export function WsjtxProvider({ children }) {
                 status,
                 ignored,
                 decodes,
-                heard,
+                heardSpots,
                 clearDecodes,
             }}
         >

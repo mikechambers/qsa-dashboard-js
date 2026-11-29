@@ -23,8 +23,10 @@
 
 import { describe, it, expect } from "vitest";
 import { getSummary } from "@/utils/summary";
+import { StationType } from "@/enums/StationType";
 
 const spot = (call, distance, countryCode) => ({
+    type: StationType.SPOT,
     call,
     distance,
     countryCode,
@@ -32,10 +34,11 @@ const spot = (call, distance, countryCode) => ({
 });
 
 const station = (call, distance, countryCode) => ({
+    type: StationType.HEARD,
     call,
     distance,
     countryCode,
-    decode: { location: {} },
+    spot: { senderCall: call },
 });
 
 describe("getSummary", () => {

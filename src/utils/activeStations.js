@@ -24,11 +24,9 @@
 //works out which stations we have heard, and which of them are calling CQ,
 //calling us or being worked right now
 
-import { distanceOnEarth } from "@ham2k/lib-geo-tools";
 import { CQ_EXPIRY_MS } from "@/consts/config";
 import { DecodeKind } from "@/enums/DecodeKind";
 import { StationType } from "@/enums/StationType";
-import Decode from "@/models/Decode";
 
 //messages that end a contact, so aren't calling us
 const SIGN_OFFS = [DecodeKind.RR73, DecodeKind.SEVENTY_THREE];
@@ -44,62 +42,71 @@ export function getWorkingCall(status) {
 }
 
 //a station is kept once for each band it was heard on
-const stationId = ({ call, band }) => `${call}|${band ?? ""}`;
+const stationId = ({ senderCall, band }) => `${senderCall}|${band ?? ""}`;
 
-//the latest decode of each station on each band, newest first. newer and older
-//must be newest first, and everything in newer more recent than older
+//the latest spot of each station on each band, newest first, from the heard
+//spots. newer and older must be newest first, and everything in newer more
+//recent than older
 export function mergeHeard(newer, older, limit) {
     const latest = new Map();
 
-    for (const decode of [...newer, ...older]) {
-        if (!decode.call) continue;
+    for (const spot of [...newer, ...older]) {
+        if (!spot.senderCall) continue;
 
-        const id = stationId(decode);
-        if (!latest.has(id)) latest.set(id, decode);
+        const id = stationId(spot);
+        if (!latest.has(id)) latest.set(id, spot);
         if (latest.size >= limit) break;
     }
 
     return [...latest.values()];
 }
 
-//decodes must be newest first. Returns { type, decode, callingYou, working }
-//for each station heard on each band. band is the one WSJT-X is on: only a
-//station on it can be calling CQ, calling us or being worked. live is false
-//once WSJT-X has gone, when none of them can be
+//the same for reports that don't arrive in order, as from PSK Reporter
+export const mergeLateHeard = (batch, prev, limit) =>
+    mergeHeard(
+        [...batch, ...prev].sort((a, b) => b.date - a.date),
+        [],
+        limit,
+    );
+
+//spots are heard spots, newest first. Returns { type, spot, callingYou,
+//working } for each station heard on each band. band is the one WSJT-X is on:
+//only a station on it can be calling CQ, calling us or being worked. live is
+//false once WSJT-X has gone, when none of them can be. Only a WsjtxSpot has a
+//message, so others are never any of those
 export function getActiveStations(
-    decodes,
+    spots,
     { now = Date.now(), band, myCall, workingCall, live = true } = {},
 ) {
     const seen = new Set();
     const stations = [];
 
-    for (const decode of decodes) {
-        const { call } = decode;
+    for (const spot of spots) {
+        const call = spot.senderCall;
 
         if (!call || call === myCall) continue;
 
         //only the latest thing a station said counts
-        const id = stationId(decode);
+        const id = stationId(spot);
         if (seen.has(id)) continue;
         seen.add(id);
 
-        const onBand = live && (!band || decode.band === band);
-        const recent =
-            onBand && now - decode.receivedAt.getTime() <= CQ_EXPIRY_MS;
+        const onBand = live && (!band || spot.band === band);
+        const recent = onBand && now - spot.date.getTime() <= CQ_EXPIRY_MS;
         const working = onBand && call === workingCall;
 
         stations.push({
             type:
-                recent && decode.kind === DecodeKind.CQ
+                recent && spot.kind === DecodeKind.CQ
                     ? StationType.CQ
                     : StationType.HEARD,
-            decode,
+            spot,
             callingYou:
                 recent &&
                 !working &&
                 Boolean(myCall) &&
-                decode.toCall === myCall &&
-                !SIGN_OFFS.includes(decode.kind),
+                spot.toCall === myCall &&
+                !SIGN_OFFS.includes(spot.kind),
             working,
         });
     }
@@ -107,22 +114,11 @@ export function getActiveStations(
     return stations;
 }
 
-//whether we know where a station is. The middle of its country isn't good
-//enough to put it on the map
-export const isMappable = (decode) =>
-    Boolean(decode.location) && decode.locationSource !== "country";
+//whether we know where a heard station is. The middle of its country isn't
+//good enough to put it on the map
+export const isMappable = (spot) =>
+    Boolean(spot.senderLocation) && spot.locationSource !== "country";
 
 //the stations to show, given the type filter ({ [StationType]: boolean })
 export const getShownStations = (stations, show) =>
     stations.filter((s) => show[s.type]);
-
-//a copy of the decode with its distance measured from home. The decoder uses
-//the grid set in WSJT-X, but the app uses the one in its own settings
-export const withDistanceFrom = (decode, home) =>
-    new Decode({
-        ...decode,
-        distance:
-            home && decode.location
-                ? distanceOnEarth(home, decode.location)
-                : undefined,
-    });

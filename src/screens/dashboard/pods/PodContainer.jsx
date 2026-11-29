@@ -46,7 +46,7 @@ import { PLATFORM } from "@/utils/platform";
 const TILE_WIDTH = 106;
 
 export const PodContainer = () => {
-    const { mostRecentSpot, filteredSpots } = useSpotData();
+    const { mostRecentSpot, filteredSeenSpots } = useSpotData();
     const { settings, setShowPods } = useSettings();
     //phones only get the essentials: no session timer, bands or charts
     const compact = useBreakpoint() === Breakpoint.COMPACT;
@@ -58,7 +58,7 @@ export const PodContainer = () => {
     //Counts the bands of every type, so that changing the type filter doesn't
     //move the pod to another row and shift the page
     const bandCount = new Set(
-        [...bandSpots, ...bandStations.map((s) => s.decode)]
+        [...bandSpots, ...bandStations.map((s) => s.spot)]
             .map((item) => item.band)
             .filter(Boolean),
     ).size;
@@ -135,7 +135,7 @@ export const PodContainer = () => {
                     !compact &&
                     PLATFORM !== Platform.DESKTOP && (
                         <ChartContainer
-                            spots={filteredSpots}
+                            spots={filteredSeenSpots}
                             unitType={settings.unitType}
                         />
                     )}

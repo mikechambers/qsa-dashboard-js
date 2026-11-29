@@ -28,25 +28,24 @@ import {
     getWorkingCall,
     isMappable,
     mergeHeard,
-    withDistanceFrom,
+    mergeLateHeard,
 } from "../activeStations";
 import { CQ_EXPIRY_MS } from "@/consts/config";
 import { DecodeKind } from "@/enums/DecodeKind";
 import { StationType } from "@/enums/StationType";
-import { gridToLocation } from "@/utils/geo";
 
 const NOW = Date.UTC(2026, 0, 1, 12, 0, 0);
 
 const decode = (values) => ({
-    call: "K1ABC",
+    senderCall: "K1ABC",
     kind: DecodeKind.CQ,
     band: "20M",
-    receivedAt: new Date(NOW),
+    date: new Date(NOW),
     ...values,
 });
 
 const calls = (decodes, options) =>
-    getActiveStations(decodes, { now: NOW, ...options }).map((s) => s.decode);
+    getActiveStations(decodes, { now: NOW, ...options }).map((s) => s.spot);
 
 describe("getActiveStations", () => {
     it("returns each station once, using its newest decode", () => {
@@ -59,7 +58,7 @@ describe("getActiveStations", () => {
         const decodes = [
             decode(),
             decode({
-                call: "DL2XYZ",
+                senderCall: "DL2XYZ",
                 kind: DecodeKind.REPORT,
                 toCall: "N1XYZ",
             }),
@@ -72,7 +71,8 @@ describe("getActiveStations", () => {
     });
 
     it("marks stations calling us, until they sign off", () => {
-        const to = (call, kind) => decode({ call, kind, toCall: "W6MSH" });
+        const to = (senderCall, kind) =>
+            decode({ senderCall, kind, toCall: "W6MSH" });
         const decodes = [
             to("DL2XYZ", DecodeKind.GRID),
             to("G4ABC", DecodeKind.SEVENTY_THREE),
@@ -90,7 +90,7 @@ describe("getActiveStations", () => {
         const old = decode({
             toCall: "W6MSH",
             kind: DecodeKind.REPORT,
-            receivedAt: new Date(NOW - CQ_EXPIRY_MS - 1),
+            date: new Date(NOW - CQ_EXPIRY_MS - 1),
         });
         const [station] = getActiveStations([old], {
             now: NOW,
@@ -116,10 +116,10 @@ describe("getActiveStations", () => {
 
     it("shows an old CQ as heard, and keeps it", () => {
         const decodes = [
-            decode({ receivedAt: new Date(NOW - CQ_EXPIRY_MS - 1) }),
+            decode({ date: new Date(NOW - CQ_EXPIRY_MS - 1) }),
             decode({
-                call: "DL2XYZ",
-                receivedAt: new Date(NOW - CQ_EXPIRY_MS),
+                senderCall: "DL2XYZ",
+                date: new Date(NOW - CQ_EXPIRY_MS),
             }),
         ];
         const types = getActiveStations(decodes, { now: NOW }).map(
@@ -133,7 +133,7 @@ describe("getActiveStations", () => {
         const old = decode({
             kind: DecodeKind.GRID,
             toCall: "W6MSH",
-            receivedAt: new Date(NOW - CQ_EXPIRY_MS - 1),
+            date: new Date(NOW - CQ_EXPIRY_MS - 1),
         });
         const [station] = getActiveStations([old], {
             now: NOW,
@@ -180,7 +180,7 @@ describe("getActiveStations", () => {
 describe("mergeHeard", () => {
     it("keeps the latest of each station on each band, up to a limit", () => {
         const older = [decode({ snr: 1 }), decode({ band: "40M" })];
-        const newer = [decode({ snr: 2 }), decode({ call: undefined })];
+        const newer = [decode({ snr: 2 }), decode({ senderCall: undefined })];
 
         expect(mergeHeard(newer, older, 10)).toEqual([newer[0], older[1]]);
         expect(mergeHeard(newer, older, 1)).toEqual([newer[0]]);
@@ -191,9 +191,15 @@ describe("isMappable", () => {
     it("leaves out stations only placed by country", () => {
         const location = {};
 
-        expect(isMappable({ location, locationSource: "message" })).toBe(true);
-        expect(isMappable({ location, locationSource: "history" })).toBe(true);
-        expect(isMappable({ location, locationSource: "country" })).toBe(false);
+        expect(
+            isMappable({ senderLocation: location, locationSource: "message" }),
+        ).toBe(true);
+        expect(
+            isMappable({ senderLocation: location, locationSource: "history" }),
+        ).toBe(true);
+        expect(
+            isMappable({ senderLocation: location, locationSource: "country" }),
+        ).toBe(false);
         expect(isMappable({})).toBe(false);
     });
 });
@@ -243,23 +249,17 @@ describe("getShownStations", () => {
     });
 });
 
-describe("withDistanceFrom", () => {
-    const home = gridToLocation("CM87");
-    const location = gridToLocation("JN18");
-
-    it("measures from home, replacing any distance it had", () => {
-        const result = withDistanceFrom({ location, distance: 1 }, home);
-
-        expect(result.distance).toBeGreaterThan(8000);
-        expect(result.location).toBe(location);
+describe("mergeLateHeard", () => {
+    const report = (senderCall, seconds) => ({
+        senderCall,
+        band: "20M",
+        date: new Date(NOW + seconds * 1000),
     });
 
-    it("has no distance without both ends", () => {
-        expect(withDistanceFrom({ location }, undefined).distance).toBe(
-            undefined,
-        );
-        expect(withDistanceFrom({ distance: 1 }, home).distance).toBe(
-            undefined,
-        );
+    it("keeps the latest of each station, whatever order they arrive in", () => {
+        const prev = [report("K1ABC", 20)];
+        const batch = [report("K1ABC", 10), report("N2DEF", 30)];
+
+        expect(mergeLateHeard(batch, prev, 10)).toEqual([batch[1], prev[0]]);
     });
 });

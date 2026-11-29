@@ -32,14 +32,14 @@ import { getSummary } from "@/utils/summary";
 
 //what the summary shows, used by both the pods and the collapsed bar
 export const useSummaryData = () => {
-    const { filteredSpots, ageTick, spots, filter, activeCallsign } =
+    const { filteredSeenSpots, ageTick, seenSpots, filter, activeCallsign } =
         useSpotData();
 
     //the bands ignore the band filter, so the other bands stay visible
     //(and clickable) while one is selected
     const bandSpots = useMemo(
-        () => filter.with({ band: ALL_CASES }).filter(spots),
-        [filter, spots, ageTick],
+        () => filter.with({ band: ALL_CASES }).filter(seenSpots),
+        [filter, seenSpots, ageTick],
     );
 
     //it counts the types being viewed, the same as the table
@@ -53,7 +53,7 @@ export const useSummaryData = () => {
 
     //the summary is of the same rows as the table
     const summary = getSummary(
-        getTableRows(filteredSpots, stations, show),
+        getTableRows(filteredSeenSpots, stations, show),
         activeCallsign,
     );
 

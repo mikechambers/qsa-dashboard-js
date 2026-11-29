@@ -22,6 +22,8 @@
  */
 
 //what a decoded WSJT-X message is
+
+//todo: DecodeType?
 const DecodeKinds = {
     CQ: "CQ", //CQ K1ABC FN42
     GRID: "GRID", //W6MSH K1ABC FN42

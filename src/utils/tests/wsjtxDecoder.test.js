@@ -66,15 +66,14 @@ describe("createDecoder", () => {
         const d = setup().handle(decode("CQ K1ABC FN42"));
 
         expect(d).toMatchObject({
-            call: "K1ABC",
+            senderCall: "K1ABC",
+            receiverLocation: { grid: "CM87" },
             frequency: 14_075_500,
             band: Band.B20M,
             mode: "FT8",
             locationSource: "message",
         });
-        expect(d.dxcc.countryCode).toBeTruthy();
-        expect(d.distance).toBeGreaterThan(3500);
-        expect(d.distance).toBeLessThan(5000);
+        expect(d.senderDXCC.countryCode).toBeTruthy();
         expect(d.raw.message).toBe("CQ K1ABC FN42");
     });
 
@@ -92,16 +91,15 @@ describe("createDecoder", () => {
         const d = setup().handle(decode("W6MSH DL2XYZ -10"));
 
         expect(d.locationSource).toBe("country");
-        expect(d.location.longitude).toBeGreaterThan(0);
+        expect(d.senderLocation.longitude).toBeGreaterThan(0);
     });
 
     it("copes without status or country data", () => {
         const d = createDecoder().handle(decode("CQ K1ABC"));
 
-        expect(d.call).toBe("K1ABC");
+        expect(d.senderCall).toBe("K1ABC");
         expect(d.band).toBeUndefined();
-        expect(d.location).toBeUndefined();
-        expect(d.distance).toBeUndefined();
+        expect(d.senderLocation).toBeUndefined();
     });
 });
 
@@ -115,7 +113,7 @@ describe("applyStatus", () => {
             status.dialFrequency + early.raw.deltaFrequency,
         );
         expect(filled.band).toBe(Band.B20M);
-        expect(filled.distance).toBeGreaterThan(0);
+        expect(filled.receiverLocation.grid).toBe("CM87");
         expect(filled.id).toBe(early.id);
     });
 

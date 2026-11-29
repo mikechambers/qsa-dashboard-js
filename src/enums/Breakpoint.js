@@ -21,6 +21,7 @@
  * SOFTWARE.
  */
 
+//screensize breakpoints
 export const Breakpoint = Object.freeze({
     COMPACT: "compact",
     REGULAR: "regular",

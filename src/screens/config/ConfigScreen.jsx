@@ -227,8 +227,8 @@ export default function ConfigScreen() {
                                             {...form.getInputProps("callsign")}
                                         />
                                         <TextInput
-                                            label="Location Grid"
-                                            description="Maidenhead locator, 4 or 6 characters"
+                                            label="Current Grid"
+                                            description="Where you are operating from now. Used for the map and distances. 4 or 6 characters."
                                             placeholder="grid"
                                             key={form.key("grid")}
                                             {...form.getInputProps("grid")}

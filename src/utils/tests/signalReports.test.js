@@ -34,12 +34,12 @@ const spot = {
 };
 
 const reply = {
-    call: "K1ABC",
+    senderCall: "K1ABC",
     toCall: "W6MSH",
     band: "20M",
     snr: -2,
     report: -7,
-    receivedAt: at(30),
+    date: at(30),
 };
 
 const query = { call: "K1ABC", band: "20M", myCall: "W6MSH" };

@@ -262,7 +262,7 @@ Click **Update station** to save changes.
 |           SETTING | DESCRIPTION                                                                                       |
 | ----------------: | ------------------------------------------------------------------------------------------------- |
 |      **Callsign** | _(required)_ The callsign whose signal you want to track.                                         |
-| **Location Grid** | Your maidenhead grid (4 or 6 characters). Used for your location on the map, paths and distances. |
+| **Current Grid** | The maidenhead grid you are operating from now (4 or 6 characters). Used for your location on the map, paths and distances. |
 
 ### WSJT-X (desktop app)
 

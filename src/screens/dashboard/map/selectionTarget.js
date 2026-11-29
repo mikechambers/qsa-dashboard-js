@@ -50,12 +50,12 @@ export function getSelectionTarget(key, spot, station) {
     }
 
     if (station) {
-        const signal = getStationSignal(station.type, station.decode.snr);
+        const signal = getStationSignal(station.type, station.spot.snr);
 
         return {
             key,
-            coordinates: getStationMapCoordinates(station.decode),
-            at: station.decode.location.coordinates,
+            coordinates: getStationMapCoordinates(station.spot),
+            at: station.spot.senderLocation.coordinates,
             color: getStationColor(station.type, signal),
             stationType: station.type,
             signal,

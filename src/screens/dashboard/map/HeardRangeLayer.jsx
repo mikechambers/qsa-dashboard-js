@@ -40,7 +40,7 @@ export const HeardRangeLayer = ({ map, ready, location }) => {
     const show = settings.showDistanceOverlay && settings.showMaxDistance;
 
     const furthestKm = useShownStations().reduce(
-        (max, { decode }) => Math.max(max, decode.distance ?? 0),
+        (max, { spot }) => Math.max(max, spot.distance ?? 0),
         0,
     );
 

@@ -43,13 +43,13 @@ export function SelectedSpotProvider({ children }) {
     //fit the path to it
     const [focusRequest, setFocusRequest] = useState(null);
 
-    const { filteredSpots } = useSpotData();
+    const { filteredSeenSpots } = useSpotData();
 
     const sequence = getSpotSequence(selection.key);
     const selectedSpot =
         sequence === undefined
             ? undefined
-            : filteredSpots.find((s) => s.sequence === sequence);
+            : filteredSeenSpots.find((s) => s.sequence === sequence);
 
     //forget a selected spot once a filter hides it (or it is cleared), so it
     //doesn't come back selected when the filter is changed or reset

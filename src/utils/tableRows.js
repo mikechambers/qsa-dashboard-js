@@ -27,8 +27,8 @@ import { StationType, STATION_TYPE_LIST } from "@/enums/StationType";
 import { TableTab } from "@/enums/TableTab";
 import { spotKey, stationKey } from "@/utils/selection";
 
-//a row is the same shape whether it came from a Spot or a Decode, so that
-//what shows one doesn't need to know which:
+//a row is the same shape whether it came from the seen spots or the heard
+//spots, so that what shows one doesn't need to know which:
 //
 //  key, type, call, date
 //  dxcc, countryCode, location (has the grid), distance
@@ -36,7 +36,8 @@ import { spotKey, stationKey } from "@/utils/selection";
 //  snr: of the report this row itself is, which is also in one of
 //  theyHearYou / youHearThem, as { snr, date }
 //
-//spot or decode is the original, for what only one of them can do
+//spot is the original, for what only some can do. type says which list it
+//is from
 
 export const spotRow = (spot) => ({
     key: spotKey(spot.sequence),
@@ -56,22 +57,22 @@ export const spotRow = (spot) => ({
 });
 
 //station is from getActiveStations
-export const stationRow = ({ type, decode }) => ({
-    key: stationKey(decode.call, decode.band),
+export const stationRow = ({ type, spot }) => ({
+    key: stationKey(spot.senderCall, spot.band),
     type,
-    call: decode.call,
-    date: decode.receivedAt,
-    dxcc: decode.dxcc,
-    countryCode: decode.dxcc?.countryCode,
-    location: decode.location,
-    distance: decode.distance,
-    band: decode.band,
+    call: spot.senderCall,
+    date: spot.date,
+    dxcc: spot.senderDXCC,
+    countryCode: spot.senderDXCC?.countryCode,
+    location: spot.senderLocation,
+    distance: spot.distance,
+    band: spot.band,
     //without a band, there is no radio frequency to show
-    frequency: decode.band ? decode.frequency : undefined,
-    mode: decode.mode,
-    snr: decode.snr,
-    youHearThem: { snr: decode.snr, date: decode.receivedAt },
-    decode,
+    frequency: spot.band ? spot.frequency : undefined,
+    mode: spot.mode,
+    snr: spot.snr,
+    youHearThem: { snr: spot.snr, date: spot.date },
+    spot,
 });
 
 //show is the type filter, { [StationType]: boolean }. The rows of the types

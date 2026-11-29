@@ -21,36 +21,34 @@
  * SOFTWARE.
  */
 
-//stations we have heard according to PSK Reporter, for when WSJT-X isn't the
-//source. They are made into Decodes, so the rest of the app shows them the same
-//way
+//helpers for lists of Spots
 
-import { mergeHeard } from "@/utils/activeStations";
-import Decode from "@/models/Decode";
+import { distanceOnEarth } from "@ham2k/lib-geo-tools";
 
-//spot is a report we sent, so the station heard is its sender. There is no
-//message text, so they are never calling CQ, calling us or being worked
-export const decodeFromSpot = (spot) =>
-    new Decode({
-        id: spot.id,
-        date: spot.date,
-        //reports arrive late, so ages are from when we heard them
-        receivedAt: spot.date,
-        call: spot.senderCall,
-        snr: spot.snr,
-        frequency: spot.frequency,
-        band: spot.band,
-        mode: spot.mode,
-        location: spot.senderLocation,
-        locationSource: "spot",
-        dxcc: spot.senderDXCC,
+const measure = (spot, from, to) =>
+    spot.with({
+        distance: from && to ? distanceOnEarth(from, to) : undefined,
     });
 
-//the latest report of each station on each band, newest first. Reports don't
-//arrive in order, so they are sorted first
-export const mergePskHeard = (batch, prev, limit) =>
-    mergeHeard(
-        [...batch, ...prev].sort((a, b) => b.receivedAt - a.receivedAt),
-        [],
-        limit,
-    );
+//copies with their distance measured from home, where we are now. Without a
+//home, from where the report says we were
+export const withSeenDistance = (spot, home) =>
+    measure(spot, home ?? spot.senderLocation, spot.receiverLocation);
+
+export const withHeardDistance = (spot, home) =>
+    measure(spot, home ?? spot.receiverLocation, spot.senderLocation);
+
+//adds a batch to the spots we have, newest first, up to limit. A report we
+//already have is skipped, as one can be delivered twice if it matches both
+//subscriptions
+export function addSeenSpots(batch, prev, limit) {
+    const known = new Set(prev.map((spot) => spot.sequence));
+    const added = batch.filter((spot) => {
+        if (known.has(spot.sequence)) return false;
+        known.add(spot.sequence);
+        return true;
+    });
+
+    //this will fail if a date is ever null
+    return [...added, ...prev].sort((a, b) => b.date - a.date).slice(0, limit);
+}

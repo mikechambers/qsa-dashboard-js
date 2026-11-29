@@ -29,7 +29,7 @@ import { useSpotData } from "@/contexts/SpotDataContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { StationType } from "@/enums/StationType";
 import { useShownStations } from "@/hooks/useStations";
-import { useHeard } from "@/hooks/useHeard";
+import { useHeardSpots } from "@/hooks/useHeardSpots";
 import { getTheyHearYou, getYouHearThem } from "@/utils/signalReports";
 import {
     convertAndFormatDistance,
@@ -74,11 +74,11 @@ const reportNote = (report) => {
 };
 
 //what a station heard by WSJT-X is doing, for the top of its card
-const describeStation = ({ decode, callingYou, working }, myCall) => {
+const describeStation = ({ spot, callingYou, working }, myCall) => {
     if (working) return "Working them";
     if (callingYou) return "Calling you";
-    if (myCall && decode.toCall === myCall) return "To you";
-    if (decode.toCall) return `To ${decode.toCall}`;
+    if (myCall && spot.toCall === myCall) return "To you";
+    if (spot.toCall) return `To ${spot.toCall}`;
 
     //CQs have their own phrase
 };
@@ -102,16 +102,16 @@ const cardProps = (row, unitType) => ({
 //card for a station we have heard
 const HeardStation = ({ station, onUnpin, open, toggle }) => {
     const { settings } = useSettings();
-    const { spots } = useSpotData();
+    const { seenSpots } = useSpotData();
     const { decodes, status } = useWsjtx();
-    const { decode } = station;
+    const { spot } = station;
     const row = stationRow(station);
 
     const theyHearYou = getTheyHearYou({
         call: row.call,
         band: row.band,
         decodes,
-        spots,
+        spots: seenSpots,
         myCall: status?.deCall,
     });
 
@@ -120,7 +120,7 @@ const HeardStation = ({ station, onUnpin, open, toggle }) => {
             {...cardProps(row, settings.unitType)}
             status={describeStation(station, status?.deCall)}
             typeNote={
-                row.type === StationType.CQ ? decode.cqModifier : undefined
+                row.type === StationType.CQ ? spot.cqModifier : undefined
             }
             theyHearYou={theyHearYou}
             youHearThem={row.youHearThem}
@@ -131,8 +131,8 @@ const HeardStation = ({ station, onUnpin, open, toggle }) => {
             action={
                 row.type === StationType.CQ && (
                     <ReplyButton
-                        key={decode.call}
-                        decode={decode}
+                        key={spot.senderCall}
+                        spot={spot}
                         status={status}
                     />
                 )
@@ -148,14 +148,14 @@ const HeardStation = ({ station, onUnpin, open, toggle }) => {
 const SpotStation = ({ spot, onUnpin, open, toggle }) => {
     const { settings } = useSettings();
     const { available } = useWsjtx();
-    const heard = useHeard();
+    const heardSpots = useHeardSpots();
 
     const row = spotRow(spot);
 
     const youHearThem = getYouHearThem({
         call: row.call,
         band: row.band,
-        decodes: heard,
+        decodes: heardSpots,
     });
 
     //without WSJT-X, all we know is what we reported to PSK Reporter

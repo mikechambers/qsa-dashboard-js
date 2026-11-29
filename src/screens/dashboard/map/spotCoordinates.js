@@ -52,6 +52,6 @@ const getMapCoordinates = (call, location, jitterOn) => {
 export const getSpotMapCoordinates = (spot, jitterOn = ADD_SPOT_JITTER) =>
     getMapCoordinates(spot.receiverCall, spot.receiverLocation, jitterOn);
 
-//the same for a station heard by WSJT-X, from its decode
-export const getStationMapCoordinates = (decode, jitterOn = ADD_SPOT_JITTER) =>
-    getMapCoordinates(decode.call, decode.location, jitterOn);
+//the same for a heard station, which is the sender of its spot
+export const getStationMapCoordinates = (spot, jitterOn = ADD_SPOT_JITTER) =>
+    getMapCoordinates(spot.senderCall, spot.senderLocation, jitterOn);

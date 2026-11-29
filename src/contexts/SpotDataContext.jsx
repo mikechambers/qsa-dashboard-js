@@ -37,7 +37,7 @@ import { SpotFilter } from "../models/SpotFilter";
 import {
     AGE_FILTER_REFRESH_MS,
     HEARD_LIMIT,
-    SPOT_BATCH_INTERVAL,
+    SPOT_BATCH_INTERVAL_MS,
     SPOT_LIMIT,
 } from "@/consts/config";
 import { ALL_CASES } from "@/consts";
@@ -47,7 +47,10 @@ import { Mode } from "@/enums/Mode";
 import { gridStore } from "@/utils/gridStore";
 import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
-import { decodeFromSpot, mergePskHeard } from "@/utils/pskHeard";
+import { mergeLateHeard } from "@/utils/activeStations";
+import { addSeenSpots, withSeenDistance } from "@/utils/spots";
+import { gridToLocation } from "@/utils/geo";
+import { isValidMaidenHeadGrid } from "@/utils/radio";
 
 //portable calls have a "." in place of "/" in topics
 const normalizeCall = (c) => c?.toUpperCase().replace(/\./g, "/");
@@ -57,13 +60,31 @@ const SpotDataContext = createContext(null);
 export function SpotDataProvider({ children }) {
     const { settings } = useSettings();
 
-    const [spots, setSpots] = useState(settings.demoMode ? MOCK_SPOTS : []);
+    //every report of someone hearing us, newest first
+    const [reports, setReports] = useState(settings.demoMode ? MOCK_SPOTS : []);
+
+    //where we are now, from the grid the dashboard is showing. Distances are
+    //measured from it
+    const [homeGrid, setHomeGrid] = useState(settings.grid);
+    const home = useMemo(
+        () =>
+            homeGrid && isValidMaidenHeadGrid(homeGrid)
+                ? gridToLocation(homeGrid)
+                : undefined,
+        [homeGrid],
+    );
+
+    const seenSpots = useMemo(
+        () => reports.map((spot) => withSeenDistance(spot, home)),
+        [reports, home],
+    );
 
     const batchRef = useRef([]);
 
-    //stations we have heard according to PSK Reporter, as Decodes, newest
-    //first. Only collected while WSJT-X isn't the source
-    const [pskHeard, setPskHeard] = useState([]);
+    //stations we have heard according to PSK Reporter, newest first: the
+    //latest of each station on each band. Only collected while WSJT-X isn't
+    //the source
+    const [heardSpots, setHeardSpots] = useState([]);
     const heardBatchRef = useRef([]);
     const collectingHeardRef = useRef(false);
     const usePskHeard = PLATFORM !== Platform.DESKTOP || !settings.wsjtxEnabled;
@@ -89,9 +110,9 @@ export function SpotDataProvider({ children }) {
         return () => clearInterval(timer);
     }, [filteringByAge]);
 
-    const filteredSpots = useMemo(
-        () => filter.filter(spots),
-        [filter, spots, ageTick],
+    const filteredSeenSpots = useMemo(
+        () => filter.filter(seenSpots),
+        [filter, seenSpots, ageTick],
     );
 
     const clientRef = useRef(null);
@@ -103,22 +124,22 @@ export function SpotDataProvider({ children }) {
 
     const clearSpots = () => {
         batchRef.current = [];
-        setSpots([]);
+        setReports([]);
         heardBatchRef.current = [];
-        setPskHeard([]);
+        setHeardSpots([]);
     };
 
     const mostRecentSpot = useMemo(() => {
-        return filteredSpots[0];
-    }, [filteredSpots]);
+        return filteredSeenSpots[0];
+    }, [filteredSeenSpots]);
 
     const furthestSpot = useMemo(() => {
         //loop through, check for larger distance on each spot, return largest
-        return filteredSpots.reduce(
+        return filteredSeenSpots.reduce(
             (max, s) => (!max || s.distance > max.distance ? s : max),
             undefined,
         );
-    }, [filteredSpots]);
+    }, [filteredSeenSpots]);
 
     const updateState = () => {
         if (settings.demoMode) return;
@@ -202,7 +223,7 @@ export function SpotDataProvider({ children }) {
                     spot.senderCall,
                     spot.senderLocation?.grid,
                 );
-                heardBatchRef.current.push(decodeFromSpot(spot));
+                heardBatchRef.current.push(spot);
             }
         });
 
@@ -217,8 +238,8 @@ export function SpotDataProvider({ children }) {
             if (heardBatchRef.current.length > 0) {
                 const heardBatch = heardBatchRef.current;
                 heardBatchRef.current = [];
-                setPskHeard((prev) =>
-                    mergePskHeard(heardBatch, prev, HEARD_LIMIT),
+                setHeardSpots((prev) =>
+                    mergeLateHeard(heardBatch, prev, HEARD_LIMIT),
                 );
             }
 
@@ -226,17 +247,8 @@ export function SpotDataProvider({ children }) {
 
             const batch = batchRef.current;
             batchRef.current = [];
-            setSpots((prev) => {
-                //this will fail if a date is ever null
-                const next = [...batch, ...prev].sort(
-                    (a, b) => b.date - a.date,
-                );
-                return next.length > SPOT_LIMIT
-                    ? next.slice(0, SPOT_LIMIT)
-                    : next;
-            });
-            batchRef.current = [];
-        }, SPOT_BATCH_INTERVAL);
+            setReports((prev) => addSeenSpots(batch, prev, SPOT_LIMIT));
+        }, SPOT_BATCH_INTERVAL_MS);
 
         return () => {
             clearInterval(timer);
@@ -268,7 +280,7 @@ export function SpotDataProvider({ children }) {
             prevCallsignRef.current !== callsign
         ) {
             batchRef.current = [];
-            setSpots([]);
+            setReports([]);
         }
         prevCallsignRef.current = callsign;
 
@@ -330,17 +342,19 @@ export function SpotDataProvider({ children }) {
             client.off("connect", subscribe);
             client.unsubscribe(topic);
             heardBatchRef.current = [];
-            setPskHeard([]);
+            setHeardSpots([]);
         };
     }, [activeCallsign, usePskHeard]);
 
     return (
         <SpotDataContext.Provider
             value={{
-                spots,
+                seenSpots,
                 clearSpots,
-                pskHeard,
-                filteredSpots,
+                heardSpots,
+                home,
+                setHomeGrid,
+                filteredSeenSpots,
                 ageTick,
                 filter,
                 setFilter,

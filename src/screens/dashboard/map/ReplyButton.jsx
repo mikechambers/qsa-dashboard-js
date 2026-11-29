@@ -28,7 +28,7 @@ import { sendReply } from "@/utils/wsjtx";
 
 //replies to a station's CQ. This can make the radio transmit, so it is only
 //ever sent from a click. Use a key so each station starts fresh
-export const ReplyButton = ({ decode, status }) => {
+export const ReplyButton = ({ spot, status }) => {
     const [attempt, setAttempt] = useState(); //{ waiting, error }
 
     useEffect(() => {
@@ -43,19 +43,19 @@ export const ReplyButton = ({ decode, status }) => {
 
     //once WSJT-X is calling them the attempt is over, so stopping it there
     //later doesn't show a message about this click
-    if (attempt && status?.txEnabled && status.dxCall === decode.call) {
+    if (attempt && status?.txEnabled && status.dxCall === spot.senderCall) {
         setAttempt(undefined);
     }
 
     const { enabled, label, reason } = getReplyState({
-        call: decode.call,
+        call: spot.senderCall,
         status,
         attempt,
     });
 
     const reply = () => {
         setAttempt({ waiting: true });
-        sendReply(decode).catch((e) => setAttempt({ error: String(e) }));
+        sendReply(spot).catch((e) => setAttempt({ error: String(e) }));
     };
 
     return (

@@ -98,9 +98,14 @@ export class SpotFilter {
 
     //stations is from getActiveStations
     filterStations(stations, now = Date.now()) {
-        return stations.filter(({ decode }) =>
-            this.matches({ ...decode, date: decode.receivedAt }, now),
-        );
+        //listed one by one, as spreading a spot would leave out its date
+        return stations.filter(({ spot }) => {
+            const { senderCall, band, mode, snr, distance, date } = spot;
+            return this.matches(
+                { call: senderCall, band, mode, snr, distance, date },
+                now,
+            );
+        });
     }
 
     filter(spots, now = Date.now()) {

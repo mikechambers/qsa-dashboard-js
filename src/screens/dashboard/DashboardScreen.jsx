@@ -54,7 +54,7 @@ export default function DashboardScreen() {
     let params = useParams();
     let { settings, setShowSpots } = useSettings();
 
-    const { filteredSpots, setActiveCallsign } = useSpotData();
+    const { filteredSeenSpots, setActiveCallsign, setHomeGrid } = useSpotData();
 
     let callsign = params.callsign;
     let grid = params.grid;
@@ -88,6 +88,10 @@ export default function DashboardScreen() {
     useEffect(() => {
         if (callsignIsValid && !usingSettings) setActiveCallsign(callsign);
     }, [callsignIsValid, usingSettings, callsign, setActiveCallsign]);
+
+    useEffect(() => {
+        if (!usingSettings) setHomeGrid(grid);
+    }, [usingSettings, grid, setHomeGrid]);
 
     if (!callsignIsValid) {
         return <Navigate to={SETTINGS_PATH} replace />;
@@ -124,7 +128,10 @@ export default function DashboardScreen() {
                     </div>
 
                     <div className={classes.spotMap}>
-                        <SpotMap location={location} spots={filteredSpots} />
+                        <SpotMap
+                            location={location}
+                            spots={filteredSeenSpots}
+                        />
                     </div>
 
                     <SpotsContainer

@@ -21,14 +21,19 @@
  * SOFTWARE.
  */
 
-import { useSpotData } from "@/contexts/SpotDataContext";
-import { useWsjtx } from "@/contexts/WsjtxContext";
+import Spot from "./Spot";
 
-//the stations we have heard, newest first, before any filters. From WSJT-X if
-//it is turned on, otherwise from PSK Reporter
-export function useHeard() {
-    const { available, heard } = useWsjtx();
-    const { pskHeard } = useSpotData();
-
-    return available ? heard : pskHeard;
-}
+//a station we decoded with WSJT-X: it is the sender and we are the receiver.
+//Anything we couldn't work out is undefined. receptionDate is when we got it,
+//which is what says how fresh it is, and transmissionDate the time WSJT-X
+//stamped on it (a recording played back has the original time).
+//
+//As well as what is on a Spot, it has:
+//  kind (DecodeKind), toCall, cqModifier
+//  report: SNR in the message, for report messages
+//  text: the message as decoded
+//  lowConfidence
+//  raw: the original WSJT-X event, needed to send a Reply
+//  locationSource, of senderLocation: "message", "history" (decoded earlier),
+//  "spot" (from PSK Reporter) or "country" (approximate)
+export default class WsjtxSpot extends Spot {}

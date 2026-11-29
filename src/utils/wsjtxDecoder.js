@@ -22,10 +22,9 @@
  */
 
 //step 2: combine parsed messages with what we already know (WSJT-X status,
-//grids heard earlier, country data) to make Decode objects
+//grids heard earlier, country data) to make WsjtxSpot objects
 
-import { distanceOnEarth } from "@ham2k/lib-geo-tools";
-import Decode from "@/models/Decode";
+import WsjtxSpot from "@/models/WsjtxSpot";
 import Location from "@/models/Location";
 import { Band } from "@/enums/Band";
 import { Mode } from "@/enums/Mode";
@@ -62,15 +61,12 @@ export function applyStatus(decode, status) {
     const frequency = status.dialFrequency + decode.raw.deltaFrequency;
     const home = toLocation(status.deGrid);
 
-    return new Decode({
-        ...decode,
+    return decode.with({
         frequency,
         band: Band.fromFrequency(frequency),
         mode: Mode.fromData(status.mode),
-        distance:
-            home && decode.location
-                ? distanceOnEarth(home, decode.location)
-                : undefined,
+        receiverCall: status.deCall,
+        receiverLocation: home,
     });
 }
 
@@ -89,7 +85,7 @@ export function createDecoder({ grids = createGridStore() } = {}) {
             lookupCallsign = lookup;
         },
 
-        //takes any WSJT-X event. Returns a Decode for decodes, otherwise
+        //takes any WSJT-X event. Returns a WsjtxSpot for decodes, otherwise
         //undefined
         handle(event, now = new Date()) {
             if (event.type === "status") {
@@ -132,12 +128,12 @@ export function createDecoder({ grids = createGridStore() } = {}) {
 
             sequence += 1;
 
-            return new Decode({
-                id: sequence,
-                date: decodeDate(event.time, now),
-                receivedAt: now,
+            return new WsjtxSpot({
+                sequence,
+                transmissionDate: decodeDate(event.time, now),
+                receptionDate: now,
                 kind,
-                call,
+                senderCall: call,
                 toCall: to ?? undefined,
                 cqModifier,
                 report,
@@ -146,13 +142,11 @@ export function createDecoder({ grids = createGridStore() } = {}) {
                 frequency,
                 band: Band.fromFrequency(frequency),
                 mode: Mode.fromData(status?.mode),
-                location,
+                senderLocation: location,
                 locationSource,
-                dxcc: info ? getDXCCEntity(info.dxccCode) : undefined,
-                distance:
-                    home && location
-                        ? distanceOnEarth(home, location)
-                        : undefined,
+                senderDXCC: info ? getDXCCEntity(info.dxccCode) : undefined,
+                receiverCall: status?.deCall,
+                receiverLocation: home,
                 lowConfidence: event.lowConfidence,
                 raw: event,
             });

@@ -29,14 +29,14 @@ const sameBand = (a, b) => !a || !b || a === b;
 //newest decode matching the test. decodes must be newest first
 const find = (decodes, call, band, test = () => true) =>
     decodes.find(
-        (d) => d.call === call && sameBand(d.band, band) && test(d),
+        (d) => d.senderCall === call && sameBand(d.band, band) && test(d),
     );
 
 //how we hear them, from WSJT-X. { snr, date } or undefined
 export function getYouHearThem({ call, band, decodes = [] }) {
     const decode = find(decodes, call, band);
 
-    return decode && { snr: decode.snr, date: decode.receivedAt };
+    return decode && { snr: decode.snr, date: decode.date };
 }
 
 //how they hear us: the newest of a report they sent us over the air, or a PSK
@@ -60,7 +60,7 @@ export function getTheyHearYou({
     if (decode) {
         reports.push({
             snr: decode.report,
-            date: decode.receivedAt,
+            date: decode.date,
             source: "message",
         });
     }

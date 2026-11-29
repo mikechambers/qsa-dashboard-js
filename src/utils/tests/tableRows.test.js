@@ -42,7 +42,12 @@ const spot = (sequence, call, seconds) => ({
 
 const station = (type, call, seconds) => ({
     type,
-    decode: { call, receivedAt: at(seconds), band: "20M", frequency: 1 },
+    spot: {
+        senderCall: call,
+        date: at(seconds),
+        band: "20M",
+        frequency: 1,
+    },
 });
 
 const show = (spots, heard, cq) => ({
@@ -97,11 +102,11 @@ describe("getTableRows", () => {
             [
                 {
                     type: StationType.HEARD,
-                    decode: {
-                        call: "B",
-                        receivedAt: at(1),
-                        dxcc,
-                        location,
+                    spot: {
+                        senderCall: "B",
+                        date: at(1),
+                        senderDXCC: dxcc,
+                        senderLocation: location,
                         locationSource: "country",
                         snr: -9,
                         mode: "FT8",
@@ -132,7 +137,7 @@ describe("getTableRows", () => {
             [
                 {
                     type: StationType.CQ,
-                    decode: { call: "C", receivedAt: at(1), frequency: 1500 },
+                    spot: { senderCall: "C", date: at(1), frequency: 1500 },
                 },
             ],
             show(true, true, true),

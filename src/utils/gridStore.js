@@ -25,8 +25,6 @@
 //and from PSK Reporter spots. Used to place a station whose latest message had
 //no grid. Kept in memory only
 
-import { distanceOnEarth } from "@ham2k/lib-geo-tools";
-import Decode from "@/models/Decode";
 import { gridToLocation } from "./geo";
 import { isValidMaidenHeadGrid } from "./radio";
 
@@ -78,25 +76,21 @@ export function createGridStore() {
 //the one the app uses
 export const gridStore = createGridStore();
 
-//a copy of the decode placed at the best grid we know: the one in its message,
-//or else one we learned, made more precise if their spots have a longer one.
-//Otherwise the same decode. home is our Location, for the distance
-export function withKnownGrid(decode, grids, home) {
+//a copy of a heard spot with its sender placed at the best grid we know: the
+//one in its message, or else one we learned, made more precise if their spots
+//have a longer one. Otherwise the same spot
+export function withKnownGrid(spot, grids) {
     const known =
-        decode.locationSource === "message"
-            ? { grid: decode.location?.grid, source: "message" }
-            : grids.find(decode.call);
-    if (!known) return decode;
+        spot.locationSource === "message"
+            ? { grid: spot.senderLocation?.grid, source: "message" }
+            : grids.find(spot.senderCall);
+    if (!known) return spot;
 
-    const grid = grids.refine(decode.call, known.grid);
-    if (known.source === "message" && grid === known.grid) return decode;
+    const grid = grids.refine(spot.senderCall, known.grid);
+    if (known.source === "message" && grid === known.grid) return spot;
 
-    const location = gridToLocation(grid);
-
-    return new Decode({
-        ...decode,
-        location,
+    return spot.with({
+        senderLocation: gridToLocation(grid),
         locationSource: known.source,
-        distance: home ? distanceOnEarth(home, location) : undefined,
     });
 }

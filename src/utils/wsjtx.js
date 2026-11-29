@@ -80,7 +80,7 @@ export function sendReply(decode) {
     return invoke("wsjtx_reply", { id, decode: fields });
 }
 
-//like listenToWsjtx, but also turns decodes into Decode objects.
+//like listenToWsjtx, but also turns decodes into WsjtxSpot objects.
 //onMessage is called with (message, decode). decode is only set for decodes
 export function listenToDecodes(onMessage) {
     if (PLATFORM !== Platform.DESKTOP) return () => {};

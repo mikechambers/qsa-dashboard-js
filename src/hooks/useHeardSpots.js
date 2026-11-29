@@ -21,35 +21,14 @@
  * SOFTWARE.
  */
 
-//a station heard by WSJT-X. Unlike a Spot, "call" is the other station and
-//we are the receiver. Anything we couldn't work out is undefined.
-export default class Decode {
-    id;
-    date; //time WSJT-X stamped on it
-    //when we got it. Use this for how fresh a decode is, as playing back a
-    //recording gives decodes with the original time
-    receivedAt;
-    kind; //DecodeKind
-    call; //who transmitted
-    toCall;
-    cqModifier;
-    report; //SNR in the message, for report messages
-    text; //message as decoded
-    snr; //how well we hear them
-    frequency; //Hz
-    band;
-    mode;
-    location;
-    //"message", "history" (decoded earlier), "spot" (from PSK Reporter) or
-    //"country" (approximate)
-    locationSource;
-    dxcc;
-    distance; //km
-    lowConfidence;
-    //the original WSJT-X event, needed to send a Reply later
-    raw;
+import { useSpotData } from "@/contexts/SpotDataContext";
+import { useWsjtx } from "@/contexts/WsjtxContext";
 
-    constructor(values = {}) {
-        Object.assign(this, values);
-    }
+//the heard spots, newest first, before any filters: the latest of each station
+//on each band. From WSJT-X if it is turned on, otherwise from PSK Reporter
+export function useHeardSpots() {
+    const { available, heardSpots: wsjtxSpots } = useWsjtx();
+    const { heardSpots: pskSpots } = useSpotData();
+
+    return available ? wsjtxSpots : pskSpots;
 }

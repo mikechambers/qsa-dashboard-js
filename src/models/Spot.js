@@ -21,18 +21,19 @@
  * SOFTWARE.
  */
 
-import { distanceOnEarth } from "@ham2k/lib-geo-tools";
 import { Band } from "@/enums/Band";
 import { Mode } from "@/enums/Mode";
 import { getDXCCEntity, gridToLocation } from "@/utils/geo";
 import { epochToDate } from "@/utils/date";
 
+//one reception report: sender was heard by receiver. Ours are in two lists,
+//seen spots (we are the sender) and heard spots (we are the receiver)
 export default class Spot {
     sequence;
-    frequency;
+    frequency; //Hz
     mode;
-    snr;
-    receptionDate;
+    snr; //how well the receiver hears the sender
+    receptionDate; //when it was heard
     transmissionDate;
     senderCall;
     senderLocation;
@@ -41,45 +42,19 @@ export default class Spot {
     senderDXCC;
     receiverDXCC;
     band;
+    //km between us and the other station. Added later (see utils/spots), as
+    //it depends on where we are now
     distance;
 
-    constructor({
-        sequence,
-        frequency,
-        mode,
-        snr,
-        receptionDate,
-        transmissionDate,
-        senderCall,
-        senderLocation,
-        receiverCall,
-        receiverLocation,
-        senderDXCC,
-        receiverDXCC,
-        band,
-        distance,
-    } = {}) {
-        //returns in km
-        if (!distance) {
-            distance = distanceOnEarth(senderLocation, receiverLocation);
-        }
+    //subclasses must not declare class fields, as they would be set after
+    //this, wiping what it assigned
+    constructor(values = {}) {
+        Object.assign(this, values);
+    }
 
-        Object.assign(this, {
-            sequence,
-            frequency,
-            mode,
-            snr,
-            receptionDate,
-            transmissionDate,
-            senderCall,
-            senderLocation,
-            receiverCall,
-            receiverLocation,
-            senderDXCC,
-            receiverDXCC,
-            band,
-            distance,
-        });
+    //a changed copy, of the same class
+    with(changes) {
+        return new this.constructor({ ...this, ...changes });
     }
 
     get date() {
@@ -103,8 +78,6 @@ export default class Spot {
 
         const band = Band.fromData(data.b);
         const mode = Mode.fromData(data.md);
-
-        //could do distance here
 
         return new Spot({
             sequence: data.sq,

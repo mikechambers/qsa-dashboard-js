@@ -23,31 +23,29 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { STATION_REFRESH_MS } from "@/consts/config";
-import { useSettings } from "@/contexts/SettingsContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { Band } from "@/enums/Band";
 import { ActiveStationsContext } from "@/hooks/useActiveStations";
-import { useHeard } from "@/hooks/useHeard";
+import { useHeardSpots } from "@/hooks/useHeardSpots";
+import { useSpotData } from "@/contexts/SpotDataContext";
 import {
     getActiveStations,
     getWorkingCall,
     isMappable,
-    withDistanceFrom,
 } from "@/utils/activeStations";
-import { gridToLocation } from "@/utils/geo";
 import { gridStore, withKnownGrid } from "@/utils/gridStore";
-import { isValidMaidenHeadGrid } from "@/utils/radio";
+import { withHeardDistance } from "@/utils/spots";
 
 //works out the stations we have heard, once for everything that shows them.
-//Must be inside SettingsProvider, SpotDataProvider and WsjtxProvider
+//Must be inside SpotDataProvider and WsjtxProvider
 export function ActiveStationsProvider({ children }) {
-    const { settings } = useSettings();
+    const { home } = useSpotData();
     const { connected, status } = useWsjtx();
-    const heard = useHeard();
+    const heardSpots = useHeardSpots();
 
     //recalculate now and then so CQs expire and ages stay current
     const [tick, setTick] = useState(0);
-    const any = heard.length > 0;
+    const any = heardSpots.length > 0;
     useEffect(() => {
         if (!any) return;
 
@@ -66,15 +64,9 @@ export function ActiveStationsProvider({ children }) {
 
     //a new array each tick, so that what uses it rerenders
     const stations = useMemo(() => {
-        //our own grid, from the app's settings, which is where the map puts
-        //home
-        const home = isValidMaidenHeadGrid(settings.grid)
-            ? gridToLocation(settings.grid)
-            : undefined;
-
         //a station we have no grid for isn't shown anywhere, even one calling
         //us or being worked. WSJT-X covers those
-        return getActiveStations(heard, {
+        return getActiveStations(heardSpots, {
             band,
             myCall,
             workingCall,
@@ -82,13 +74,13 @@ export function ActiveStationsProvider({ children }) {
         })
             .map((station) => ({
                 ...station,
-                decode: withDistanceFrom(
-                    withKnownGrid(station.decode, gridStore, home),
+                spot: withHeardDistance(
+                    withKnownGrid(station.spot, gridStore),
                     home,
                 ),
             }))
-            .filter((station) => isMappable(station.decode));
-    }, [heard, tick, connected, band, myCall, workingCall, settings.grid]);
+            .filter((station) => isMappable(station.spot));
+    }, [heardSpots, tick, connected, band, myCall, workingCall, home]);
 
     return (
         <ActiveStationsContext.Provider value={stations}>

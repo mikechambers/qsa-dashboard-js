@@ -21,15 +21,32 @@
  * SOFTWARE.
  */
 
+export const SETTINGS_PATH = "/settings";
+export const ABOUT_PATH = "/about";
+export const DASHBOARD_PATH = "/dashboard";
+export const MIN_SNR = -30;
+export const SETTINGS_NAMESPACE = "qsa.setting";
+
+//whether we add a random offset to spot location to prevent
+//stacking
 export const ADD_SPOT_JITTER = true;
-export const SPOT_BATCH_INTERVAL = 2000;
+
+//how often we push updated spots to ui
+export const SPOT_BATCH_INTERVAL_MS = 2000;
+
 export const SPOT_LIMIT = 3000;
+
 //how many stations heard by WSJT-X are kept, one for each station and band
+//todo: combine with SPOT LIMIT?
 export const HEARD_LIMIT = 3000;
+
+//todo: is this still needed
 //how many of the latest decodes are kept
 export const DECODE_LIMIT = 500;
+
 //after this a CQ is shown as Heard, and a station no longer as calling you
 export const CQ_EXPIRY_MS = 75_000;
+
 //how often to check what has expired or aged out
 export const STATION_REFRESH_MS = 5000;
 export const AGE_FILTER_REFRESH_MS = 5000;
@@ -46,11 +63,6 @@ export const WSJTX_BATCH_MS = 500;
 export const WSJTX_TIMEOUT_MS = 40_000;
 //the choices of the age filter, besides all
 export const AGE_FILTER_MINUTES = [5, 15, 30, 60];
-export const SETTINGS_PATH = "/settings";
-export const ABOUT_PATH = "/about";
-export const DASHBOARD_PATH = "/dashboard";
-export const MIN_SNR = -30;
-export const SETTINGS_NAMESPACE = "qsa.setting";
 
 export const STATUS_ICON_SIZE = 22;
 

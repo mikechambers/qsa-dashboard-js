@@ -66,7 +66,7 @@ export function useShownTypes() {
 //toggle buttons and the table's tabs
 export function useTypeFilter() {
     const { show, setShow } = useShownTypes();
-    const { filteredSpots } = useSpotData();
+    const { filteredSeenSpots } = useSpotData();
     const types = useStationTypes();
 
     const all = (on) => Object.fromEntries(types.map((t) => [t, on]));
@@ -78,6 +78,6 @@ export function useTypeFilter() {
         isFiltered: !types.every((t) => show[t]),
         reset: () => setShow(all(true)),
         //the spots to list and count
-        shownSpots: show[StationType.SPOT] ? filteredSpots : [],
+        shownSpots: show[StationType.SPOT] ? filteredSeenSpots : [],
     };
 }
