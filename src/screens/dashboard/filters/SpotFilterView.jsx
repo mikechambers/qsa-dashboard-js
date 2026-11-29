@@ -62,7 +62,7 @@ const ageValues = [
 
 export const SpotFilterView = () => {
     const { filter, setFilter } = useSpotData();
-    const { shown, total, noun } = useFilterCounts();
+    const { shown, total } = useFilterCounts();
     const types = useTypeFilter();
     const { settings } = useSettings();
     const { setShowFilters } = useAppState();
@@ -121,7 +121,7 @@ export const SpotFilterView = () => {
                         c={isFiltered ? "orange" : "dimmed"}
                         fw={isFiltered ? 600 : undefined}
                     >
-                        {shown} of {total} {noun}
+                        {shown} of {total} spots
                     </Text>
                 </Stack>
 

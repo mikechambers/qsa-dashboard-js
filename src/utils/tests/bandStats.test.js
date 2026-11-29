@@ -22,7 +22,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getBandNoun, getBandStats, pickBands } from "../bandStats";
+import { getBandStats, pickBands } from "../bandStats";
 import { StationType } from "@/enums/StationType";
 
 const row = (band, distance = 0, type = StationType.TX) => ({
@@ -45,14 +45,6 @@ describe("getBandStats", () => {
             ["20M", 2, 300],
             ["10M", 1, 5],
         ]);
-    });
-});
-
-describe("getBandNoun", () => {
-    it("depends on what is counted", () => {
-        expect(getBandNoun({ count: 2, txCount: 2 })).toBe("spots");
-        expect(getBandNoun({ count: 2, txCount: 0 })).toBe("stations");
-        expect(getBandNoun({ count: 2, txCount: 1 })).toBe("entries");
     });
 });
 

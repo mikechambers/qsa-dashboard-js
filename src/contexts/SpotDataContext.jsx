@@ -60,8 +60,8 @@ const SpotDataContext = createContext(null);
 export function SpotDataProvider({ children }) {
     const { settings } = useSettings();
 
-    //every report of someone hearing us, newest first
-    const [reports, setReports] = useState(
+    //every TX spot, newest first, before distances are added (see txSpots)
+    const [rawTxSpots, setRawTxSpots] = useState(
         settings.demoMode ? MOCK_TX_SPOTS : [],
     );
 
@@ -77,15 +77,14 @@ export function SpotDataProvider({ children }) {
     );
 
     const txSpots = useMemo(
-        () => reports.map((spot) => withTxDistance(spot, home)),
-        [reports, home],
+        () => rawTxSpots.map((spot) => withTxDistance(spot, home)),
+        [rawTxSpots, home],
     );
 
-    const batchRef = useRef([]);
+    const txBatchRef = useRef([]);
 
-    //stations we have heard according to PSK Reporter, newest first: the
-    //latest of each station on each band. Only collected while WSJT-X isn't
-    //the source
+    //RX spots from PSK Reporter, newest first: the latest of each station
+    //on each band. Only collected while WSJT-X isn't the source
     const [rxSpots, setRxSpots] = useState(
         settings.demoMode ? MOCK_RX_SPOTS : [],
     );
@@ -127,8 +126,8 @@ export function SpotDataProvider({ children }) {
     const hasCallsign = Boolean(activeCallsign);
 
     const clearSpots = () => {
-        batchRef.current = [];
-        setReports([]);
+        txBatchRef.current = [];
+        setRawTxSpots([]);
         rxBatchRef.current = [];
         setRxSpots([]);
     };
@@ -170,13 +169,13 @@ export function SpotDataProvider({ children }) {
         if (!settings.demoMode) return;
 
         for (const spot of MOCK_TX_SPOTS.toReversed()) {
-            gridStore.addReported(
+            gridStore.addFromSpot(
                 spot.receiverCall,
                 spot.receiverLocation?.grid,
             );
         }
         for (const spot of MOCK_RX_SPOTS.toReversed()) {
-            gridStore.addReported(spot.senderCall, spot.senderLocation?.grid);
+            gridStore.addFromSpot(spot.senderCall, spot.senderLocation?.grid);
         }
     }, [settings.demoMode]);
 
@@ -215,18 +214,17 @@ export function SpotDataProvider({ children }) {
             //one for a callsign we have switched away from can still arrive,
             //and is neither
             const myCall = normalizeCall(prevCallsignRef.current);
-            const sentByUs = normalizeCall(spot.senderCall) === myCall;
-            const heardByUs = normalizeCall(spot.receiverCall) === myCall;
+            const isTx = normalizeCall(spot.senderCall) === myCall;
+            const isRx = normalizeCall(spot.receiverCall) === myCall;
 
-            //someone heard us
-            if (sentByUs) {
-                gridStore.addReported(
+            if (isTx) {
+                gridStore.addFromSpot(
                     spot.receiverCall,
                     spot.receiverLocation?.grid,
                 );
-                batchRef.current.push(spot);
-            } else if (heardByUs && collectingRxRef.current) {
-                gridStore.addReported(
+                txBatchRef.current.push(spot);
+            } else if (isRx && collectingRxRef.current) {
+                gridStore.addFromSpot(
                     spot.senderCall,
                     spot.senderLocation?.grid,
                 );
@@ -248,11 +246,11 @@ export function SpotDataProvider({ children }) {
                 setRxSpots((prev) => mergeLateRx(rxBatch, prev, RX_LIMIT));
             }
 
-            if (batchRef.current.length < 1) return;
+            if (txBatchRef.current.length < 1) return;
 
-            const batch = batchRef.current;
-            batchRef.current = [];
-            setReports((prev) => addTxSpots(batch, prev, TX_LIMIT));
+            const txBatch = txBatchRef.current;
+            txBatchRef.current = [];
+            setRawTxSpots((prev) => addTxSpots(txBatch, prev, TX_LIMIT));
         }, SPOT_BATCH_INTERVAL_MS);
 
         return () => {
@@ -284,8 +282,8 @@ export function SpotDataProvider({ children }) {
             prevCallsignRef.current &&
             prevCallsignRef.current !== callsign
         ) {
-            batchRef.current = [];
-            setReports([]);
+            txBatchRef.current = [];
+            setRawTxSpots([]);
         }
         prevCallsignRef.current = callsign;
 
@@ -317,9 +315,9 @@ export function SpotDataProvider({ children }) {
         };
     }, [activeCallsign]);
 
-    //the reports we have sent, of stations we heard. Must be after the effect
-    //that connects. Everything is forgotten when the callsign changes or WSJT-X
-    //is turned on
+    //subscribes to our RX spots (what we report hearing). Must be after the
+    //effect that connects. Everything is forgotten when the callsign changes
+    //or WSJT-X is turned on
     useEffect(() => {
         const client = clientRef.current;
 

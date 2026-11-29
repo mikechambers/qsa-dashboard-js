@@ -31,7 +31,7 @@ import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { Breakpoint } from "@/enums/Breakpoint";
 import { SUMMARY_BAR_MAX_BANDS } from "@/consts/config";
 import { convertAndFormatDistance } from "@/utils/view";
-import { getBandNoun, getBandStats, pickBands } from "@/utils/bandStats";
+import { getBandStats, pickBands } from "@/utils/bandStats";
 import { SummaryBase } from "./PodBase";
 import { WsjtxPod } from "./WsjtxPod";
 import { FurthestTxPod } from "./FurthestTxPod";
@@ -69,7 +69,7 @@ const Bands = ({ rows, onMore }) => {
                         style={{
                             "--band-color": getBandColorVar(stat.band),
                         }}
-                        title={`${band}: ${stat.count} ${getBandNoun(stat)}, furthest ${furthest.d} ${furthest.unit}`}
+                        title={`${band}: ${stat.count} spots, furthest ${furthest.d} ${furthest.unit}`}
                         onClick={() => toggle(stat.band)}
                     >
                         <span className={classes.dot} />

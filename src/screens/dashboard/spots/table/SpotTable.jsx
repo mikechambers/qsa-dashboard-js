@@ -66,7 +66,7 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
         return [
             "No Spots (RX) yet",
             wsjtx
-                ? "Stations you decode will appear here."
+                ? "Spots will appear here as you hear stations."
                 : "Needs PSK Reporter spotting turned on in your radio software.",
         ];
     }
@@ -76,10 +76,10 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
     if (tab === TableTab.TX) {
         return [
             "No Spots (TX) yet",
-            "Stations that hear you will appear here.",
+            "Spots will appear here as stations hear you.",
         ];
     }
-    return ["No stations yet", "Stations will appear here as they arrive."];
+    return ["No spots yet", "Spots will appear here as they arrive."];
 };
 
 export const SpotTable = ({ onCollapse }) => {
@@ -110,7 +110,7 @@ export const SpotTable = ({ onCollapse }) => {
 
     const onDeleteSpots = () =>
         modals.openConfirmModal({
-            title: "Delete All Stations",
+            title: "Delete All Spots",
             centered: true,
             confirmProps: { color: "red" },
             children: (
@@ -183,7 +183,7 @@ export const SpotTable = ({ onCollapse }) => {
                 justify="space-between"
                 style={{ flex: "none" }}
             >
-                <Title order={3}>Stations</Title>
+                <Title order={3}>Spots</Title>
 
                 <Group>
                     <ActionIcon

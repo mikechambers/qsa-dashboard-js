@@ -29,8 +29,8 @@ import { gridToLocation } from "./geo";
 import { isValidMaidenHeadGrid } from "./radio";
 
 export function createGridStore() {
-    const heard = new Map(); //callsign -> grid they sent
-    const reported = new Map(); //callsign -> grid on their spot
+    const fromMessages = new Map(); //callsign -> grid they sent over the air
+    const fromSpots = new Map(); //callsign -> grid on their PSK Reporter spot
 
     const add = (grids, call, grid) => {
         //spots can have longer grids than we need
@@ -41,15 +41,15 @@ export function createGridStore() {
     };
 
     return {
-        //a grid we decoded
-        addHeard: (call, grid) => add(heard, call, grid),
-        //the grid of a station that spotted us
-        addReported: (call, grid) => add(reported, call, grid),
+        //a grid a station sent in a WSJT-X message
+        addFromMessage: (call, grid) => add(fromMessages, call, grid),
+        //the grid on a PSK Reporter spot (TX or RX)
+        addFromSpot: (call, grid) => add(fromSpots, call, grid),
 
         //the longer grid from their spots, if it is inside this one, as it
         //says more precisely where they are. Otherwise the grid given
         refine(call, grid) {
-            const spotted = reported.get(call?.toUpperCase());
+            const spotted = fromSpots.get(call?.toUpperCase());
             const inside =
                 grid &&
                 spotted?.length > grid.length &&
@@ -63,11 +63,11 @@ export function createGridStore() {
         find(call) {
             const key = call?.toUpperCase();
 
-            if (heard.has(key)) {
-                return { grid: heard.get(key), source: "history" };
+            if (fromMessages.has(key)) {
+                return { grid: fromMessages.get(key), source: "history" };
             }
-            if (reported.has(key)) {
-                return { grid: reported.get(key), source: "spot" };
+            if (fromSpots.has(key)) {
+                return { grid: fromSpots.get(key), source: "spot" };
             }
         },
     };

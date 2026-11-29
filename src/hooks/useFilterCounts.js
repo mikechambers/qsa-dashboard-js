@@ -36,6 +36,5 @@ export function useFilterCounts() {
     return {
         shown: shownTxSpots.length + shownStations.length,
         total: txSpots.length + stations.length,
-        noun: "stations",
     };
 }

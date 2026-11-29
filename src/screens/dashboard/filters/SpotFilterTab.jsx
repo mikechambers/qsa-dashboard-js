@@ -36,7 +36,7 @@ import { useFilterCounts } from "@/hooks/useFilterCounts";
 export const SpotFilterTab = () => {
     const { setShowFilters } = useAppState();
     const { filter } = useSpotData();
-    const { shown, total, noun } = useFilterCounts();
+    const { shown, total } = useFilterCounts();
     const types = useTypeFilter();
 
     const isFiltered = filter.hasFilter() || types.isFiltered;
@@ -61,7 +61,7 @@ export const SpotFilterTab = () => {
                     fw={isFiltered ? 600 : undefined}
                     style={{ fontVariantNumeric: "tabular-nums" }}
                 >
-                    {shown} of {total} {noun}
+                    {shown} of {total} spots
                 </Text>
             </Group>
 

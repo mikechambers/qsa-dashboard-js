@@ -26,7 +26,6 @@ import { timeAgo } from "@/utils/date";
 import { getBandColorVar } from "./useBandFilter";
 import { UnitType } from "@/enums/UnitType";
 import { kilometersToMiles } from "@/utils/geo";
-import { getBandNoun } from "@/utils/bandStats";
 
 import classes from "./BandsPod.module.css";
 
@@ -56,10 +55,9 @@ export const BandTile = ({
     const color = getBandColorVar(stat.band);
     const snr = Math.round(stat.snrTotal / stat.count);
     const furthest = compactDistance(stat.furthest, unitType);
-    //spots are their report of us, and decodes are ours of them, so there is
+    //TX spots are their report of us and RX spots ours of them, so there is
     //no one average for a mix of the two
     const mixed = stat.txCount > 0 && stat.txCount < stat.count;
-    const noun = getBandNoun(stat);
     const average = mixed ? "" : ` avg ${snr} dB,`;
     const ago = timeAgo(new Date(stat.last)).replace(/ ago$/, "");
 
@@ -85,7 +83,7 @@ export const BandTile = ({
                 "--band-color": color,
                 lineHeight: 1.15,
             }}
-            title={`${stat.band.toLowerCase()}: ${stat.count} ${noun}, latest ${ago === "now" ? "now" : `${ago} ago`},${average} furthest ${furthest.text} ${furthest.unit}`}
+            title={`${stat.band.toLowerCase()}: ${stat.count} spots, latest ${ago === "now" ? "now" : `${ago} ago`},${average} furthest ${furthest.text} ${furthest.unit}`}
         >
             <Group gap={4} wrap="nowrap">
                 <Box
@@ -107,7 +105,7 @@ export const BandTile = ({
                     {compactCount(stat.count)}
                 </Text>
                 <Text fz={10} c="dimmed">
-                    {noun}
+                    spots
                 </Text>
             </Group>
             <Text

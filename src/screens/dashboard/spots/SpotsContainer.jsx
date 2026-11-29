@@ -31,7 +31,7 @@ import classes from "../DashboardScreen.module.css";
 
 //the spots table, or a tab to open it when it is collapsed
 export const SpotsContainer = ({ open, onOpenChange }) => {
-    const { shown, noun } = useFilterCounts();
+    const { shown } = useFilterCounts();
 
     if (!open) {
         return (
@@ -63,7 +63,7 @@ export const SpotsContainer = ({ open, onOpenChange }) => {
                         {shown}
                     </Text>
                     <Text size="sm" c="dimmed" className={classes.spotsTabLabel}>
-                        {noun === "stations" ? "Stations" : "Spots"}
+                        Spots
                     </Text>
                 </button>
             </div>

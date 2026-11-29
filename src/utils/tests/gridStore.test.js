@@ -39,14 +39,14 @@ describe("createGridStore", () => {
 
     it("prefers a grid heard over the air to one from a spot", () => {
         const grids = createGridStore();
-        grids.addReported("K1ABC", "EM12ab");
+        grids.addFromSpot("K1ABC", "EM12ab");
         expect(grids.find("k1abc")).toEqual({
             grid: "EM12ab",
             source: "spot",
         });
 
-        grids.addHeard("K1ABC", "FN42");
-        grids.addReported("K1ABC", "DM79");
+        grids.addFromMessage("K1ABC", "FN42");
+        grids.addFromSpot("K1ABC", "DM79");
         expect(grids.find("K1ABC")).toEqual({
             grid: "FN42",
             source: "history",
@@ -55,9 +55,9 @@ describe("createGridStore", () => {
 
     it("trims long grids and ignores bad ones", () => {
         const grids = createGridStore();
-        grids.addReported("A1A", "FN42ab12");
-        grids.addReported("B1B", "nonsense");
-        grids.addReported("C1C", undefined);
+        grids.addFromSpot("A1A", "FN42ab12");
+        grids.addFromSpot("B1B", "nonsense");
+        grids.addFromSpot("C1C", undefined);
 
         expect(grids.find("A1A").grid).toBe("FN42ab");
         expect(grids.find("B1B")).toBeUndefined();
@@ -68,7 +68,7 @@ describe("createGridStore", () => {
 describe("refine", () => {
     it("uses a longer spot grid that is inside the one given", () => {
         const grids = createGridStore();
-        grids.addReported("K1ABC", "FN42ab");
+        grids.addFromSpot("K1ABC", "FN42ab");
 
         expect(grids.refine("k1abc", "FN42")).toBe("FN42ab");
         //somewhere else, such as when portable
@@ -80,7 +80,7 @@ describe("refine", () => {
 describe("withKnownGrid", () => {
     it("makes a grid from a message more precise", () => {
         const grids = createGridStore();
-        grids.addReported("K1ABC", "FN42ab");
+        grids.addFromSpot("K1ABC", "FN42ab");
         const own = new WsjtxSpot({
             senderCall: "K1ABC",
             senderLocation: gridToLocation("FN42"),
@@ -94,7 +94,7 @@ describe("withKnownGrid", () => {
 
     it("places a station in its country", () => {
         const grids = createGridStore();
-        grids.addReported("K1ABC", "FN42");
+        grids.addFromSpot("K1ABC", "FN42");
 
         const d = withKnownGrid(rough, grids);
 
@@ -108,7 +108,7 @@ describe("withKnownGrid", () => {
         const grids = createGridStore();
         expect(withKnownGrid(rough, grids)).toBe(rough);
 
-        grids.addReported("K1ABC", "FN42");
+        grids.addFromSpot("K1ABC", "FN42");
         const own = new WsjtxSpot({
             senderCall: "K1ABC",
             locationSource: "message",

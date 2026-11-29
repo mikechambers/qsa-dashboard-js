@@ -57,13 +57,6 @@ export const getBandStats = (rows) => {
     );
 };
 
-//what a band's count is of. Spots are reports (a station can have several),
-//RX and CQ rows are stations, and a mix of the two is neither
-export const getBandNoun = (stat) => {
-    if (stat.txCount > 0 && stat.txCount < stat.count) return "entries";
-    return stat.txCount ? "spots" : "stations";
-};
-
 //the first max bands, always including the selected one
 export const pickBands = (bands, max, selected) => {
     const shown = bands.slice(0, max);

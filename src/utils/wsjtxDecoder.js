@@ -102,7 +102,7 @@ export function createDecoder({ grids = createGridStore() } = {}) {
                 parseWsjtxMessage(event.message);
             const call = from ?? undefined;
 
-            grids.addHeard(call, grid);
+            grids.addFromMessage(call, grid);
 
             const info = call ? lookupCallsign(call) : undefined;
 
