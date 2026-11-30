@@ -41,12 +41,17 @@ export const SpotPod = ({ row, title, ring, compact, tooltip }) => {
             : {};
 
     const subvalue = row?.call
-        ? [row.call, row.countryCode?.toUpperCase(), `${row.snr} dB`]
+        ? [
+              row.call,
+              row.countryCode?.toUpperCase(),
+              row.snr !== undefined && `${row.snr} dB`,
+          ]
               .filter(Boolean)
               .join(" · ")
         : "";
 
-    const onSpotClick = () => pin(row?.key);
+    //a row without a key (such as a station not on the map) has nothing to select
+    const onSpotClick = row?.key ? () => pin(row.key) : undefined;
 
     //compact leaves most of the subvalue out, so it goes in the tooltip
     const label =

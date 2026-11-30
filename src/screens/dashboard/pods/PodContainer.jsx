@@ -35,6 +35,8 @@ import { FurthestTxPod } from "./FurthestTxPod";
 import { FurthestRxPod } from "./FurthestRxPod";
 import { BandsPod } from "./BandsPod";
 import { WsjtxPod } from "./WsjtxPod";
+import { WorkingPod } from "./WorkingPod";
+import { useWsjtx } from "@/contexts/WsjtxContext";
 import { ChartContainer } from "./charts/ChartContainer";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { Breakpoint } from "@/enums/Breakpoint";
@@ -45,6 +47,7 @@ import { BAND_TILE_GAP, BAND_TILE_WIDTH, POD_WIDTH } from "@/consts/config";
 export const PodContainer = () => {
     const { mostRecentTxSpot, filteredTxSpots } = useSpotData();
     const { settings } = useSettings();
+    const { available: wsjtxAvailable } = useWsjtx();
     const { appState, setShowPods } = useAppState();
     //phones only get the essentials: no session timer, bands or charts
     const compact = useBreakpoint() === Breakpoint.COMPACT;
@@ -92,6 +95,12 @@ export const PodContainer = () => {
                         <Divider orientation="vertical" />
                         <FurthestRxPod row={summary.furthestRx} />
                         <Divider orientation="vertical" />
+                        {wsjtxAvailable && (
+                            <>
+                                <WorkingPod />
+                                <Divider orientation="vertical" />
+                            </>
+                        )}
                         <Tooltip
                             label="Stations that heard you or that you heard"
                             withArrow

@@ -36,6 +36,7 @@ import { PodBase } from "./PodBase";
 import { WsjtxPod } from "./WsjtxPod";
 import { FurthestTxPod } from "./FurthestTxPod";
 import { FurthestRxPod } from "./FurthestRxPod";
+import { WorkingPod } from "./WorkingPod";
 import { ElapsedTimePod } from "./ElapsedTimePod";
 import { getBandColorVar, useBandFilter } from "./useBandFilter";
 import { useSummaryData } from "./useSummaryData";
@@ -114,6 +115,7 @@ export const PodsTab = () => {
             <WsjtxPod compact />
             <FurthestTxPod row={summary.furthestTx} compact />
             <FurthestRxPod row={summary.furthestRx} compact />
+            <WorkingPod compact />
             <Tooltip
                 label="Stations that heard you or that you heard"
                 withArrow
