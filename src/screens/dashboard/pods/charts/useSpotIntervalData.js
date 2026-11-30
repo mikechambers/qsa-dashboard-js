@@ -23,8 +23,9 @@
 
 import { useMemo } from "react";
 import { useTick } from "@/hooks/useTick";
+import { CHART_MINUTES as MINUTES } from "@/consts/config";
+
 const MINUTE = 60 * 1000;
-const MINUTES = 30;
 
 const median = (values) => {
     const a = [...values].sort((x, y) => x - y);

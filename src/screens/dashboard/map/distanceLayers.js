@@ -30,6 +30,9 @@ import {
     RX_LABEL_LAYER,
     RX_RANGE_LAYER,
     EMPTY_FEATURE_COLLECTION,
+    DISTANCE_RING_WIDTH,
+    DISTANCE_RING_DASHES,
+    FURTHEST_RING_WIDTH,
 } from "./config";
 import { MAP_DISTANCE_RING_PALETTE } from "@/consts/config";
 import { addOrderedLayer } from "./layerOrder";
@@ -51,8 +54,8 @@ export function addDistanceLayers(map, displayMode) {
         paint: {
             "line-color": theme.ring,
             "line-opacity": theme.ringOpacity,
-            "line-width": 1.5,
-            "line-dasharray": [2, 2],
+            "line-width": DISTANCE_RING_WIDTH,
+            "line-dasharray": DISTANCE_RING_DASHES,
         },
     });
 
@@ -69,7 +72,7 @@ export function addDistanceLayers(map, displayMode) {
         paint: {
             "line-color": theme.furthestTx,
             "line-opacity": theme.furthestTxOpacity,
-            "line-width": 3,
+            "line-width": FURTHEST_RING_WIDTH,
         },
     });
 
@@ -109,7 +112,7 @@ export function addDistanceLayers(map, displayMode) {
         paint: {
             "line-color": theme.furthestRx,
             "line-opacity": theme.furthestRxOpacity,
-            "line-width": 3,
+            "line-width": FURTHEST_RING_WIDTH,
         },
     });
 

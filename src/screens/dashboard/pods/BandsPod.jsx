@@ -21,7 +21,11 @@
  * SOFTWARE.
  */
 
-import { BANDS_REFRESH_MS } from "@/consts/config";
+import {
+    BAND_TILE_GAP,
+    BAND_TILE_HEIGHT,
+    BANDS_REFRESH_MS,
+} from "@/consts/config";
 import { useEffect, useRef, useState } from "react";
 import { ActionIcon, Box, Group, Text } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
@@ -30,9 +34,6 @@ import { useTick } from "@/hooks/useTick";
 import classes from "./BandsPod.module.css";
 import { BandTile } from "./BandTile";
 import { useBandFilter } from "./useBandFilter";
-
-const TILE_HEIGHT = 72;
-const GAP = 6;
 
 //a row of small tiles, one per band. Scrolls sideways when they don't all
 //fit: no scrollbar, but an arrow at the edge shows there is more, and clicking
@@ -112,9 +113,9 @@ export const BandsPod = ({ rows, tileWidth, unitType }) => {
             <Group
                 ref={scroller}
                 className={classes.scroller}
-                gap={GAP}
+                gap={BAND_TILE_GAP}
                 wrap="nowrap"
-                h={TILE_HEIGHT}
+                h={BAND_TILE_HEIGHT}
                 onScroll={updateMore}
                 style={{ overflowX: "auto", overflowY: "hidden" }}
             >
@@ -129,7 +130,7 @@ export const BandsPod = ({ rows, tileWidth, unitType }) => {
                         key={stat.band}
                         stat={stat}
                         width={tileWidth}
-                        height={TILE_HEIGHT}
+                        height={BAND_TILE_HEIGHT}
                         unitType={unitType}
                         selected={stat.band === selected}
                         onClick={() => toggle(stat.band)}

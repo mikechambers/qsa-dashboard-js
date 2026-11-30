@@ -23,8 +23,14 @@
 
 import { Group, Paper, Text } from "@mantine/core";
 import { useWsjtx } from "@/contexts/WsjtxContext";
-import { RX_SPOT_LINE_COLOR } from "./config";
+import {
+    CALLING_LINE_DASHES,
+    CALLING_LINE_WIDTH,
+    RX_SPOT_LINE_COLOR,
+    WORKING_LINE_WIDTH,
+} from "./config";
 
+//dashes are in multiples of the line width, as on the map, so the key matches
 const LineKey = ({ label, width, dashes }) => (
     <Group gap={4} wrap="nowrap">
         <svg width="24" height="6" aria-hidden="true">
@@ -32,7 +38,7 @@ const LineKey = ({ label, width, dashes }) => (
                 d="M2 3H22"
                 stroke={RX_SPOT_LINE_COLOR}
                 strokeWidth={width}
-                strokeDasharray={dashes}
+                strokeDasharray={dashes?.map((d) => d * width).join(" ")}
                 strokeLinecap="round"
             />
         </svg>
@@ -58,8 +64,12 @@ export const MapLineKey = () => {
             style={{ zIndex: 1 }}
         >
             <Group gap={10} wrap="nowrap">
-                <LineKey label="Calling you" width={2} dashes="2 5" />
-                <LineKey label="Working" width={3} />
+                <LineKey
+                    label="Calling you"
+                    width={CALLING_LINE_WIDTH}
+                    dashes={CALLING_LINE_DASHES}
+                />
+                <LineKey label="Working" width={WORKING_LINE_WIDTH} />
             </Group>
         </Paper>
     );

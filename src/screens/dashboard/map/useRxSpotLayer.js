@@ -24,7 +24,11 @@
 import { useEffect } from "react";
 import greatCircle from "@turf/great-circle";
 import { isCqDx, SpotType } from "@/enums/SpotType";
-import { RX_SPOT_LINE_SOURCE, RX_SPOT_LAYER } from "./config";
+import {
+    GREAT_CIRCLE_POINTS,
+    RX_SPOT_LINE_SOURCE,
+    RX_SPOT_LAYER,
+} from "./config";
 import { getRxSpotMapCoordinates } from "./spotCoordinates";
 import { getRxSpotIconId, getRxSpotSignal } from "./rxSpotIcons";
 
@@ -88,7 +92,7 @@ export function useRxSpotLayer(map, ready, rxSpotStatuses, location) {
                 greatCircle(
                     location.coordinates,
                     getRxSpotMapCoordinates(spot),
-                    { npoints: 64, properties: { working } },
+                    { npoints: GREAT_CIRCLE_POINTS, properties: { working } },
                 ),
             ),
         });

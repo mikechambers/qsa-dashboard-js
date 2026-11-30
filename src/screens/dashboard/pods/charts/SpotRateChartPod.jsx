@@ -31,8 +31,8 @@ import { convertAndFormatDistance } from "@/utils/view";
 import { AreaChart } from "@mantine/charts";
 import { Box, Group, Stack, Text } from "@mantine/core";
 import { PodChartBase } from "./PodChartBase";
+import { CHART_HEIGHT as HEIGHT, CHART_MINUTES } from "@/consts/config";
 
-const HEIGHT = 54;
 const PAD = 3;
 const X_AXIS = 16;
 const AXIS_WIDTH = 22;
@@ -131,7 +131,8 @@ export const SpotRateChartPod = ({ intervals, unitType = UnitType.METRIC }) => {
                         interval: 0,
                         height: X_AXIS,
                         tickMargin: 4,
-                        tickFormatter: (i) => (i === 0 ? "−30 min" : "now"),
+                        tickFormatter: (i) =>
+                            i === 0 ? `−${CHART_MINUTES} min` : "now",
                         padding: { left: SIDE_PAD, right: SIDE_PAD },
                         tick: TICK,
                     }}

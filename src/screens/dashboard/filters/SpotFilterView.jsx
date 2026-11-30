@@ -41,14 +41,20 @@ import { ALL_CASES } from "../../../consts";
 import { Mode } from "../../../enums/Mode";
 import { useSettings } from "../../../contexts/SettingsContext";
 import { useAppState } from "../../../contexts/AppStateContext";
-import { UnitType } from "../../../enums/UnitType";
+import { UnitType } from "@/enums/UnitType";
 import { IconChevronUp } from "@tabler/icons-react";
 import {
     fromDistanceUnit,
     getDistanceUnit,
     toDistanceUnit,
 } from "@/utils/view";
-import { AGE_FILTER_MINUTES, MIN_SNR } from "@/consts/config";
+import {
+    AGE_FILTER_MINUTES,
+    FILTER_DISTANCE_MARKS,
+    FILTER_DISTANCE_STEP,
+    FILTER_SNR_MARKS,
+    MIN_SNR,
+} from "@/consts/config";
 import { useFilterCounts } from "@/hooks/useFilterCounts";
 import { FilterIcon } from "./FilterIcon";
 import { TypeFilter } from "./TypeFilter";
@@ -71,22 +77,13 @@ export const SpotFilterView = () => {
     const { settings } = useSettings();
     const { setShowFilters } = useAppState();
 
-    const distanceValues =
-        settings.unitType === UnitType.METRIC
-            ? [
-                  { value: 0, label: "0" },
-                  { value: 5000, label: "5k" },
-                  { value: 10000, label: "10k" },
-                  { value: 15000, label: "15k" },
-                  { value: 20000, label: "20k" },
-              ]
-            : [
-                  { value: 0, label: "0" },
-                  { value: 3000, label: "3k" },
-                  { value: 6000, label: "6k" },
-                  { value: 9000, label: "9k" },
-                  { value: 12000, label: "12k" },
-              ];
+    const distanceValues = (
+        FILTER_DISTANCE_MARKS[settings.unitType] ??
+        FILTER_DISTANCE_MARKS[UnitType.METRIC]
+    ).map((value) => ({
+        value,
+        label: value ? `${value / 1000}k` : "0",
+    }));
 
     const distanceAbbreviation = getDistanceUnit(settings.unitType);
 
@@ -189,17 +186,14 @@ export const SpotFilterView = () => {
                         <Slider
                             min={MIN_SNR}
                             size="xs"
-                            max={10}
+                            max={FILTER_SNR_MARKS.at(-1)}
                             value={filter.snr}
                             step={1}
                             onChange={(v) => setFilter(filter.with({ snr: v }))}
-                            marks={[
-                                { value: MIN_SNR, label: `${MIN_SNR}` },
-                                { value: -20, label: "-20" },
-                                { value: -10, label: "-10" },
-                                { value: 0, label: "0" },
-                                { value: 10, label: "10" },
-                            ]}
+                            marks={FILTER_SNR_MARKS.map((value) => ({
+                                value,
+                                label: `${value}`,
+                            }))}
                             mb="md"
                         />
                     </Stack>
@@ -213,7 +207,7 @@ export const SpotFilterView = () => {
                             min={0}
                             size="xs"
                             max={distanceValues.at(-1).value}
-                            step={100}
+                            step={FILTER_DISTANCE_STEP}
                             onChange={(v) => setDistanceFilter(v)}
                             label={(v) =>
                                 `${v.toLocaleString()} ${distanceAbbreviation}`

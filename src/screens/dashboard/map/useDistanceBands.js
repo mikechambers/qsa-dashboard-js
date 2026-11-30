@@ -35,6 +35,7 @@ import {
     DISTANCE_RANGE_LAYER,
     FURTHEST_RANGE_LAYER,
     EMPTY_FEATURE_COLLECTION,
+    RING_POINTS,
 } from "./config";
 
 //ring distances to draw depending on user unit setting
@@ -119,7 +120,7 @@ export const labelFeature = (center, km, label, kind) => ({
 
 // One ring as a GeoJSON feature
 export const ringFeature = (center, distance, units, properties = {}) => {
-    const ring = circle(center, distance, { units, steps: 128 });
+    const ring = circle(center, distance, { units, steps: RING_POINTS });
     return {
         type: "Feature",
         geometry: {

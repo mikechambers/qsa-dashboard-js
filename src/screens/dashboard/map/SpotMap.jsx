@@ -35,7 +35,7 @@ import { useShownTypes } from "@/hooks/useTypeFilter";
 import { SNRKey } from "./SNRKey";
 import { MapControls } from "./MapControls";
 
-import { DEFAULT_ZOOM } from "./config";
+import { DEFAULT_ZOOM, HOME_ZOOM } from "./config";
 import { getMapStyle } from "./mapStyle";
 
 import { useMapInstance } from "./useMapInstance";
@@ -151,7 +151,7 @@ export const SpotMap = ({ spots, location }) => {
 
         map.flyTo({
             center: location.coordinates,
-            zoom: 4,
+            zoom: HOME_ZOOM,
         });
     };
 

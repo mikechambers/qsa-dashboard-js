@@ -40,6 +40,8 @@ import {
     RX_LIMIT,
     SPOT_BATCH_INTERVAL_MS,
     TX_LIMIT,
+    MQTT_CLIENT_ID_PREFIX,
+    PSK_REPORTER_MQTT_URL,
 } from "@/consts/config";
 import { ALL_CASES } from "@/consts";
 import { useSettings } from "./SettingsContext";
@@ -176,8 +178,8 @@ export function SpotDataProvider({ children }) {
     useEffect(() => {
         if (!hasCallsign) return;
 
-        const clientId = `qsa-dashboard-w6msh-${crypto.randomUUID()}`;
-        const client = mqtt.connect("wss://mqtt.pskreporter.info:1886", {
+        const clientId = `${MQTT_CLIENT_ID_PREFIX}${crypto.randomUUID()}`;
+        const client = mqtt.connect(PSK_REPORTER_MQTT_URL, {
             clientId: clientId,
         });
 

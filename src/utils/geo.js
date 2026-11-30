@@ -26,6 +26,7 @@ import { gridToLocation as libGridToLocation } from "@ham2k/lib-geo-tools";
 import { DXCC_BY_CODE } from "@ham2k/lib-dxcc-data";
 import { mulberry32Random } from "./math";
 import { normalizeMaidenheadGrid } from "./radio";
+import { JITTER_SPREAD } from "@/consts/config";
 
 //size of grid based on grid length
 const CELL_SIZE = {
@@ -38,7 +39,6 @@ const CELL_SIZE = {
 export const getJitteredCoordinates = (location, jitterSeed) => {
     let [long, lat] = location.coordinates;
 
-    const JITTER_SPREAD = 1.0;
     const rand = mulberry32Random(jitterSeed);
     const [cellLat, cellLon] = CELL_SIZE[location.grid.length] ?? CELL_SIZE[6];
     const cosLat = Math.cos((lat * Math.PI) / 180);

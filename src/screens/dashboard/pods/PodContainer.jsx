@@ -40,10 +40,7 @@ import { useBreakpoint } from "@/hooks/useBreakpoint";
 import { Breakpoint } from "@/enums/Breakpoint";
 import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
-
-//width of a band tile, with room for "stations" after the count, so the tiles
-//don't resize as the type filter changes
-const TILE_WIDTH = 106;
+import { BAND_TILE_GAP, BAND_TILE_WIDTH, POD_WIDTH } from "@/consts/config";
 
 export const PodContainer = () => {
     const { mostRecentTxSpot, filteredTxSpots } = useSpotData();
@@ -55,8 +52,8 @@ export const PodContainer = () => {
     const { bandTxSpots, bandRxSpotStatuses, bandRows, summary } =
         useSummaryData();
 
-    //width the tiles need (the tile, 6px gaps, plus the Paper's padding and
-    //border), capped at 350 so that with many bands they scroll instead.
+    //width the tiles need (the tiles and gaps, plus the Paper's padding and
+    //border), capped at POD_WIDTH so that with many bands they scroll instead.
     //Counts the bands of every type, so that changing the type filter doesn't
     //move the pod to another row and shift the page
     const bandCount = new Set(
@@ -65,8 +62,8 @@ export const PodContainer = () => {
             .filter(Boolean),
     ).size;
     const bandsMinWidth = Math.min(
-        Math.max(bandCount, 1) * (TILE_WIDTH + 6) + 20,
-        350,
+        Math.max(bandCount, 1) * (BAND_TILE_WIDTH + BAND_TILE_GAP) + 20,
+        POD_WIDTH,
     );
 
     const uniqueStationsSubValue = `in ${summary.countryCount} ${summary.countryCount === 1 ? "country" : "countries"}`;
@@ -130,7 +127,7 @@ export const PodContainer = () => {
                 >
                     <BandsPod
                         rows={bandRows}
-                        tileWidth={TILE_WIDTH}
+                        tileWidth={BAND_TILE_WIDTH}
                         unitType={settings.unitType}
                     />
                 </Paper>

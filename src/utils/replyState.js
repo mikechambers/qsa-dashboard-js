@@ -23,9 +23,6 @@
 
 import { getWorkingCall, isCallingCq } from "./rxSpotStatus";
 
-//how long to give WSJT-X to react to a reply
-export const REPLY_WAIT_MS = 4_000;
-
 //what the Reply button should show, from the WSJT-X status. attempt is set
 //after the button is clicked: { waiting, error }
 export function getReplyState({ call, status, attempt }) {

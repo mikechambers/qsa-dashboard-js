@@ -95,4 +95,30 @@ export const DISTANCE_LABEL_FONT =
 
 export const CIRCLE_RADIUS = 6;
 export const CIRCLE_STROKE = 2;
+//the dot where the line to the selected spot ends
+export const CONNECTION_POINT_RADIUS = 4;
 export const DEFAULT_ZOOM = 3;
+//zoom when centering on home
+export const HOME_ZOOM = 4;
+
+//fitting a path from home into view. Extra room on top, so the spot isn't
+//hidden behind the detail card
+export const FIT_PADDING = { top: 200, bottom: 50, left: 60, right: 60 };
+export const FIT_MAX_ZOOM = 6;
+export const FIT_DURATION_MS = 800;
+
+//how many points great circle lines and distance rings are drawn with. More is
+//smoother but slower
+export const GREAT_CIRCLE_POINTS = 64;
+export const RING_POINTS = 128;
+
+//line widths in pixels. Dashes are [dash, gap] in multiples of the line width,
+//as MapLibre uses (MapLineKey draws the key from these too)
+export const CONNECTION_LINE_WIDTH = 2;
+export const CONNECTION_LINE_DASHES = [2, 2];
+export const CALLING_LINE_WIDTH = 2;
+export const CALLING_LINE_DASHES = [1, 3];
+export const WORKING_LINE_WIDTH = 3;
+export const DISTANCE_RING_WIDTH = 1.5;
+export const DISTANCE_RING_DASHES = [2, 2];
+export const FURTHEST_RING_WIDTH = 3;

@@ -34,6 +34,12 @@ import {
     RX_SPOT_CALLING_LINE_LAYER,
     RX_SPOT_WORKING_LINE_LAYER,
     RX_SPOT_LINE_COLOR,
+    CONNECTION_POINT_RADIUS,
+    CONNECTION_LINE_WIDTH,
+    CONNECTION_LINE_DASHES,
+    CALLING_LINE_WIDTH,
+    CALLING_LINE_DASHES,
+    WORKING_LINE_WIDTH,
 } from "./config";
 import { addRxSpotIcons, ICON_PADDING } from "./rxSpotIcons";
 import { addOrderedLayer } from "./layerOrder";
@@ -77,9 +83,9 @@ export function addConnectionLineLayer(map) {
         source: CONNECTION_LINE_LAYER,
         paint: {
             "line-color": LOCATION_COLOR,
-            "line-width": 2,
+            "line-width": CONNECTION_LINE_WIDTH,
             "line-opacity": 1.0,
-            "line-dasharray": [2, 2],
+            "line-dasharray": CONNECTION_LINE_DASHES,
         },
     });
 }
@@ -96,7 +102,7 @@ export function addConnectionPointLayer(map) {
         source: CONNECTION_POINT_LAYER,
         type: "circle",
         paint: {
-            "circle-radius": 4,
+            "circle-radius": CONNECTION_POINT_RADIUS,
             "circle-color": LOCATION_COLOR,
             "circle-stroke-width": 0,
         },
@@ -119,8 +125,8 @@ export function addRxSpotLineLayers(map) {
         layout: { "line-cap": "round" },
         paint: {
             "line-color": RX_SPOT_LINE_COLOR,
-            "line-width": 2,
-            "line-dasharray": [1, 3],
+            "line-width": CALLING_LINE_WIDTH,
+            "line-dasharray": CALLING_LINE_DASHES,
         },
     });
 
@@ -130,7 +136,10 @@ export function addRxSpotLineLayers(map) {
         type: "line",
         filter: ["get", "working"],
         layout: { "line-cap": "round" },
-        paint: { "line-color": RX_SPOT_LINE_COLOR, "line-width": 3 },
+        paint: {
+            "line-color": RX_SPOT_LINE_COLOR,
+            "line-width": WORKING_LINE_WIDTH,
+        },
     });
 }
 

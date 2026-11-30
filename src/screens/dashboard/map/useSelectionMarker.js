@@ -28,6 +28,7 @@ import {
     CONNECTION_LINE_LAYER,
     CONNECTION_POINT_LAYER,
     EMPTY_FEATURE_COLLECTION,
+    GREAT_CIRCLE_POINTS,
 } from "./config";
 import { isMapAlive } from "./mapView";
 import { getRxSpotIconURL } from "./rxSpotIcons";
@@ -100,7 +101,7 @@ export function useSelectionMarker(map, ready, target, location) {
 
         map.getSource(CONNECTION_LINE_LAYER)?.setData(
             greatCircle(location.coordinates, target.coordinates, {
-                npoints: 64,
+                npoints: GREAT_CIRCLE_POINTS,
             }),
         );
 

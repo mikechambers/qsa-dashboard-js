@@ -22,6 +22,7 @@
  */
 
 import { LngLatBounds } from "maplibre-gl";
+import { FIT_DURATION_MS, FIT_MAX_ZOOM, FIT_PADDING } from "./config";
 
 //rough size of the area the popup card covers, at the top right of the map
 const POPUP_AREA = { width: 360, openHeight: 260, closedHeight: 56 };
@@ -63,10 +64,9 @@ export const fitPath = (map, [fromLng, fromLat], [toLng, toLat]) => {
         "(prefers-reduced-motion: reduce)",
     ).matches;
 
-    //extra room on top, so the spot isn't hidden behind the popup
     map.fitBounds(bounds, {
-        padding: { top: 200, bottom: 50, left: 60, right: 60 },
-        maxZoom: 6,
-        duration: reduceMotion ? 0 : 800,
+        padding: FIT_PADDING,
+        maxZoom: FIT_MAX_ZOOM,
+        duration: reduceMotion ? 0 : FIT_DURATION_MS,
     });
 };

@@ -31,8 +31,8 @@ import { convertAndFormatDistance, toDistanceUnit } from "@/utils/view";
 
 import { BarChart } from "@mantine/charts";
 import { Box, Group, Stack, Text } from "@mantine/core";
+import { CHART_HEIGHT as HEIGHT, CHART_MINUTES } from "@/consts/config";
 
-const HEIGHT = 54;
 const PAD = 3;
 const X_AXIS = 16;
 const AXIS_WIDTH = 26;
@@ -146,7 +146,8 @@ export const DistanceSNRChartPod = ({
                         interval: 0,
                         height: X_AXIS,
                         tickMargin: 4,
-                        tickFormatter: (i) => (i === 0 ? "−30 min" : "now"),
+                        tickFormatter: (i) =>
+                            i === 0 ? `−${CHART_MINUTES} min` : "now",
                         padding: { left: SIDE_PAD, right: SIDE_PAD },
                         tick: TICK,
                     }}

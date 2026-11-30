@@ -23,7 +23,8 @@
 
 import { useEffect, useState } from "react";
 import { Button, Stack, Text } from "@mantine/core";
-import { getReplyState, REPLY_WAIT_MS } from "@/utils/replyState";
+import { getReplyState } from "@/utils/replyState";
+import { REPLY_WAIT_MS } from "@/consts/config";
 import { sendReply } from "@/utils/wsjtx";
 
 //replies to a station's CQ. This can make the radio transmit, so it is only
