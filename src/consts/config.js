@@ -23,14 +23,34 @@
 
 import { UnitType } from "@/enums/UnitType";
 
+//----------------------------------------------------------------------------
+// Routes
+//----------------------------------------------------------------------------
+
 export const SETTINGS_PATH = "/settings";
 export const ABOUT_PATH = "/about";
 export const DASHBOARD_PATH = "/dashboard";
-export const MIN_SNR = -30;
+
+//----------------------------------------------------------------------------
+// Storage
+//----------------------------------------------------------------------------
+
+//prefix for everything saved in localStorage
+export const STORAGE_NAMESPACE = "qsa.setting";
+
+//----------------------------------------------------------------------------
+// PSK Reporter
+//----------------------------------------------------------------------------
 
 //PSK Reporter's live feed. Each connection gets a random id after the prefix
 export const PSK_REPORTER_MQTT_URL = "wss://mqtt.pskreporter.info:1886";
 export const MQTT_CLIENT_ID_PREFIX = "qsa-dashboard-w6msh-";
+
+//----------------------------------------------------------------------------
+// Spots
+//----------------------------------------------------------------------------
+
+export const MIN_SNR = -30;
 
 //whether we add a random offset to spot location to prevent
 //stacking
@@ -39,9 +59,7 @@ export const ADD_SPOT_JITTER = true;
 //grid square (1 = anywhere in the square)
 export const JITTER_SPREAD = 1.0;
 
-//how often we push updated spots to ui
-export const SPOT_BATCH_INTERVAL_MS = 2000;
-
+//how many TX spots are kept
 export const TX_LIMIT = 3000;
 
 //how many RX stations are kept, one for each station and band
@@ -55,31 +73,59 @@ export const RX_SPOT_LOG_LIMIT = 500;
 //after this a CQ is shown as RX, and a station no longer as calling you
 export const CQ_EXPIRY_MS = 75_000;
 
-//how often to check what has expired or aged out
-export const RX_STATUS_REFRESH_MS = 5000;
-export const AGE_FILTER_REFRESH_MS = 5000;
-//how often the shared clock ticks, which keeps the ages in the table current
-export const SECOND_TICK_MS = 1000;
-//how often the times in the band tiles are redrawn
-export const BANDS_REFRESH_MS = 15_000;
-//how often the grey line is redrawn, so it stays in the right place
-export const TWILIGHT_REFRESH_MS = 60_000;
-//WSJT-X spots arrive in bursts, so they are added in batches this often
-export const WSJTX_BATCH_MS = 500;
+//----------------------------------------------------------------------------
+// WSJT-X
+//----------------------------------------------------------------------------
+
 //WSJT-X is gone after this long without a message. It sends a heartbeat every
 //15 seconds, so this allows for a couple to go missing
 export const WSJTX_TIMEOUT_MS = 40_000;
 //how long to give WSJT-X to react to a reply
 export const REPLY_WAIT_MS = 4_000;
+
+//----------------------------------------------------------------------------
+// Update intervals: how often things repeat
+//----------------------------------------------------------------------------
+
+//how often we push updated spots to ui
+export const SPOT_BATCH_INTERVAL_MS = 2000;
+//WSJT-X spots arrive in bursts, so they are added in batches this often
+export const WSJTX_BATCH_INTERVAL_MS = 500;
+//how often the shared clock ticks, which keeps the ages in the table current
+export const TICK_INTERVAL_MS = 1000;
+//how often to check what has expired or aged out
+export const RX_STATUS_REFRESH_INTERVAL_MS = 5000;
+export const AGE_FILTER_REFRESH_INTERVAL_MS = 5000;
+//how often the times in the band tiles are redrawn
+export const BANDS_REFRESH_INTERVAL_MS = 15_000;
+//how often the grey line is redrawn, so it stays in the right place
+export const TWILIGHT_REFRESH_INTERVAL_MS = 60_000;
+
+//----------------------------------------------------------------------------
+// Filters
+//----------------------------------------------------------------------------
+
 //the choices of the age filter, besides all
 export const AGE_FILTER_MINUTES = [5, 15, 30, 60];
+
+//filter sliders. SNR in dB, distance in the units being shown
+export const FILTER_SNR_MARKS = [MIN_SNR, -20, -10, 0, 10];
+export const FILTER_DISTANCE_MARKS = {
+    [UnitType.METRIC]: [0, 5000, 10000, 15000, 20000],
+    [UnitType.IMPERIAL]: [0, 3000, 6000, 9000, 12000],
+};
+export const FILTER_DISTANCE_STEP = 100;
+
+//----------------------------------------------------------------------------
+// Dashboard layout
+//----------------------------------------------------------------------------
 
 export const STATUS_ICON_SIZE = 22;
 
 //most bands listed in the collapsed summary bar. The rest are counted in "+N"
 export const SUMMARY_BAR_MAX_BANDS = 4;
 
-//dashboard layout. The band tiles and each chart fit in a pod this wide
+//the band tiles and each chart fit in a pod this wide
 export const POD_WIDTH = 350;
 //band tiles. Wide enough for "stations" after the count, so they don't resize
 //as the type filter changes
@@ -90,14 +136,11 @@ export const BAND_TILE_GAP = 6;
 export const CHART_HEIGHT = 54;
 export const CHART_MINUTES = 30;
 
-//filter sliders. SNR in dB, distance in the units being shown
-export const FILTER_SNR_MARKS = [MIN_SNR, -20, -10, 0, 10];
-export const FILTER_DISTANCE_MARKS = {
-    [UnitType.METRIC]: [0, 5000, 10000, 15000, 20000],
-    [UnitType.IMPERIAL]: [0, 3000, 6000, 9000, 12000],
-};
-export const FILTER_DISTANCE_STEP = 100;
+//----------------------------------------------------------------------------
+// Colors
+//----------------------------------------------------------------------------
 
+//distance rings on the map, for each DisplayMode
 export const MAP_DISTANCE_RING_PALETTE = {
     LIGHT: {
         ring: "#495057",
@@ -118,6 +161,3 @@ export const MAP_DISTANCE_RING_PALETTE = {
         label: "#f1f3f5",
     },
 };
-
-//prefix for everything saved in localStorage
-export const STORAGE_NAMESPACE = "qsa.setting";

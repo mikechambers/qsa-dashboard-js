@@ -23,14 +23,14 @@
 
 import { useEffect } from "react";
 import { useTick } from "@/hooks/useTick";
-import { TWILIGHT_REFRESH_MS } from "@/consts/config";
+import { TWILIGHT_REFRESH_INTERVAL_MS } from "@/consts/config";
 import { updateGreyline, clearGreyline } from "./greylineLayers";
 
 //hook for drawing / updating grayline overlays
 export function useGreyline(map, ready, settings) {
     //changes once a minute, to redraw it so it stays in the right place
     const minute = useTick(
-        TWILIGHT_REFRESH_MS,
+        TWILIGHT_REFRESH_INTERVAL_MS,
         Boolean(map && ready && settings.showGreyline),
     );
 

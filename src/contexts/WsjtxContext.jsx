@@ -42,7 +42,7 @@ import { applyStatus } from "@/utils/wsjtxSpots";
 import {
     RX_SPOT_LOG_LIMIT,
     RX_LIMIT,
-    WSJTX_BATCH_MS,
+    WSJTX_BATCH_INTERVAL_MS,
     WSJTX_TIMEOUT_MS,
 } from "@/consts/config";
 import { mergeRx } from "@/utils/rxSpotStatus";
@@ -167,7 +167,7 @@ export function WsjtxProvider({ children }) {
                 );
                 setRxSpots((prev) => mergeRx(batch, prev, RX_LIMIT));
             }
-        }, WSJTX_BATCH_MS);
+        }, WSJTX_BATCH_INTERVAL_MS);
 
         return () => {
             clearInterval(timer);

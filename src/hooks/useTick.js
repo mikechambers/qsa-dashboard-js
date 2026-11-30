@@ -27,7 +27,7 @@
 //and only rerender at that rate
 
 import { useSyncExternalStore } from "react";
-import { SECOND_TICK_MS } from "@/consts/config";
+import { TICK_INTERVAL_MS } from "@/consts/config";
 
 const listeners = new Set();
 let timer;
@@ -42,7 +42,7 @@ const schedule = () => {
             listeners.forEach((l) => l());
             schedule();
         },
-        SECOND_TICK_MS - (Date.now() % SECOND_TICK_MS),
+        TICK_INTERVAL_MS - (Date.now() % TICK_INTERVAL_MS),
     );
 };
 
@@ -72,7 +72,7 @@ export const getTick = (every) => Math.floor(getNow() / every) * every;
 
 //the current time in ms, rounded down to a multiple of every. The caller
 //rerenders when it changes. With enabled false it doesn't tick, and returns 0
-export function useTick(every = SECOND_TICK_MS, enabled = true) {
+export function useTick(every = TICK_INTERVAL_MS, enabled = true) {
     return useSyncExternalStore(enabled ? subscribe : noSubscribe, () =>
         enabled ? getTick(every) : 0,
     );

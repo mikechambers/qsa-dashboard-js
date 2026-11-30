@@ -22,7 +22,7 @@
  */
 
 import { createContext, useContext, useMemo } from "react";
-import { RX_STATUS_REFRESH_MS } from "@/consts/config";
+import { RX_STATUS_REFRESH_INTERVAL_MS } from "@/consts/config";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { Band } from "@/enums/Band";
 import { useRxSpots } from "@/hooks/useRxSpots";
@@ -46,7 +46,7 @@ export function RxSpotStatusProvider({ children }) {
     const rxSpots = useRxSpots();
 
     //recalculate now and then so CQs expire and ages stay current
-    const tick = useTick(RX_STATUS_REFRESH_MS, rxSpots.length > 0);
+    const tick = useTick(RX_STATUS_REFRESH_INTERVAL_MS, rxSpots.length > 0);
 
     const band = status ? Band.fromFrequency(status.dialFrequency) : undefined;
     const myCall = status?.deCall;

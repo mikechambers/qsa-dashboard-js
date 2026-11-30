@@ -36,7 +36,7 @@ import { ConnectionStatus } from "../enums/ConnectionStatus";
 import Spot from "../models/Spot";
 import { SpotFilter } from "../models/SpotFilter";
 import {
-    AGE_FILTER_REFRESH_MS,
+    AGE_FILTER_REFRESH_INTERVAL_MS,
     RX_LIMIT,
     SPOT_BATCH_INTERVAL_MS,
     TX_LIMIT,
@@ -105,7 +105,10 @@ export function SpotDataProvider({ children }) {
     const [filter, setFilter] = useState(new SpotFilter());
 
     //changes now and then while filtering by age, as spots age out
-    const ageTick = useTick(AGE_FILTER_REFRESH_MS, filter.age !== ALL_CASES);
+    const ageTick = useTick(
+        AGE_FILTER_REFRESH_INTERVAL_MS,
+        filter.age !== ALL_CASES,
+    );
 
     const filteredTxSpots = useMemo(
         () => filter.filterTx(txSpots),

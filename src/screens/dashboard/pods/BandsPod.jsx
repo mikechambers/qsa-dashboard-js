@@ -24,7 +24,7 @@
 import {
     BAND_TILE_GAP,
     BAND_TILE_HEIGHT,
-    BANDS_REFRESH_MS,
+    BANDS_REFRESH_INTERVAL_MS,
 } from "@/consts/config";
 import { useEffect, useRef, useState } from "react";
 import { ActionIcon, Box, Group, Text } from "@mantine/core";
@@ -43,7 +43,7 @@ export const BandsPod = ({ rows, tileWidth, unitType }) => {
     const { selected, toggle } = useBandFilter();
 
     //times in the tiles are relative, so redraw every so often
-    useTick(BANDS_REFRESH_MS);
+    useTick(BANDS_REFRESH_INTERVAL_MS);
 
     //not memoized: rows is a new array each render, as stations expire with time
     const bands = getBandStats(rows);
