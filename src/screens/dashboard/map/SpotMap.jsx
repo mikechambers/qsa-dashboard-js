@@ -209,15 +209,7 @@ export const SpotMap = ({ spots, location }) => {
             <RxRangeLayer map={map} ready={layersReady} location={location} />
             <SelectionLayer map={map} ready={layersReady} location={location} />
 
-            <SNRKey
-                selectedSpot={selectedSpot}
-                style={{
-                    position: "absolute",
-                    top: 10,
-                    left: 10,
-                    zIndex: 1,
-                }}
-            />
+            <SNRKey selectedSpot={selectedSpot} />
         </div>
     );
 };
