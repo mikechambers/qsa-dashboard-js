@@ -50,16 +50,8 @@ import { fitPath } from "./mapView";
 import { getSpotSequence } from "@/utils/selection";
 import { MapLineKey } from "./MapLineKey";
 
-import { addGreylineLayers } from "./greylineLayers";
+import { addMapLayers } from "./mapLayers";
 import { useGreyline } from "./useGreyline";
-
-import {
-    addConnectionLineLayer,
-    addConnectionPointLayer,
-    addRxSpotLayer,
-    addRxSpotLineLayers,
-    addSpotLayer,
-} from "./spotLayers";
 
 import { useSelectedSpot } from "../../../contexts/SelectedSpotContext";
 import { useDistanceBands } from "./useDistanceBands";
@@ -95,50 +87,41 @@ export const SpotMap = ({ spots, location }) => {
         zoom: DEFAULT_ZOOM,
     });
 
-    //set once the layers are added. Components that fill them in have to wait
-    //for this, as their effects run before ours
+    //set once the layers are added. Everything that fills them in waits for
+    //this, as child components' effects run before ours
     const [layersReady, setLayersReady] = useState(false);
 
     //setup home marker
     useHomeMarker(map, location);
 
-    //initialize all the layers once the map has loaded
+    //add all the layers once the map has loaded
     useEffect(() => {
         if (!ready) return;
 
-        //todo: could just pass in ready to these also, or dont pass into
-        //use greyLine and the calls below
-        addGreylineLayers(map, settings);
-        addRxSpotLineLayers(map);
-        addSpotLayer(map);
-        addConnectionLineLayer(map);
-        addConnectionPointLayer(map);
-        addRxSpotLayer(map);
+        addMapLayers(map, settings.displayMode);
         setLayersReady(true);
 
         return () => setLayersReady(false);
     }, [ready]);
 
-    //todo: refactor others to combine initialization
     useDistanceBands(
         map,
-        ready,
+        layersReady,
         location,
         txShown ? furthestTxSpot?.distance : undefined,
-        settings.displayMode,
         settings.unitType,
         settings.showDistanceOverlay && settings.showDistanceRings,
         settings.showDistanceOverlay && settings.showMaxDistance,
     );
 
     //draw items
-    useGreyline(map, ready, settings);
-    useSpotLayer(map, ready, spots);
-    useMapPointer(map, ready, hover, pin);
+    useGreyline(map, layersReady, settings);
+    useSpotLayer(map, layersReady, spots);
+    useMapPointer(map, layersReady, hover, pin);
 
     //the Spot toggle and type filter
     useEffect(() => {
-        if (!map || !ready) return;
+        if (!map || !layersReady) return;
 
         map.setLayoutProperty(
             SPOT_LAYER,
@@ -149,7 +132,7 @@ export const SpotMap = ({ spots, location }) => {
         if (!txShown && getSpotSequence(selectedKey) !== undefined) {
             pin(undefined);
         }
-    }, [map, ready, txShown, pin]);
+    }, [map, layersReady, txShown, pin]);
 
     //when something is clicked in the table, fit the path from home to it so
     //it (and its popup) is always in view, even if far away.

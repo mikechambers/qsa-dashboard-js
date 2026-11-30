@@ -36,6 +36,7 @@ import {
     RX_SPOT_LINE_COLOR,
 } from "./config";
 import { addRxSpotIcons, ICON_PADDING } from "./rxSpotIcons";
+import { addOrderedLayer } from "./layerOrder";
 
 //adds the layers to draw the spot graphics on
 //doesn't draw to them yet.
@@ -46,7 +47,7 @@ export function addSpotLayer(map) {
         promoteId: "spotId",
     });
 
-    map.addLayer({
+    addOrderedLayer(map, {
         id: SPOT_LAYER,
         source: SPOT_LAYER,
         type: "circle",
@@ -69,7 +70,7 @@ export function addConnectionLineLayer(map) {
     });
 
     //the layer we draw the line into. empty until something is selected.
-    map.addLayer({
+    addOrderedLayer(map, {
         id: CONNECTION_LINE_LAYER,
         type: "line",
         layout: { "line-cap": "round" },
@@ -90,7 +91,7 @@ export function addConnectionPointLayer(map) {
         data: EMPTY_FEATURE_COLLECTION,
     });
 
-    map.addLayer({
+    addOrderedLayer(map, {
         id: CONNECTION_POINT_LAYER,
         source: CONNECTION_POINT_LAYER,
         type: "circle",
@@ -102,8 +103,7 @@ export function addConnectionPointLayer(map) {
     });
 }
 
-//adds the lines from home to stations calling us or being worked. Added before
-//the spots, so they are drawn underneath
+//adds the lines from home to stations calling us or being worked
 export function addRxSpotLineLayers(map) {
     map.addSource(RX_SPOT_LINE_SOURCE, {
         type: "geojson",
@@ -111,7 +111,7 @@ export function addRxSpotLineLayers(map) {
     });
 
     //dashes can't vary by feature, so there is a layer for each kind of line
-    map.addLayer({
+    addOrderedLayer(map, {
         id: RX_SPOT_CALLING_LINE_LAYER,
         source: RX_SPOT_LINE_SOURCE,
         type: "line",
@@ -124,7 +124,7 @@ export function addRxSpotLineLayers(map) {
         },
     });
 
-    map.addLayer({
+    addOrderedLayer(map, {
         id: RX_SPOT_WORKING_LINE_LAYER,
         source: RX_SPOT_LINE_SOURCE,
         type: "line",
@@ -143,7 +143,7 @@ export function addRxSpotLayer(map) {
         data: EMPTY_FEATURE_COLLECTION,
     });
 
-    map.addLayer({
+    addOrderedLayer(map, {
         id: RX_SPOT_LAYER,
         source: RX_SPOT_LAYER,
         type: "symbol",

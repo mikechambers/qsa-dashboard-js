@@ -53,6 +53,31 @@ export const DAY_LAYER = "DAY_LAYER";
 export const NIGHT_LAYER = "NIGHT_LAYER";
 export const TWILIGHT_LINES_LAYER = "TWILIGHT_LINES_LAYER";
 
+//the order the layers are drawn in, bottom first. Layers are put in this order
+//whatever order they are added in (see addOrderedLayer)
+export const LAYER_ORDER = [
+    //grey line
+    DAY_LAYER,
+    NIGHT_LAYER,
+    TWILIGHT_LINES_LAYER,
+    //lines from home to stations calling us or being worked
+    RX_SPOT_CALLING_LINE_LAYER,
+    RX_SPOT_WORKING_LINE_LAYER,
+    //distance rings and their labels
+    DISTANCE_RANGE_LAYER,
+    FURTHEST_RANGE_LAYER,
+    DISTANCE_LABEL_LAYER,
+    RX_RANGE_LAYER,
+    RX_LABEL_LAYER,
+    //TX spots
+    SPOT_LAYER,
+    //line and end point to the selected spot
+    CONNECTION_LINE_LAYER,
+    CONNECTION_POINT_LAYER,
+    //RX spot pins, on top of everything
+    RX_SPOT_LAYER,
+];
+
 export const LOCATION_COLOR = "#1c7ed6";
 //color of the lines from home to stations calling us or being worked
 export const RX_SPOT_LINE_COLOR = "#c2255c";

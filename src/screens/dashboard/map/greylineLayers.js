@@ -34,6 +34,7 @@ import {
     NIGHT_LAYER,
     TWILIGHT_LINES_LAYER,
 } from "./config";
+import { addOrderedLayer } from "./layerOrder";
 
 //settings on how to draw grey line shapes. One for night and one for day.
 //and settings for light / dark modes.
@@ -71,12 +72,12 @@ const TWILIGHT_PALETTE = {
 
 //a MapLibre expression picking a value for each line by its elevation.
 //values is { [ElevationValue name]: value }. The features only have the
-//elevation in degrees, so match on that
+//elevation in degrees, so compare with that. "case" rather than "match", as
+//match only works with whole numbers, and the horizon is -0.83
 const byElevation = (values, fallback) => [
-    "match",
-    ["get", "elevation"],
+    "case",
     ...Object.entries(values).flatMap(([name, value]) => [
-        ElevationValue.getValue(name),
+        ["==", ["get", "elevation"], ElevationValue.getValue(name)],
         value,
     ]),
     fallback,
@@ -84,9 +85,9 @@ const byElevation = (values, fallback) => [
 
 //this function initializes layers need to draw greylines graphics
 //they don't actually draw it, just set up the layers
-export function addGreylineLayers(map, settings) {
+export function addGreylineLayers(map, displayMode) {
     const theme =
-        settings.displayMode === DisplayMode.DARK
+        displayMode === DisplayMode.DARK
             ? TWILIGHT_PALETTE.dark
             : TWILIGHT_PALETTE.light;
 
@@ -96,7 +97,7 @@ export function addGreylineLayers(map, settings) {
         data: EMPTY_FEATURE_COLLECTION,
     });
 
-    map.addLayer({
+    addOrderedLayer(map, {
         id: DAY_LAYER,
         type: "fill",
         source: DAY_LAYER,
@@ -112,7 +113,7 @@ export function addGreylineLayers(map, settings) {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
     });
-    map.addLayer({
+    addOrderedLayer(map, {
         id: NIGHT_LAYER,
         type: "fill",
         source: NIGHT_LAYER,
@@ -130,7 +131,7 @@ export function addGreylineLayers(map, settings) {
         type: "geojson",
         data: EMPTY_FEATURE_COLLECTION,
     });
-    map.addLayer({
+    addOrderedLayer(map, {
         id: TWILIGHT_LINES_LAYER,
         type: "line",
         source: TWILIGHT_LINES_LAYER,

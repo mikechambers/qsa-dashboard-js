@@ -31,17 +31,11 @@ import {
     getDistanceUnit,
 } from "@/utils/view";
 import {
-    DISTANCE_LABEL_FONT,
     DISTANCE_LABEL_LAYER,
-    DISTANCE_LABEL_SIZE,
     DISTANCE_RANGE_LAYER,
     FURTHEST_RANGE_LAYER,
-    RX_LABEL_LAYER,
-    RX_RANGE_LAYER,
     EMPTY_FEATURE_COLLECTION,
-    SPOT_LAYER,
 } from "./config";
-import { MAP_DISTANCE_RING_PALETTE } from "@/consts/config";
 
 //ring distances to draw depending on user unit setting
 const RING_DISTANCES = {
@@ -123,10 +117,6 @@ export const labelFeature = (center, km, label, kind) => ({
     properties: { label, kind },
 });
 
-const labelPaint = (theme) => ({
-    "text-color": theme.label,
-});
-
 // One ring as a GeoJSON feature
 export const ringFeature = (center, distance, units, properties = {}) => {
     const ring = circle(center, distance, { units, steps: 128 });
@@ -142,159 +132,18 @@ export const ringFeature = (center, distance, units, properties = {}) => {
     };
 };
 
-const paletteFor = (displayMode) => {
-    return MAP_DISTANCE_RING_PALETTE[displayMode];
-};
-
+//fills in the distance rings and their labels (see addDistanceLayers)
 export const useDistanceBands = (
     map,
     ready,
     location,
     furthestKm,
-    displayMode,
     unitType,
     showRings,
     showMax,
 ) => {
     const distances = RING_DISTANCES[unitType] ?? RING_DISTANCES.METRIC;
     const units = UnitType.getDistanceUnit(unitType, false) ?? "kilometers";
-
-    //set up the layers once the map is ready.
-    useEffect(() => {
-        if (!map || !ready) return;
-
-        const theme = paletteFor(displayMode);
-
-        const beforeId = map.getLayer(SPOT_LAYER) ? SPOT_LAYER : undefined;
-
-        map.addSource(DISTANCE_RANGE_LAYER, {
-            type: "geojson",
-            data: EMPTY_FEATURE_COLLECTION,
-        });
-
-        map.addLayer(
-            {
-                id: DISTANCE_RANGE_LAYER,
-                source: DISTANCE_RANGE_LAYER,
-                type: "line",
-                paint: {
-                    "line-color": theme.ring,
-                    "line-opacity": theme.ringOpacity,
-                    "line-width": 1.5,
-                    "line-dasharray": [2, 2],
-                },
-            },
-            beforeId,
-        );
-
-        //ring that always matches the furthest spot
-        map.addSource(FURTHEST_RANGE_LAYER, {
-            type: "geojson",
-            data: EMPTY_FEATURE_COLLECTION,
-        });
-
-        map.addLayer(
-            {
-                id: FURTHEST_RANGE_LAYER,
-                source: FURTHEST_RANGE_LAYER,
-                type: "line",
-                paint: {
-                    "line-color": theme.furthestTx,
-                    "line-opacity": theme.furthestTxOpacity,
-                    "line-width": 3,
-                },
-            },
-            beforeId,
-        );
-
-        //distance labels for rings
-        map.addSource(DISTANCE_LABEL_LAYER, {
-            type: "geojson",
-            data: EMPTY_FEATURE_COLLECTION,
-        });
-
-        map.addLayer(
-            {
-                id: DISTANCE_LABEL_LAYER,
-                source: DISTANCE_LABEL_LAYER,
-                type: "symbol",
-                layout: {
-                    "text-field": ["get", "label"],
-                    "text-font": [DISTANCE_LABEL_FONT],
-                    "text-size": DISTANCE_LABEL_SIZE,
-                    "text-allow-overlap": true,
-                    //furthest label wins if two sit close together
-                    "symbol-sort-key": [
-                        "match",
-                        ["get", "kind"],
-                        "furthest",
-                        0,
-                        1,
-                    ],
-                },
-                paint: {
-                    ...labelPaint(theme),
-                },
-            },
-            beforeId,
-        );
-
-        //ring for the furthest station heard, filled in by RxRangeLayer
-        map.addSource(RX_RANGE_LAYER, {
-            type: "geojson",
-            data: EMPTY_FEATURE_COLLECTION,
-        });
-
-        map.addLayer(
-            {
-                id: RX_RANGE_LAYER,
-                source: RX_RANGE_LAYER,
-                type: "line",
-                paint: {
-                    "line-color": theme.furthestRx,
-                    "line-opacity": theme.furthestRxOpacity,
-                    "line-width": 3,
-                },
-            },
-            beforeId,
-        );
-
-        map.addSource(RX_LABEL_LAYER, {
-            type: "geojson",
-            data: EMPTY_FEATURE_COLLECTION,
-        });
-
-        map.addLayer(
-            {
-                id: RX_LABEL_LAYER,
-                source: RX_LABEL_LAYER,
-                type: "symbol",
-                layout: {
-                    "text-field": ["get", "label"],
-                    "text-font": [DISTANCE_LABEL_FONT],
-                    "text-size": DISTANCE_LABEL_SIZE,
-                    "text-allow-overlap": true,
-                },
-                paint: {
-                    ...labelPaint(theme),
-                },
-            },
-            beforeId,
-        );
-
-        return () => {
-            [
-                RX_LABEL_LAYER,
-                RX_RANGE_LAYER,
-                DISTANCE_LABEL_LAYER,
-                FURTHEST_RANGE_LAYER,
-                DISTANCE_RANGE_LAYER,
-            ].forEach((id) => {
-                if (map.getLayer(id)) map.removeLayer(id);
-                if (map.getSource(id)) map.removeSource(id);
-            });
-        };
-    }, [map, ready]);
 
     // Rebuild the rings whenever the location or unit setting changes
     useEffect(() => {
