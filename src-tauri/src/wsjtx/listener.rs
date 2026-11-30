@@ -179,7 +179,7 @@ pub fn wsjtx_configure(
   }
 
   if !enabled {
-    println!("WSJT-X: not listening (turned off)");
+    log::info!("WSJT-X: not listening (turned off)");
     return Ok(());
   }
 
@@ -189,9 +189,9 @@ pub fn wsjtx_configure(
     .map_err(|_| ListenError::InvalidAddress)?;
 
   *current = Some(start(app, address, port).inspect_err(|e| {
-    eprintln!("WSJT-X: could not listen on {address}:{port}: {e:?}");
+    log::warn!("WSJT-X: could not listen on {address}:{port}: {e:?}");
   })?);
-  println!("WSJT-X: listening on {address}:{port}");
+  log::info!("WSJT-X: listening on {address}:{port}");
 
   Ok(())
 }
@@ -240,7 +240,7 @@ pub fn wsjtx_reply(connection: State<Connection>, id: String, reply: Reply) -> R
     .send_to(&protocol::reply_packet(&id, &reply), address)
     .map_err(|e| e.to_string())?;
 
-  println!("WSJT-X: sent reply to \"{}\"", reply.message);
+  log::info!("WSJT-X: sent reply to \"{}\"", reply.message);
   Ok(())
 }
 
@@ -287,7 +287,7 @@ fn receive(app: AppHandle, socket: UdpSocket, stop: &AtomicBool) {
         continue;
       }
       Err(e) => {
-        eprintln!("WSJT-X: receive error: {e}");
+        log::warn!("WSJT-X: receive error: {e}");
         continue;
       }
     };
@@ -310,7 +310,7 @@ fn receive(app: AppHandle, socket: UdpSocket, stop: &AtomicBool) {
               id,
             };
             if let Err(e) = app.emit(IGNORED_EVENT, ignored) {
-              eprintln!("WSJT-X: could not send event: {e}");
+              log::error!("WSJT-X: could not send event: {e}");
             }
           }
           continue;
@@ -329,7 +329,7 @@ fn receive(app: AppHandle, socket: UdpSocket, stop: &AtomicBool) {
       };
 
       if let Err(e) = app.emit(EVENT, event) {
-        eprintln!("WSJT-X: could not send event: {e}");
+        log::error!("WSJT-X: could not send event: {e}");
       }
     }
   }

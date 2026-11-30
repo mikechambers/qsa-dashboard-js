@@ -27,13 +27,13 @@ pub fn run() {
       wsjtx::listener::wsjtx_configure
     ])
     .setup(|app| {
-      if cfg!(debug_assertions) {
-        app.handle().plugin(
-          tauri_plugin_log::Builder::default()
-            .level(log::LevelFilter::Info)
-            .build(),
-        )?;
-      }
+      // in release builds too, so log:: messages aren't lost. They go to the
+      // terminal and to a file in the app's log folder
+      app.handle().plugin(
+        tauri_plugin_log::Builder::default()
+          .level(log::LevelFilter::Info)
+          .build(),
+      )?;
       menu::setup(app.handle())?;
       Ok(())
     })
