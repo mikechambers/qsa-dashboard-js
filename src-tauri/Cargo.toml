@@ -1,6 +1,8 @@
 [package]
 name = "qsa-dashboard"
-version = "0.85.0"
+# the app version is set in package.json (tauri.conf.json reads it from there).
+# Cargo needs one here, but it isn't used
+version = "0.0.0"
 description = "QSA Dashboard"
 authors = ["Mike Chambers"]
 license = "MIT"

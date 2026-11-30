@@ -343,6 +343,20 @@ There are a couple of tests included (mostly for callsign and grid validation), 
 $ npm test
 ```
 
+### Version number
+
+The version is set in one place, `version` in `package.json`. The desktop app reads it from there (`tauri.conf.json` points to `package.json`), so don't set it anywhere else. The `version` in `src-tauri/Cargo.toml` is a placeholder that Cargo requires, and isn't used.
+
+To release a new version, update it with:
+
+```
+$ npm version 0.86.0
+```
+
+This updates `package.json` and `package-lock.json`, then makes a commit and a `v0.86.0` git tag. Commit any other changes first, as it stops if there are uncommitted changes.
+
+The About page shows the version along with the git build it came from (from `git describe`), for example `0.86.0 (v0.86.0-3-gabc1234)`. The build is the latest tag, the number of commits since it and the commit, with `-dirty` added if there were uncommitted changes.
+
 ### Offline maps (desktop app)
 
 The web version loads its map from [Maptoolkit](https://maptoolkit.org). The desktop app uses map files bundled with it, from [Protomaps](https://protomaps.com), so the map works offline. These files are not checked into git, so you need to sync them locally before you build the desktop app.

@@ -16,7 +16,7 @@ import { Lightbox } from "@mantine/lightbox";
 
 import screenClasses from "../screens.module.css";
 import NavBar from "../nav/NavBar";
-import { APP_VERSION, BUILD_DATE } from "@/consts";
+import { APP_VERSION, BUILD_DATE, GIT_VERSION } from "@/consts";
 import SCREENSHOT_EXPANDED from "@/assets/screenshot-expanded.png";
 import SCREENSHOT_EXPANDED_THUMB from "@/assets/screenshot-expanded-thumb.webp";
 import SCREENSHOT_DARK from "@/assets/screenshot-dark.png";
@@ -312,7 +312,7 @@ export const AboutScreen = () => {
                 </Section>
 
                 <Text size="xs" c="dimmed" ta="center" ff="monospace">
-                    {APP_VERSION} · {BUILD_DATE}
+                    v{APP_VERSION} ({GIT_VERSION}) · {BUILD_DATE}
                 </Text>
             </Stack>
         </div>
