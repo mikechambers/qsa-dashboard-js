@@ -12,6 +12,6 @@
             "warn",
             { "allowConstantExport": true }
         ],
-        "eslint/no-restricted-imports": ["warn", { "patterns": ["../*"] }]
+        "eslint/no-restricted-imports": ["warn", { "patterns": ["../**"] }]
     }
 }
