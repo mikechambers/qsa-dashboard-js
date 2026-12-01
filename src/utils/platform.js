@@ -23,5 +23,19 @@
 
 import { Platform } from "@/enums/Platform";
 import { isTauri } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 
 export const PLATFORM = isTauri() ? Platform.DESKTOP : Platform.WEB;
+
+//calls onPayload with the payload of each event called name, sent from Rust.
+//Returns a function that stops listening. Does nothing in the web version
+export function listenToDesktopEvent(name, onPayload) {
+    if (PLATFORM !== Platform.DESKTOP) return () => {};
+
+    //listen() is async and resolves to the function that unsubscribes
+    const listening = listen(name, (event) => onPayload(event.payload));
+
+    return () => {
+        listening.then((off) => off());
+    };
+}

@@ -11,15 +11,17 @@ use tauri::{AppHandle, Emitter, Manager, State};
 
 use super::protocol::{self, Message, Reply};
 
-// Name of the event the web app listens for
-const EVENT: &str = "wsjtx";
+// Name of the event the web app listens for (DesktopEvent.WSJTX_MESSAGE in
+// src/enums/DesktopEvent.js)
+const EVENT: &str = "WSJTX_MESSAGE";
 
 // How often the listening thread stops waiting for a packet to see if it
 // should quit
 const STOP_CHECK: Duration = Duration::from_millis(250);
 
 // Name of the event for a second WSJT-X being ignored
-const IGNORED_EVENT: &str = "wsjtx-ignored";
+// (DesktopEvent.WSJTX_IGNORED in src/enums/DesktopEvent.js)
+const IGNORED_EVENT: &str = "WSJTX_IGNORED";
 
 // At most this often, so a busy second instance doesn't flood the web app
 const IGNORED_EVENT_EVERY: Duration = Duration::from_secs(5);

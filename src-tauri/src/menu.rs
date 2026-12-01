@@ -20,7 +20,9 @@ const APP_NAME: &str = "QSA Dashboard";
 const HELP_URL: &str = "https://github.com/mikechambers/qsa-dashboard-js#readme";
 const ISSUES_URL: &str = "https://github.com/mikechambers/qsa-dashboard-js/issues";
 
-const NAVIGATE_EVENT: &str = "menu-navigate";
+// Name of the event for a menu item that opens a screen
+// (DesktopEvent.MENU_NAVIGATE in src/enums/DesktopEvent.js)
+const NAVIGATE_EVENT: &str = "MENU_NAVIGATE";
 
 pub struct NavItems {
   dashboard: MenuItem<Wry>,

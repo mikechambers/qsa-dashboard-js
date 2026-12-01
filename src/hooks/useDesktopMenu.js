@@ -24,12 +24,12 @@
 import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
 
 import { useSettings } from "@/contexts/SettingsContext";
 import { Platform } from "@/enums/Platform";
 import { getMenuState, MENU_PATHS } from "@/utils/menu";
-import { PLATFORM } from "@/utils/platform";
+import { listenToDesktopEvent, PLATFORM } from "@/utils/platform";
+import { DesktopEvent } from "@/enums/DesktopEvent";
 
 //connects the desktop app's native menu to the screens. Does nothing on the web
 export const useDesktopMenu = () => {
@@ -44,16 +44,10 @@ export const useDesktopMenu = () => {
     }, [navigate]);
 
     useEffect(() => {
-        if (PLATFORM !== Platform.DESKTOP) return;
-
-        const listening = listen("menu-navigate", ({ payload }) => {
-            const path = MENU_PATHS[payload];
+        return listenToDesktopEvent(DesktopEvent.MENU_NAVIGATE, (id) => {
+            const path = MENU_PATHS[id];
             if (path) navigateRef.current(path);
         });
-
-        return () => {
-            listening.then((unlisten) => unlisten());
-        };
     }, []);
 
     const {

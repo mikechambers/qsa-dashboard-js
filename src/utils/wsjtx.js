@@ -22,9 +22,9 @@
  */
 
 import { invoke } from "@tauri-apps/api/core";
-import { listen } from "@tauri-apps/api/event";
 import { Platform } from "@/enums/Platform";
-import { PLATFORM } from "./platform";
+import { listenToDesktopEvent, PLATFORM } from "./platform";
+import { DesktopEvent } from "@/enums/DesktopEvent";
 import { createSpotBuilder } from "./wsjtxSpots";
 import { gridStore } from "./gridStore";
 import { loadCallsignLookup } from "./callsignLookup";
@@ -47,29 +47,14 @@ export function configureWsjtx({ enabled, address, port }) {
 //calls onMessage with each message from WSJT-X (sent by the Rust listener).
 //Returns a function that stops listening. Does nothing in the web version.
 export function listenToWsjtx(onMessage) {
-    if (PLATFORM !== Platform.DESKTOP) return () => {};
-
-    //listen() is async and resolves to the function that unsubscribes
-    const unlisten = listen("wsjtx", (event) => onMessage(event.payload));
-
-    return () => {
-        unlisten.then((off) => off());
-    };
+    return listenToDesktopEvent(DesktopEvent.WSJTX_MESSAGE, onMessage);
 }
 
 //calls onIgnored with { sender, id } while a second WSJT-X is sending. Only one
 //is supported, so the Rust listener drops its messages (see Peer in
 //listener.rs). Returns a function that stops listening
 export function listenForIgnoredWsjtx(onIgnored) {
-    if (PLATFORM !== Platform.DESKTOP) return () => {};
-
-    const unlisten = listen("wsjtx-ignored", (event) =>
-        onIgnored(event.payload),
-    );
-
-    return () => {
-        unlisten.then((off) => off());
-    };
+    return listenToDesktopEvent(DesktopEvent.WSJTX_IGNORED, onIgnored);
 }
 
 //asks WSJT-X to reply to a CQ, as if the spot's message was double clicked
