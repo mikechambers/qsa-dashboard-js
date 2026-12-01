@@ -29,20 +29,21 @@ import {
 } from "@tabler/icons-react";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { STATUS_ICON_SIZE } from "@/consts/config";
+import { ConnectionStatus } from "@/enums/ConnectionStatus";
 
 //the same colors and badges as the PSK Reporter status, on a world
 const STATUS_STYLES = {
-    connected: {
+    [ConnectionStatus.CONNECTED]: {
         color: "green",
         label: "WSJT-X connected",
         icon: IconWorldCheck,
     },
-    waiting: {
+    [ConnectionStatus.CONNECTING]: {
         color: "yellow",
         label: "Waiting for WSJT-X",
         icon: IconWorldExclamation,
     },
-    error: {
+    [ConnectionStatus.DISCONNECTED]: {
         color: "red",
         label: "WSJT-X not connected",
         icon: IconWorldX,
@@ -55,9 +56,14 @@ export const WsjtxStatus = () => {
 
     if (!available) return null;
 
-    //error means we can't listen at all, such as when the port is in use
-    const state = error ? "error" : connected ? "connected" : "waiting";
-    const { color, label, icon: Icon } = STATUS_STYLES[state];
+    //waiting for WSJT-X shows as connecting. An error means we can't listen at
+    //all, such as when the port is in use
+    const status = error
+        ? ConnectionStatus.DISCONNECTED
+        : connected
+          ? ConnectionStatus.CONNECTED
+          : ConnectionStatus.CONNECTING;
+    const { color, label, icon: Icon } = STATUS_STYLES[status];
 
     return (
         <Tooltip label={label}>
