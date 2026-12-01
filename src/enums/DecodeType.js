@@ -30,7 +30,7 @@ const DecodeTypes = {
     ROGER_REPORT: "ROGER_REPORT", //W6MSH K1ABC R-12
     RRR: "RRR",
     RR73: "RR73",
-    SEVENTY_THREE: "73",
+    SEVENTY_THREE: "SEVENTY_THREE", //W6MSH K1ABC 73
     CALL: "CALL", //two callsigns and nothing else
     UNKNOWN: "UNKNOWN", //free text, contest and Fox / Hound formats
 };

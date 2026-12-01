@@ -41,9 +41,7 @@ const Modes = {
 export const Mode = Object.freeze({
     ...Modes,
 
-    get cases() {
-        return Object.values(Modes);
-    },
+    cases: Object.values(Modes),
 
     fromData: (v) => {
         if (!v) {

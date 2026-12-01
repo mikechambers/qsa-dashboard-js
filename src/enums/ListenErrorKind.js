@@ -30,4 +30,6 @@ const ListenErrorKinds = {
     OTHER: "OTHER", //anything else, with a message
 };
 
-export const ListenErrorKind = Object.freeze({ ...ListenErrorKinds });
+export const ListenErrorKind = Object.freeze({
+    ...ListenErrorKinds,
+});

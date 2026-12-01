@@ -21,8 +21,12 @@
  * SOFTWARE.
  */
 
-export const NotificationType = Object.freeze({
+const NotificationTypes = {
     INFO: "INFO",
     WARNING: "WARNING",
     ERROR: "ERROR",
+};
+
+export const NotificationType = Object.freeze({
+    ...NotificationTypes,
 });

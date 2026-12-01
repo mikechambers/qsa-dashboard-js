@@ -24,9 +24,13 @@
 import { SpotType } from "./SpotType";
 
 //the table's tabs. Each is a setting of the type filter
-export const TableTab = Object.freeze({
+const TableTabs = {
     ALL: "ALL",
     TX: SpotType.TX,
     RX: SpotType.RX,
     CQ: SpotType.CQ,
+};
+
+export const TableTab = Object.freeze({
+    ...TableTabs,
 });

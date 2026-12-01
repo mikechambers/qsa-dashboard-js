@@ -21,8 +21,12 @@
  * SOFTWARE.
  */
 
-export const ConnectionStatus = Object.freeze({
+const ConnectionStatuses = {
     CONNECTED: "CONNECTED",
     CONNECTING: "CONNECTING",
     DISCONNECTED: "DISCONNECTED",
+};
+
+export const ConnectionStatus = Object.freeze({
+    ...ConnectionStatuses,
 });

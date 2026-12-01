@@ -29,4 +29,6 @@ const LocationSources = {
     COUNTRY: "COUNTRY", //the middle of their country (approximate)
 };
 
-export const LocationSource = Object.freeze({ ...LocationSources });
+export const LocationSource = Object.freeze({
+    ...LocationSources,
+});

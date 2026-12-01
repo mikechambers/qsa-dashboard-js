@@ -49,7 +49,7 @@ describe("parseWsjtxMessage", () => {
         ["W6MSH K1ABC R+03", { decodeType: "ROGER_REPORT", report: 3 }],
         ["W6MSH K1ABC RRR", { decodeType: "RRR" }],
         ["W6MSH K1ABC RR73", { decodeType: "RR73" }],
-        ["W6MSH K1ABC 73", { decodeType: "73" }],
+        ["W6MSH K1ABC 73", { decodeType: DecodeType.SEVENTY_THREE }],
         ["<PJ4/K1ABC> W9XYZ", { decodeType: "CALL", to: "PJ4/K1ABC" }],
         ["<...> K1ABC -05", { decodeType: "REPORT", to: null, from: "K1ABC" }],
     ])("parses %s", (text, expected) => {

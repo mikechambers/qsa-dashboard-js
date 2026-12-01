@@ -27,4 +27,6 @@ const ReportSources = {
     PSK_REPORTER: "PSK_REPORTER", //a PSK Reporter spot
 };
 
-export const ReportSource = Object.freeze({ ...ReportSources });
+export const ReportSource = Object.freeze({
+    ...ReportSources,
+});

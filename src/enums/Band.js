@@ -69,9 +69,7 @@ const BAND_RANGES = [
 export const Band = Object.freeze({
     ...Bands,
 
-    get cases() {
-        return Object.values(Bands);
-    },
+    cases: Object.values(Bands),
 
     fromFrequency: (hz) =>
         BAND_RANGES.find(([low, high]) => hz >= low && hz <= high)?.[2],

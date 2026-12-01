@@ -32,4 +32,6 @@ const WsjtxMessageTypes = {
     CLOSE: "CLOSE",
 };
 
-export const WsjtxMessageType = Object.freeze({ ...WsjtxMessageTypes });
+export const WsjtxMessageType = Object.freeze({
+    ...WsjtxMessageTypes,
+});

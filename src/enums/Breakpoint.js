@@ -24,8 +24,12 @@
 //screen size breakpoints. They are Mantine's: COMPACT is below sm, REGULAR
 //from sm and WIDE from lg. The values are BREAKPOINTS in theme.js, and are
 //repeated in postcss.config.cjs for the CSS
-export const Breakpoint = Object.freeze({
+const Breakpoints = {
     COMPACT: "COMPACT",
     REGULAR: "REGULAR",
     WIDE: "WIDE",
+};
+
+export const Breakpoint = Object.freeze({
+    ...Breakpoints,
 });
