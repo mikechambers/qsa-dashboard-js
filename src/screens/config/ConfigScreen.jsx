@@ -125,6 +125,7 @@ export default function ConfigScreen() {
         setTimeMode,
         setDisplayMode,
         setShowGreyline,
+        setShowGridOverlay,
         setShowDistanceOverlay,
         setShowDistanceRings,
         setShowMaxDistance,
@@ -384,6 +385,25 @@ export default function ConfigScreen() {
                                             ))}
                                         </Stack>
                                     </Checkbox.Group>
+
+                                    <Divider />
+
+                                    <Switch
+                                        label="Grid squares"
+                                        description="Display Maidenhead grid squares."
+                                        labelPosition="left"
+                                        checked={settings.showGridOverlay}
+                                        onChange={(e) =>
+                                            setShowGridOverlay(
+                                                e.currentTarget.checked,
+                                            )
+                                        }
+                                        styles={{
+                                            body: {
+                                                justifyContent: "space-between",
+                                            },
+                                        }}
+                                    />
 
                                     <Divider />
 

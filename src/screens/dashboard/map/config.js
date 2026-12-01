@@ -52,6 +52,9 @@ export const RX_LABEL_LAYER = "RX_LABEL_LAYER";
 export const DAY_LAYER = "DAY_LAYER";
 export const NIGHT_LAYER = "NIGHT_LAYER";
 export const TWILIGHT_LINES_LAYER = "TWILIGHT_LINES_LAYER";
+//Maidenhead grid overlay
+export const GRID_LINE_LAYER = "GRID_LINE_LAYER";
+export const GRID_LABEL_LAYER = "GRID_LABEL_LAYER";
 
 //the order the layers are drawn in, bottom first. Layers are put in this order
 //whatever order they are added in (see addOrderedLayer)
@@ -60,6 +63,9 @@ export const LAYER_ORDER = [
     DAY_LAYER,
     NIGHT_LAYER,
     TWILIGHT_LINES_LAYER,
+    //Maidenhead grid
+    GRID_LINE_LAYER,
+    GRID_LABEL_LAYER,
     //lines from home to stations calling us or being worked
     RX_SPOT_CALLING_LINE_LAYER,
     RX_SPOT_WORKING_LINE_LAYER,
@@ -92,6 +98,26 @@ export const DISTANCE_LABEL_SIZE = 12;
 //the font has to exist in the map style. The offline fonts have no Bold
 export const DISTANCE_LABEL_FONT =
     PLATFORM === Platform.DESKTOP ? "Noto Sans Medium" : "Noto Sans Bold";
+
+//Maidenhead grid overlay. Zoomed out further than GRID_SQUARE_ZOOM the 4
+//character squares are too small to see, so it shows 2 character fields.
+//From GRID_SUBSQUARE_ZOOM in it shows 6 character subsquares
+export const GRID_SQUARE_ZOOM = 4;
+export const GRID_SUBSQUARE_ZOOM = 9;
+//the zoom where labels start showing, for each grid length (the key is how many
+//characters: 2 = fields, 4 = squares, 6 = subsquares). Higher zoom is closer
+//in. Each grid length is drawn over a range of zooms (see GRID_SQUARE_ZOOM and
+//GRID_SUBSQUARE_ZOOM). Below its value here only the lines are drawn, as the
+//cells are too small for labels to be anything but clutter.
+//
+//With { 2: 0, 4: 5.5, 6: 10 }: fields always have labels, squares get them
+//from 5.5 (lines only from 4 to 5.5), subsquares from 10 (lines only from 9 to
+//10). Labels can still be dropped where they would overlap, or if there would
+//be more than GRID_MAX_LABELS
+export const GRID_LABEL_ZOOM = { 2: 0, 4: 5.5, 6: 10 };
+//most labels drawn at once. Past this only the lines are drawn
+export const GRID_MAX_LABELS = 5000;
+export const GRID_LABEL_SIZE = 11;
 
 export const CIRCLE_RADIUS = 6;
 export const CIRCLE_STROKE = 2;

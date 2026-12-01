@@ -40,6 +40,8 @@ export const GREYLINE_ELEVATION_VALUES_DEFAULT = [
 ];
 
 export const DISTANCE_OVERLAY_ENABLED_DEFAULT = true;
+
+export const GRID_OVERLAY_ENABLED_DEFAULT = false;
 export const DISTANCE_RINGS_ENABLED_DEFAULT = true;
 export const DISPLAY_MAX_DISTANCE_DEFAULT = true;
 

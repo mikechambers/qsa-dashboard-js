@@ -22,7 +22,11 @@
  */
 
 import { ActionIcon, Stack, Tooltip } from "@mantine/core";
-import { IconCircleDashed, IconSunMoon } from "@tabler/icons-react";
+import {
+    IconCircleDashed,
+    IconGrid4x4,
+    IconSunMoon,
+} from "@tabler/icons-react";
 import { useSettings } from "@/contexts/SettingsContext";
 import { SPOT_TYPE_INFO } from "@/enums/SpotType";
 import { useShownTypes, useSpotTypes } from "@/hooks/useTypeFilter";
@@ -48,7 +52,12 @@ const MapToggle = ({ label, on, onChange, children, ...props }) => (
 //small stack of on / off buttons for the map. The overlays flip the same
 //settings as the config screen, so the two always agree.
 export const MapControls = () => {
-    const { settings, setShowGreyline, setShowDistanceOverlay } = useSettings();
+    const {
+        settings,
+        setShowGreyline,
+        setShowGridOverlay,
+        setShowDistanceOverlay,
+    } = useSettings();
     const { show, setTypeShown } = useShownTypes();
     const types = useSpotTypes();
 
@@ -60,6 +69,13 @@ export const MapControls = () => {
             onChange: setShowGreyline,
             //nothing to draw if every band is turned off in settings
             disabled: settings.elevationValues.length === 0,
+        },
+        {
+            label: "Grid squares",
+            icon: IconGrid4x4,
+            on: settings.showGridOverlay,
+            onChange: setShowGridOverlay,
+            disabled: false,
         },
         {
             label: "Distance rings",

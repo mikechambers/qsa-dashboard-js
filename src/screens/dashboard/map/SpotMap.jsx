@@ -52,6 +52,7 @@ import { MapLineKey } from "./MapLineKey";
 
 import { addMapLayers } from "./mapLayers";
 import { useGreyline } from "./useGreyline";
+import { useGridOverlay } from "./useGridOverlay";
 
 import { useSelectedSpot } from "../../../contexts/SelectedSpotContext";
 import { useDistanceBands } from "./useDistanceBands";
@@ -116,6 +117,7 @@ export const SpotMap = ({ spots, location }) => {
 
     //draw items
     useGreyline(map, layersReady, settings);
+    useGridOverlay(map, layersReady, settings.showGridOverlay);
     useSpotLayer(map, layersReady, spots);
     useMapPointer(map, layersReady, hover, pin);
 

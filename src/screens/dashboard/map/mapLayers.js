@@ -23,6 +23,7 @@
 
 import { addDistanceLayers } from "./distanceLayers";
 import { addGreylineLayers } from "./greylineLayers";
+import { addGridLayers } from "./gridLayers";
 import {
     addConnectionLineLayer,
     addConnectionPointLayer,
@@ -36,6 +37,7 @@ import {
 //The draw order is LAYER_ORDER in config.js, not the order they are added here
 export function addMapLayers(map, displayMode) {
     addGreylineLayers(map, displayMode);
+    addGridLayers(map, displayMode);
     addRxSpotLineLayers(map);
     addDistanceLayers(map, displayMode);
     addSpotLayer(map);

@@ -36,6 +36,7 @@ import {
     DISTANCE_RINGS_ENABLED_DEFAULT,
     GREYLINE_ELEVATION_VALUES_DEFAULT,
     GREYLINE_ENABLED_DEFAULT,
+    GRID_OVERLAY_ENABLED_DEFAULT,
     GRID_DEFAULT,
     TIME_MODE_DEFAULT,
     UNIT_TYPE_DEFAULT,
@@ -87,6 +88,11 @@ export function SettingsProvider({ children }) {
         GREYLINE_ELEVATION_VALUES_DEFAULT,
     );
 
+    const [showGridOverlay, setShowGridOverlay] = usePersisted(
+        "showGridOverlay",
+        GRID_OVERLAY_ENABLED_DEFAULT,
+    );
+
     const [demoMode, setDemoMode] = usePersisted(
         "demoMode",
         DEMO_MODE_ENABLED_DEFAULT,
@@ -119,6 +125,7 @@ export function SettingsProvider({ children }) {
             unitType,
             displayMode,
             showGreyline,
+            showGridOverlay,
             showDistanceOverlay,
             showDistanceRings,
             demoMode,
@@ -135,6 +142,7 @@ export function SettingsProvider({ children }) {
             unitType,
             displayMode,
             showGreyline,
+            showGridOverlay,
             showDistanceOverlay,
             showDistanceRings,
             demoMode,
@@ -155,6 +163,7 @@ export function SettingsProvider({ children }) {
             setTimeMode,
             setDisplayMode,
             setShowGreyline,
+            setShowGridOverlay,
             setShowDistanceOverlay,
             setShowDistanceRings,
             setShowMaxDistance,
@@ -172,6 +181,7 @@ export function SettingsProvider({ children }) {
             setTimeMode,
             setDisplayMode,
             setShowGreyline,
+            setShowGridOverlay,
             setShowDistanceOverlay,
             setShowDistanceRings,
             setShowMaxDistance,
