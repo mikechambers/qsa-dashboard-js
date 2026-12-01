@@ -25,8 +25,8 @@ import { Group, Text } from "@mantine/core";
 import { SPOT_TYPE_INFO } from "@/enums/SpotType";
 import { useTick } from "@/hooks/useTick";
 import { shortAge } from "@/utils/tableRows";
-import { SPOT_TYPE_COLORS } from "../../map/config";
-import { TypeIcon } from "../../map/TypeIcon";
+import { SPOT_TYPE_COLORS } from "@/screens/dashboard/map/config";
+import { TypeIcon } from "@/screens/dashboard/map/TypeIcon";
 
 //only this rerenders on each tick, not the table
 const Age = ({ date }) => shortAge(date, useTick());

@@ -23,8 +23,8 @@
 
 import { describe, expect, it } from "vitest";
 import Spot from "@/models/Spot";
-import { gridToLocation } from "../geo";
-import { addTxSpots, withRxDistance, withTxDistance } from "../spots";
+import { gridToLocation } from "@/utils/geo";
+import { addTxSpots, withRxDistance, withTxDistance } from "@/utils/spots";
 
 const home = gridToLocation("CM87");
 const reported = gridToLocation("FN42"); //where the report says we were

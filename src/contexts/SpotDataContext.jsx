@@ -31,10 +31,10 @@ import {
     useMemo,
 } from "react";
 import mqtt from "mqtt";
-import { ConnectionStatus } from "../enums/ConnectionStatus";
+import { ConnectionStatus } from "@/enums/ConnectionStatus";
 
-import Spot from "../models/Spot";
-import { SpotFilter } from "../models/SpotFilter";
+import Spot from "@/models/Spot";
+import { SpotFilter } from "@/models/SpotFilter";
 import {
     AGE_FILTER_REFRESH_INTERVAL_MS,
     RX_LIMIT,

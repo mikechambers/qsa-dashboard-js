@@ -26,7 +26,7 @@ import { IconCheck } from "@tabler/icons-react";
 import { ALL_CASES } from "@/consts";
 import { SPOT_TYPE_INFO } from "@/enums/SpotType";
 import { useShownTypes, useSpotTypes } from "@/hooks/useTypeFilter";
-import { TypeIcon } from "../map/TypeIcon";
+import { TypeIcon } from "@/screens/dashboard/map/TypeIcon";
 
 //which types to show: all of them, or just TX spots, RX stations or stations
 //calling CQ

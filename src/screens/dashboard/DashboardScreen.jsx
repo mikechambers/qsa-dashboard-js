@@ -25,7 +25,7 @@ import { useEffect } from "react";
 import { useParams, Navigate } from "react-router";
 
 import classes from "./DashboardScreen.module.css";
-import screenClasses from "../screens.module.css";
+import screenClasses from "@/screens/screens.module.css";
 
 import { useSettings } from "@/contexts/SettingsContext";
 import { useAppState } from "@/contexts/AppStateContext";

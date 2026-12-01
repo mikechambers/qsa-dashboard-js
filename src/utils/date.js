@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { TimeMode } from "../enums/TimeMode";
+import { TimeMode } from "@/enums/TimeMode";
 
 export const epochToDate = (epoch) => {
     if (epoch == null) {

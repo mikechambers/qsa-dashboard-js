@@ -22,7 +22,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getMenuState } from "../menu";
+import { getMenuState } from "@/utils/menu";
 
 describe("getMenuState", () => {
     it("disables the dashboard when on it", () => {

@@ -26,7 +26,7 @@ import {
     getConnectionStatus,
     isValidAddress,
     isValidPort,
-} from "../wsjtxSettings";
+} from "@/utils/wsjtxSettings";
 import { ListenErrorKind } from "@/enums/ListenErrorKind";
 
 describe("isValidAddress", () => {

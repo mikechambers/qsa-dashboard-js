@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { DisplayMode } from "../../../enums/DisplayMode";
+import { DisplayMode } from "@/enums/DisplayMode";
 import {
     ElevationValue,
     getTwilightGeoJSON,

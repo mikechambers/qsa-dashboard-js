@@ -34,13 +34,13 @@ import {
     // Checkbox, //for Omit Duplicates, commented out below
     ActionIcon,
 } from "@mantine/core";
-import { SpotFilter } from "../../../models/SpotFilter";
-import { useSpotData } from "../../../contexts/SpotDataContext";
-import { Band } from "../../../enums/Band";
-import { ALL_CASES } from "../../../consts";
-import { Mode } from "../../../enums/Mode";
-import { useSettings } from "../../../contexts/SettingsContext";
-import { useAppState } from "../../../contexts/AppStateContext";
+import { SpotFilter } from "@/models/SpotFilter";
+import { useSpotData } from "@/contexts/SpotDataContext";
+import { Band } from "@/enums/Band";
+import { ALL_CASES } from "@/consts";
+import { Mode } from "@/enums/Mode";
+import { useSettings } from "@/contexts/SettingsContext";
+import { useAppState } from "@/contexts/AppStateContext";
 import { UnitType } from "@/enums/UnitType";
 import { IconChevronUp } from "@tabler/icons-react";
 import {

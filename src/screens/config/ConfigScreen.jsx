@@ -43,12 +43,12 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { isValidCallsign, isValidMaidenheadGrid } from "@/utils/radio";
 
 import { useNavigate, useSearchParams } from "react-router";
-import NavBar from "../nav/NavBar";
+import NavBar from "@/screens/nav/NavBar";
 import { WsjtxSettings } from "./WsjtxSettings";
 import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
 import classes from "./ConfigScreen.module.css";
-import screenClasses from "../screens.module.css";
+import screenClasses from "@/screens/screens.module.css";
 import { UnitType } from "@/enums/UnitType";
 import { TimeMode } from "@/enums/TimeMode";
 import { DisplayMode } from "@/enums/DisplayMode";

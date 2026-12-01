@@ -22,7 +22,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getBandStats, pickBands } from "../bandStats";
+import { getBandStats, pickBands } from "@/utils/bandStats";
 import { SpotType } from "@/enums/SpotType";
 
 const row = (band, distance = 0, type = SpotType.TX) => ({

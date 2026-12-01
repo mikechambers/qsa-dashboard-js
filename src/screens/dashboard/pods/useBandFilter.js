@@ -23,7 +23,7 @@
 
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { ALL_CASES } from "@/consts";
-import { getColorForBand } from "../spots/BandBadge";
+import { getColorForBand } from "@/screens/dashboard/spots/BandBadge";
 
 export const getBandColorVar = (band) =>
     `var(--mantine-color-${getColorForBand(band)}-6)`;

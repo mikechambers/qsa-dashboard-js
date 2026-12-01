@@ -26,7 +26,7 @@ import {
     addNotification,
     closeNotification,
     removeNotification,
-} from "../notificationList";
+} from "@/utils/notificationList";
 
 const list = [{ id: "a" }, { id: "b" }];
 

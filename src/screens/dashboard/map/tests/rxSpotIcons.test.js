@@ -24,12 +24,12 @@
 import { describe, expect, it } from "vitest";
 import { SignalColor } from "@/enums/SignalColor";
 import { isCqDx, SpotType } from "@/enums/SpotType";
-import { SPOT_TYPE_COLORS } from "../config";
+import { SPOT_TYPE_COLORS } from "@/screens/dashboard/map/config";
 import {
     getRxSpotColor,
     getRxSpotIconId,
     getRxSpotSignal,
-} from "../rxSpotIcons";
+} from "@/screens/dashboard/map/rxSpotIcons";
 
 describe("station pin colors", () => {
     it("colors an RX station by its signal strength", () => {

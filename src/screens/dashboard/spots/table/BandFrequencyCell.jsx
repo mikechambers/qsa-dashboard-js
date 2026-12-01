@@ -22,7 +22,7 @@
  */
 
 import { Stack } from "@mantine/core";
-import { BandBadge } from "../BandBadge";
+import { BandBadge } from "@/screens/dashboard/spots/BandBadge";
 import { FrequencyCell } from "./FrequencyCell";
 
 export const BandFrequencyCell = ({ band, frequency }) => {

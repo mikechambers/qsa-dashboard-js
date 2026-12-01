@@ -27,7 +27,7 @@ import { IconChevronDown } from "@tabler/icons-react";
 import { useAppState } from "@/contexts/AppStateContext";
 import { useSpotData } from "@/contexts/SpotDataContext";
 
-import classes from "../DashboardScreen.module.css";
+import classes from "@/screens/dashboard/DashboardScreen.module.css";
 import { FilterIcon } from "./FilterIcon";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
 import { useFilterCounts } from "@/hooks/useFilterCounts";

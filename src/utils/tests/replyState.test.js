@@ -22,7 +22,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { getReplyState } from "../replyState";
+import { getReplyState } from "@/utils/replyState";
 
 const call = "F5RXL";
 const idle = { txEnabled: false, transmitting: false, dxCall: "" };

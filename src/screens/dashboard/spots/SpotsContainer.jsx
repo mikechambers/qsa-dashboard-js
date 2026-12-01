@@ -27,7 +27,7 @@ import { IconChevronLeft } from "@tabler/icons-react";
 import { useFilterCounts } from "@/hooks/useFilterCounts";
 import { SpotTable } from "./table/SpotTable";
 
-import classes from "../DashboardScreen.module.css";
+import classes from "@/screens/dashboard/DashboardScreen.module.css";
 
 //the spots table, or a tab to open it when it is collapsed
 export const SpotsContainer = ({ open, onOpenChange }) => {

@@ -22,7 +22,7 @@
  */
 
 import { Text, Group } from "@mantine/core";
-import { SNRBar } from "../SNRBar";
+import { SNRBar } from "@/screens/dashboard/spots/SNRBar";
 
 //arrow shows whose report it is, where the table mixes both
 export const SNRCell = ({ snr, arrow }) => {

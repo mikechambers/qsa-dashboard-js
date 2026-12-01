@@ -23,8 +23,8 @@
 
 import { describe, expect, it } from "vitest";
 import WsjtxSpot from "@/models/WsjtxSpot";
-import { createGridStore, withKnownGrid } from "../gridStore";
-import { gridToLocation } from "../geo";
+import { createGridStore, withKnownGrid } from "@/utils/gridStore";
+import { gridToLocation } from "@/utils/geo";
 import { LocationSource } from "@/enums/LocationSource";
 
 const rough = new WsjtxSpot({

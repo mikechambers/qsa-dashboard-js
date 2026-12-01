@@ -30,7 +30,7 @@ import {
     getTabFilter,
     getTableRows,
     shortAge,
-} from "../tableRows";
+} from "@/utils/tableRows";
 import { LocationSource } from "@/enums/LocationSource";
 
 const at = (seconds) => new Date(seconds * 1000);

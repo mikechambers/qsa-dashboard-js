@@ -22,7 +22,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { buildBuckets } from "../useSpotIntervalData";
+import { buildBuckets } from "@/screens/dashboard/pods/charts/useSpotIntervalData";
 
 const MINUTE = 60 * 1000;
 

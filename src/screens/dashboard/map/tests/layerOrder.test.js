@@ -22,12 +22,12 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { LAYER_ORDER } from "../config";
-import { addOrderedLayer } from "../layerOrder";
-import { addMapLayers } from "../mapLayers";
+import { LAYER_ORDER } from "@/screens/dashboard/map/config";
+import { addOrderedLayer } from "@/screens/dashboard/map/layerOrder";
+import { addMapLayers } from "@/screens/dashboard/map/mapLayers";
 
 //the icons are drawn on a canvas, which isn't available here
-vi.mock("../rxSpotIcons", () => ({
+vi.mock("@/screens/dashboard/map/rxSpotIcons", () => ({
     addRxSpotIcons: () => {},
     ICON_PADDING: 0,
 }));

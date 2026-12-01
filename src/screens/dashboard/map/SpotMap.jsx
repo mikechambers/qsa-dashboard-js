@@ -54,7 +54,7 @@ import { addMapLayers } from "./mapLayers";
 import { useGreyline } from "./useGreyline";
 import { useGridOverlay } from "./useGridOverlay";
 
-import { useSelectedSpot } from "../../../contexts/SelectedSpotContext";
+import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
 import { useDistanceBands } from "./useDistanceBands";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { SPOT_LAYER } from "./config";

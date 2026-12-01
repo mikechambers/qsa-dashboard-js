@@ -31,7 +31,7 @@ import {
     spotKey,
     rxSpotKey,
     unpinSelection,
-} from "../selection";
+} from "@/utils/selection";
 
 describe("selection keys", () => {
     it("tells TX and RX spots apart", () => {

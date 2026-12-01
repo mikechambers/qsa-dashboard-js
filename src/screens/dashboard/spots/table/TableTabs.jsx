@@ -24,7 +24,7 @@
 import { SegmentedControl, Stack, Group, Text, Tooltip } from "@mantine/core";
 import { SPOT_TYPE_INFO, SPOT_TYPE_LIST } from "@/enums/SpotType";
 import { TableTab } from "@/enums/TableTab";
-import { TypeIcon } from "../../map/TypeIcon";
+import { TypeIcon } from "@/screens/dashboard/map/TypeIcon";
 
 //All, then one for each type
 const TABS = [

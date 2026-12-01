@@ -29,7 +29,7 @@ import {
     isMappable,
     mergeRx,
     mergeLateRx,
-} from "../rxSpotStatus";
+} from "@/utils/rxSpotStatus";
 import { CQ_EXPIRY_MS } from "@/consts/config";
 import { DecodeType } from "@/enums/DecodeType";
 import { SpotType } from "@/enums/SpotType";

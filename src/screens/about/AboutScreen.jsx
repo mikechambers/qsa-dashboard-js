@@ -37,8 +37,8 @@ import { useState } from "react";
 import { Image, SimpleGrid } from "@mantine/core";
 import { Lightbox } from "@mantine/lightbox";
 
-import screenClasses from "../screens.module.css";
-import NavBar from "../nav/NavBar";
+import screenClasses from "@/screens/screens.module.css";
+import NavBar from "@/screens/nav/NavBar";
 import { APP_VERSION, BUILD_DATE, GIT_VERSION } from "@/consts";
 import SCREENSHOT_EXPANDED from "@/assets/screenshot-expanded.png";
 import SCREENSHOT_EXPANDED_THUMB from "@/assets/screenshot-expanded-thumb.webp";

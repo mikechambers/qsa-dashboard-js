@@ -22,9 +22,9 @@
  */
 
 import { createContext, useContext, useMemo } from "react";
-import { UnitType } from "../enums/UnitType";
-import { TimeMode } from "../enums/TimeMode";
-import { DisplayMode } from "../enums/DisplayMode";
+import { UnitType } from "@/enums/UnitType";
+import { TimeMode } from "@/enums/TimeMode";
+import { DisplayMode } from "@/enums/DisplayMode";
 import { ElevationValue } from "@/lib/twilight";
 
 import {

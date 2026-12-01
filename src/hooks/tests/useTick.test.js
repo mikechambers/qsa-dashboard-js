@@ -22,7 +22,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getNow, getTick, subscribe } from "../useTick";
+import { getNow, getTick, subscribe } from "@/hooks/useTick";
 
 describe("shared tick", () => {
     beforeEach(() => vi.useFakeTimers({ now: 10_000 }));

@@ -22,7 +22,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { blockContextMenu } from "../contextMenu";
+import { blockContextMenu } from "@/utils/contextMenu";
 
 //a right click on an element that is, or isn't, inside a text field
 function rightClick(isTextField) {

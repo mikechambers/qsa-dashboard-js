@@ -22,7 +22,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getTheyHearYou, getYouHearThem } from "../signalReports";
+import { getTheyHearYou, getYouHearThem } from "@/utils/signalReports";
 import { ReportSource } from "@/enums/ReportSource";
 
 const at = (seconds) => new Date(Date.UTC(2026, 0, 1, 12, 0, seconds));

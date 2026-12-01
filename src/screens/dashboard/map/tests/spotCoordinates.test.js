@@ -25,7 +25,7 @@ import { describe, it, expect } from "vitest";
 import {
     getSpotMapCoordinates,
     getRxSpotMapCoordinates,
-} from "../spotCoordinates";
+} from "@/screens/dashboard/map/spotCoordinates";
 import { gridToLocation } from "@/utils/geo";
 
 const spot = (call = "K1ABC", grid = "FN42", id = 1) => ({

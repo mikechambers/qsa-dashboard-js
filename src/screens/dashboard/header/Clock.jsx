@@ -22,9 +22,9 @@
  */
 
 import { useSettings } from "@/contexts/SettingsContext";
-import { formatTime } from "../../../utils/view";
+import { formatTime } from "@/utils/view";
 import { Title, Group } from "@mantine/core";
-import { getShortTimeZoneName } from "../../../utils/date";
+import { getShortTimeZoneName } from "@/utils/date";
 import { useTick } from "@/hooks/useTick";
 
 export const Clock = ({ timeMode }) => {

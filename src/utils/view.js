@@ -23,8 +23,8 @@
 
 import { UnitType } from "@/enums/UnitType";
 import { kilometersToMiles, milesToKilometers } from "@/utils/geo";
-import { TimeMode } from "../enums/TimeMode";
-import { SignalColor } from "../enums/SignalColor";
+import { TimeMode } from "@/enums/TimeMode";
+import { SignalColor } from "@/enums/SignalColor";
 
 const distanceFormatter = new Intl.NumberFormat(undefined, {
     maximumFractionDigits: 0,

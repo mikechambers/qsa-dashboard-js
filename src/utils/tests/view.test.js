@@ -29,7 +29,7 @@ import {
     fromDistanceUnit,
     getDistanceUnit,
     toDistanceUnit,
-} from "../view";
+} from "@/utils/view";
 
 describe("distance units", () => {
     it("converts to and from the units being shown", () => {

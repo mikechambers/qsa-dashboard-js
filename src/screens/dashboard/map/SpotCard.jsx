@@ -26,9 +26,9 @@ import { IconPinFilled } from "@tabler/icons-react";
 import { SPOT_TYPE_INFO, SpotType } from "@/enums/SpotType";
 import { getCSSColorForSNR } from "@/utils/view";
 
-import { BandBadge } from "../spots/BandBadge";
-import { ModeBadge } from "../spots/ModeBadge";
-import { CallsignField } from "../spots/CallsignField";
+import { BandBadge } from "@/screens/dashboard/spots/BandBadge";
+import { ModeBadge } from "@/screens/dashboard/spots/ModeBadge";
+import { CallsignField } from "@/screens/dashboard/spots/CallsignField";
 import { SPOT_TYPE_COLORS } from "./config";
 
 import classes from "./SpotPopup.module.css";
