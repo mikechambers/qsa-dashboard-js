@@ -1,10 +1,14 @@
 // The native menu, laid out to each platform's conventions. The web app owns
 // the screens, so picking one sends it an event, and it tells us which items
 // to disable.
+use std::sync::Mutex;
+
+use serde::Deserialize;
 use tauri::menu::{
-  HELP_SUBMENU_ID, Menu, MenuItem, PredefinedMenuItem, Submenu, WINDOW_SUBMENU_ID,
+  CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu, HELP_SUBMENU_ID,
+  WINDOW_SUBMENU_ID,
 };
-use tauri::{AppHandle, Emitter, Manager, State, Wry};
+use tauri::{AppHandle, Emitter, Manager, State, WindowEvent, Wry};
 use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
@@ -21,6 +25,20 @@ const IMPORT_ADIF: &str = "import_adif";
 // src/utils/menu.js)
 const RESET_SESSION: &str = "reset_session";
 const DELETE_QSOS: &str = "delete_qsos";
+// on / off items. The web app owns the settings, so it flips them and sends
+// back the new state
+const SHOW_SUMMARY: &str = "show_summary";
+const GREY_LINE: &str = "grey_line";
+const GRID_SQUARES: &str = "grid_squares";
+const DISTANCE_RINGS: &str = "distance_rings";
+const DARK_MODE: &str = "dark_mode";
+const TOGGLES: [&str; 5] = [
+  SHOW_SUMMARY,
+  GREY_LINE,
+  GRID_SQUARES,
+  DISTANCE_RINGS,
+  DARK_MODE,
+];
 
 const APP_NAME: &str = "QSA Dashboard";
 const HELP_URL: &str = "https://github.com/mikechambers/qsa-dashboard-js#readme";
@@ -38,10 +56,101 @@ const ADIF_EVENT: &str = "ADIF_FILE";
 // the spots (DesktopEvent.MENU_ACTION in src/enums/DesktopEvent.js)
 const ACTION_EVENT: &str = "MENU_ACTION";
 
-pub struct NavItems {
+// an on / off item's state, from the web app
+#[derive(Deserialize, Clone, Copy, Default)]
+pub struct Toggle {
+  checked: bool,
+  enabled: bool,
+}
+
+// which items can be picked, and which are checked. Sent by the web app (see
+// getMenuState in src/utils/menu.js)
+#[derive(Deserialize, Clone, Copy, Default)]
+#[serde(rename_all = "camelCase")]
+pub struct MenuState {
+  dashboard: bool,
+  settings: bool,
+  about: bool,
+  import_adif: bool,
+  reset_session: bool,
+  delete_qsos: bool,
+  show_summary: Toggle,
+  grey_line: Toggle,
+  grid_squares: Toggle,
+  distance_rings: Toggle,
+  dark_mode: Toggle,
+}
+
+impl MenuState {
+  fn toggle(&self, id: &str) -> Option<Toggle> {
+    match id {
+      SHOW_SUMMARY => Some(self.show_summary),
+      GREY_LINE => Some(self.grey_line),
+      GRID_SQUARES => Some(self.grid_squares),
+      DISTANCE_RINGS => Some(self.distance_rings),
+      DARK_MODE => Some(self.dark_mode),
+      _ => None,
+    }
+  }
+}
+
+pub struct MenuItems {
   dashboard: MenuItem<Wry>,
   settings: MenuItem<Wry>,
   about: MenuItem<Wry>,
+  import_adif: MenuItem<Wry>,
+  reset_session: MenuItem<Wry>,
+  delete_qsos: MenuItem<Wry>,
+  show_summary: CheckMenuItem<Wry>,
+  grey_line: CheckMenuItem<Wry>,
+  grid_squares: CheckMenuItem<Wry>,
+  distance_rings: CheckMenuItem<Wry>,
+  dark_mode: CheckMenuItem<Wry>,
+  // windows and linux only. Mac uses its own full screen item
+  fullscreen: Option<CheckMenuItem<Wry>>,
+  // the last state the web app sent
+  state: Mutex<MenuState>,
+}
+
+impl MenuItems {
+  fn check_item(&self, id: &str) -> Option<&CheckMenuItem<Wry>> {
+    match id {
+      SHOW_SUMMARY => Some(&self.show_summary),
+      GREY_LINE => Some(&self.grey_line),
+      GRID_SQUARES => Some(&self.grid_squares),
+      DISTANCE_RINGS => Some(&self.distance_rings),
+      DARK_MODE => Some(&self.dark_mode),
+      _ => None,
+    }
+  }
+
+  // picking a check item flips its check mark straight away. Put it back, and
+  // let the web app set it when it sends the new state, so the menu never shows
+  // something the app didn't do
+  fn restore_check(&self, id: &str) {
+    let Some(item) = self.check_item(id) else {
+      return;
+    };
+    let Ok(state) = self.state.lock() else { return };
+    let Some(toggle) = state.toggle(id) else {
+      return;
+    };
+    if let Err(error) = item.set_checked(toggle.checked) {
+      log::error!("could not update menu: {error}");
+    }
+  }
+
+  // ticks Full Screen to match the window (windows and linux)
+  fn sync_fullscreen(&self, app: &AppHandle) {
+    let (Some(item), Some(window)) = (&self.fullscreen, app.get_webview_window("main")) else {
+      return;
+    };
+    if let Ok(on) = window.is_fullscreen() {
+      if let Err(error) = item.set_checked(on) {
+        log::error!("could not update menu: {error}");
+      }
+    }
+  }
 }
 
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
@@ -51,10 +160,39 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
   // key letter on windows and linux, and is removed on mac
   let settings_text = if mac { "Settings…" } else { "&Settings" };
 
-  let items = NavItems {
+  let about_text = if mac {
+    format!("About {APP_NAME}")
+  } else {
+    format!("&About {APP_NAME}")
+  };
+
+  let items = MenuItems {
     dashboard: item(app, DASHBOARD, "&Dashboard", Some("CmdOrCtrl+D"))?,
     settings: item(app, SETTINGS, settings_text, Some("CmdOrCtrl+,"))?,
-    about: item(app, ABOUT, &format!("About {APP_NAME}"), None)?,
+    about: item(app, ABOUT, &about_text, None)?,
+    import_adif: item(app, IMPORT_ADIF, "&Import ADIF…", Some("CmdOrCtrl+I"))?,
+    reset_session: item(app, RESET_SESSION, "&Reset Session…", None)?,
+    // D is taken by Quit on linux
+    delete_qsos: item(app, DELETE_QSOS, "&Delete QSO History…", None)?,
+    show_summary: check_item(app, SHOW_SUMMARY, "Show &Summary")?,
+    grey_line: check_item(app, GREY_LINE, "&Grey Line")?,
+    grid_squares: check_item(app, GRID_SQUARES, "G&rid Squares")?,
+    distance_rings: check_item(app, DISTANCE_RINGS, "Distance R&ings")?,
+    dark_mode: check_item(app, DARK_MODE, "Dar&k Mode")?,
+    // the standard full screen item only exists on mac
+    fullscreen: if mac {
+      None
+    } else {
+      Some(CheckMenuItem::with_id(
+        app,
+        FULLSCREEN,
+        "&Full Screen",
+        true,
+        false,
+        Some("F11"),
+      )?)
+    },
+    state: Mutex::new(MenuState::default()),
   };
 
   let menu = if mac {
@@ -88,8 +226,26 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
       if let Err(error) = app.emit(ACTION_EVENT, id) {
         log::error!("could not send menu event: {error}");
       }
+    } else if TOGGLES.contains(&id) {
+      app.state::<MenuItems>().restore_check(id);
+      if let Err(error) = app.emit(ACTION_EVENT, id) {
+        log::error!("could not send menu event: {error}");
+      }
     }
   });
+
+  // full screen can also change without the menu (Esc, or the window manager),
+  // and a full screen change resizes the window
+  if !mac {
+    if let Some(window) = app.get_webview_window("main") {
+      let handle = app.clone();
+      window.on_window_event(move |event| {
+        if let WindowEvent::Resized(_) = event {
+          handle.state::<MenuItems>().sync_fullscreen(&handle);
+        }
+      });
+    }
+  }
 
   Ok(())
 }
@@ -98,6 +254,23 @@ fn toggle_fullscreen(app: &AppHandle) -> tauri::Result<()> {
   if let Some(window) = app.get_webview_window("main") {
     window.set_fullscreen(!window.is_fullscreen()?)?;
   }
+  app.state::<MenuItems>().sync_fullscreen(app);
+  Ok(())
+}
+
+// Esc leaves full screen on windows and linux (sent by useDesktopMenu.js). Mac
+// has its own full screen, and is left alone
+#[tauri::command]
+pub fn exit_fullscreen(app: AppHandle) -> tauri::Result<()> {
+  if cfg!(target_os = "macos") {
+    return Ok(());
+  }
+  if let Some(window) = app.get_webview_window("main") {
+    if window.is_fullscreen()? {
+      window.set_fullscreen(false)?;
+    }
+  }
+  app.state::<MenuItems>().sync_fullscreen(&app);
   Ok(())
 }
 
@@ -158,9 +331,30 @@ fn item(app: &AppHandle, id: &str, text: &str, keys: Option<&str>) -> tauri::Res
   MenuItem::with_id(app, id, text, true, keys)
 }
 
+// unchecked until the web app sends its state
+fn check_item(app: &AppHandle, id: &str, text: &str) -> tauri::Result<CheckMenuItem<Wry>> {
+  CheckMenuItem::with_id(app, id, text, true, false, None::<&str>)
+}
+
+// the on / off items, in the View menu on every platform
+fn view_toggles(
+  app: &AppHandle,
+  items: &MenuItems,
+) -> tauri::Result<Vec<Box<dyn IsMenuItem<Wry>>>> {
+  Ok(vec![
+    Box::new(items.show_summary.clone()),
+    Box::new(PredefinedMenuItem::separator(app)?),
+    Box::new(items.grey_line.clone()),
+    Box::new(items.grid_squares.clone()),
+    Box::new(items.distance_rings.clone()),
+    Box::new(PredefinedMenuItem::separator(app)?),
+    Box::new(items.dark_mode.clone()),
+  ])
+}
+
 // built in full, rather than from Menu::default, which names Hide and Quit
 // after the bundle, has no Show All and lists Close Window twice
-fn mac_menu(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>> {
+fn mac_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry>> {
   let app_menu = Submenu::with_items(
     app,
     APP_NAME,
@@ -185,10 +379,10 @@ fn mac_menu(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>> {
     "File",
     true,
     &[
-      &item(app, IMPORT_ADIF, "Import ADIF…", Some("CmdOrCtrl+I"))?,
+      &items.import_adif,
       &PredefinedMenuItem::separator(app)?,
-      &item(app, RESET_SESSION, "Reset Session…", None)?,
-      &item(app, DELETE_QSOS, "Delete QSO History…", None)?,
+      &items.reset_session,
+      &items.delete_qsos,
       &PredefinedMenuItem::separator(app)?,
       &PredefinedMenuItem::close_window(app, None)?,
     ],
@@ -210,16 +404,13 @@ fn mac_menu(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>> {
     ],
   )?;
 
-  let view = Submenu::with_items(
-    app,
-    "View",
-    true,
-    &[
-      &items.dashboard,
-      &PredefinedMenuItem::separator(app)?,
-      &PredefinedMenuItem::fullscreen(app, None)?,
-    ],
-  )?;
+  let toggles = view_toggles(app, items)?;
+  let separator = PredefinedMenuItem::separator(app)?;
+  let fullscreen = PredefinedMenuItem::fullscreen(app, None)?;
+  let mut view_items: Vec<&dyn IsMenuItem<Wry>> = vec![&items.dashboard, &separator];
+  view_items.extend(toggles.iter().map(|item| item.as_ref()));
+  view_items.extend([&separator as &dyn IsMenuItem<Wry>, &fullscreen]);
+  let view = Submenu::with_items(app, "View", true, &view_items)?;
 
   // the ids let mac add its own items to these two
   let window = Submenu::with_id_and_items(
@@ -248,7 +439,7 @@ fn mac_menu(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>> {
 }
 
 // windows and linux
-fn window_menu_bar(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>> {
+fn window_menu_bar(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry>> {
   // windows calls it Exit, and already closes with Alt+F4. The built in quit
   // item doesn't work on linux, so both use our own
   let (quit_text, quit_keys) = if cfg!(windows) {
@@ -262,10 +453,10 @@ fn window_menu_bar(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>
     "&File",
     true,
     &[
-      &item(app, IMPORT_ADIF, "&Import ADIF…", Some("Ctrl+I"))?,
+      &items.import_adif,
       &PredefinedMenuItem::separator(app)?,
-      &item(app, RESET_SESSION, "&Reset Session…", None)?,
-      &item(app, DELETE_QSOS, "Delete &QSO History…", None)?,
+      &items.reset_session,
+      &items.delete_qsos,
       &PredefinedMenuItem::separator(app)?,
       &items.settings,
       &PredefinedMenuItem::separator(app)?,
@@ -273,17 +464,14 @@ fn window_menu_bar(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>
     ],
   )?;
 
-  // the standard full screen item only exists on mac
-  let view = Submenu::with_items(
-    app,
-    "&View",
-    true,
-    &[
-      &items.dashboard,
-      &PredefinedMenuItem::separator(app)?,
-      &item(app, FULLSCREEN, "&Full Screen", Some("F11"))?,
-    ],
-  )?;
+  let toggles = view_toggles(app, items)?;
+  let separator = PredefinedMenuItem::separator(app)?;
+  let mut view_items: Vec<&dyn IsMenuItem<Wry>> = vec![&items.dashboard, &separator];
+  view_items.extend(toggles.iter().map(|item| item.as_ref()));
+  if let Some(fullscreen) = &items.fullscreen {
+    view_items.extend([&separator as &dyn IsMenuItem<Wry>, fullscreen]);
+  }
+  let view = Submenu::with_items(app, "&View", true, &view_items)?;
 
   let help = Submenu::with_items(
     app,
@@ -300,15 +488,25 @@ fn window_menu_bar(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>
   Menu::with_items(app, &[&file, &view, &help])
 }
 
-// which items can be picked
+// which items can be picked, and which are checked
 #[tauri::command]
-pub fn set_menu_state(
-  items: State<NavItems>,
-  dashboard: bool,
-  settings: bool,
-  about: bool,
-) -> tauri::Result<()> {
-  items.dashboard.set_enabled(dashboard)?;
-  items.settings.set_enabled(settings)?;
-  items.about.set_enabled(about)
+pub fn set_menu_state(items: State<MenuItems>, state: MenuState) -> tauri::Result<()> {
+  items.dashboard.set_enabled(state.dashboard)?;
+  items.settings.set_enabled(state.settings)?;
+  items.about.set_enabled(state.about)?;
+  items.import_adif.set_enabled(state.import_adif)?;
+  items.reset_session.set_enabled(state.reset_session)?;
+  items.delete_qsos.set_enabled(state.delete_qsos)?;
+
+  for id in TOGGLES {
+    if let (Some(item), Some(toggle)) = (items.check_item(id), state.toggle(id)) {
+      item.set_checked(toggle.checked)?;
+      item.set_enabled(toggle.enabled)?;
+    }
+  }
+
+  if let Ok(mut saved) = items.state.lock() {
+    *saved = state;
+  }
+  Ok(())
 }

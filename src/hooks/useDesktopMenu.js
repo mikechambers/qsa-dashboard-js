@@ -25,16 +25,23 @@ import { useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router";
 import { invoke } from "@tauri-apps/api/core";
 
+import { useAppState } from "@/contexts/AppStateContext";
+import { useQsos } from "@/contexts/QsoContext";
 import { useSettings } from "@/contexts/SettingsContext";
 import { Platform } from "@/enums/Platform";
 import { getMenuState, MENU_PATHS } from "@/utils/menu";
 import { listenToDesktopEvent, PLATFORM } from "@/utils/platform";
 import { DesktopEvent } from "@/enums/DesktopEvent";
 
+//open popups that use Esc themselves, so it shouldn't also leave full screen
+const ESC_OWNERS = '[role="dialog"], [role="listbox"], [role="menu"]';
+
 //connects the desktop app's native menu to the screens. Does nothing on the web
 export const useDesktopMenu = () => {
     const { pathname } = useLocation();
     const { settings } = useSettings();
+    const { appState } = useAppState();
+    const { qsos } = useQsos();
 
     //navigate changes with the location, and we only want to listen once
     const navigate = useNavigate();
@@ -50,19 +57,39 @@ export const useDesktopMenu = () => {
         });
     }, []);
 
-    const {
-        dashboard,
-        settings: settingsItem,
-        about,
-    } = getMenuState(pathname, settings.callsign);
+    //Esc leaves full screen on windows and linux. Rust ignores it on mac
+    useEffect(() => {
+        if (PLATFORM !== Platform.DESKTOP) return;
+
+        const onKeyDown = (e) => {
+            if (e.key !== "Escape" || e.defaultPrevented) return;
+            if (document.querySelector(ESC_OWNERS)) return;
+
+            invoke("exit_fullscreen").catch((error) =>
+                console.error("Could not leave full screen", error),
+            );
+        };
+
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, []);
+
+    const state = getMenuState({
+        pathname,
+        callsign: settings.callsign,
+        qsoCount: qsos.length,
+        settings,
+        showSummary: appState.showPods,
+    });
+
+    //a new object every render, so compare by value to only send changes
+    const stateKey = JSON.stringify(state);
 
     useEffect(() => {
         if (PLATFORM !== Platform.DESKTOP) return;
 
-        invoke("set_menu_state", {
-            dashboard,
-            settings: settingsItem,
-            about,
-        }).catch((error) => console.error("Could not update menu", error));
-    }, [dashboard, settingsItem, about]);
+        invoke("set_menu_state", { state: JSON.parse(stateKey) }).catch(
+            (error) => console.error("Could not update menu", error),
+        );
+    }, [stateKey]);
 };

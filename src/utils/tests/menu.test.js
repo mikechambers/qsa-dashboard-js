@@ -23,11 +23,31 @@
 
 import { describe, expect, it } from "vitest";
 import { getMenuState, MENU_ACTIONS } from "@/utils/menu";
+import { DisplayMode } from "@/enums/DisplayMode";
 import { MenuAction } from "@/enums/MenuAction";
+
+const SETTINGS = {
+    showGreyline: true,
+    elevationValues: [0, -6],
+    showGridOverlay: false,
+    showDistanceOverlay: true,
+    displayMode: DisplayMode.LIGHT,
+};
+
+const state = (overrides = {}) =>
+    getMenuState({
+        pathname: "/dashboard/W6MSH/CM87/",
+        callsign: "W6MSH",
+        qsoCount: 0,
+        settings: SETTINGS,
+        showSummary: true,
+        ...overrides,
+    });
 
 describe("getMenuState", () => {
     it("disables the dashboard when on it", () => {
-        expect(getMenuState("/dashboard/W6MSH/CM87/", "W6MSH")).toEqual({
+        const { dashboard, settings, about } = state();
+        expect({ dashboard, settings, about }).toEqual({
             dashboard: false,
             settings: true,
             about: true,
@@ -35,14 +55,49 @@ describe("getMenuState", () => {
     });
 
     it("disables settings and about when on them", () => {
-        expect(getMenuState("/settings", "W6MSH").settings).toBe(false);
-        expect(getMenuState("/about", "W6MSH").about).toBe(false);
+        expect(state({ pathname: "/settings" }).settings).toBe(false);
+        expect(state({ pathname: "/about" }).about).toBe(false);
     });
 
     it("disables the dashboard on settings until there is a callsign", () => {
-        expect(getMenuState("/settings", "").dashboard).toBe(false);
-        expect(getMenuState("/settings", "W6MSH").dashboard).toBe(true);
-        expect(getMenuState("/about", "").dashboard).toBe(true);
+        expect(state({ pathname: "/settings", callsign: "" }).dashboard).toBe(
+            false,
+        );
+        expect(state({ pathname: "/settings" }).dashboard).toBe(true);
+        expect(state({ pathname: "/about", callsign: "" }).dashboard).toBe(
+            true,
+        );
+    });
+
+    it("disables import and reset session until there is a callsign", () => {
+        expect(state().importAdif).toBe(true);
+        expect(state().resetSession).toBe(true);
+        expect(state({ callsign: "" }).importAdif).toBe(false);
+        expect(state({ callsign: "" }).resetSession).toBe(false);
+    });
+
+    it("disables delete QSO history when there are no QSOs", () => {
+        expect(state().deleteQsos).toBe(false);
+        expect(state({ qsoCount: 3 }).deleteQsos).toBe(true);
+    });
+
+    it("checks the on / off items from the settings", () => {
+        const s = state();
+        expect(s.showSummary).toEqual({ checked: true, enabled: true });
+        expect(s.greyLine).toEqual({ checked: true, enabled: true });
+        expect(s.gridSquares).toEqual({ checked: false, enabled: true });
+        expect(s.distanceRings).toEqual({ checked: true, enabled: true });
+        expect(s.darkMode).toEqual({ checked: false, enabled: true });
+
+        const dark = state({
+            settings: { ...SETTINGS, displayMode: DisplayMode.DARK },
+        });
+        expect(dark.darkMode.checked).toBe(true);
+    });
+
+    it("disables grey line when every band is off", () => {
+        const s = state({ settings: { ...SETTINGS, elevationValues: [] } });
+        expect(s.greyLine.enabled).toBe(false);
     });
 });
 
@@ -50,6 +105,8 @@ describe("MENU_ACTIONS", () => {
     it("maps the Rust item ids to actions", () => {
         expect(MENU_ACTIONS.reset_session).toBe(MenuAction.RESET_SESSION);
         expect(MENU_ACTIONS.delete_qsos).toBe(MenuAction.DELETE_QSOS);
+        expect(MENU_ACTIONS.grey_line).toBe(MenuAction.TOGGLE_GREY_LINE);
+        expect(MENU_ACTIONS.dark_mode).toBe(MenuAction.TOGGLE_DARK_MODE);
         expect(MENU_ACTIONS.dashboard).toBeUndefined();
     });
 });

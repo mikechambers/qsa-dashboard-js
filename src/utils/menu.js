@@ -22,6 +22,7 @@
  */
 
 import { ABOUT_PATH, DASHBOARD_PATH, SETTINGS_PATH } from "@/consts/config";
+import { DisplayMode } from "@/enums/DisplayMode";
 import { MenuAction } from "@/enums/MenuAction";
 
 //where each native menu item goes. The ids come from src-tauri/src/menu.rs
@@ -36,16 +37,48 @@ export const MENU_PATHS = {
 export const MENU_ACTIONS = {
     reset_session: MenuAction.RESET_SESSION,
     delete_qsos: MenuAction.DELETE_QSOS,
+    show_summary: MenuAction.TOGGLE_SUMMARY,
+    grey_line: MenuAction.TOGGLE_GREY_LINE,
+    grid_squares: MenuAction.TOGGLE_GRID_SQUARES,
+    distance_rings: MenuAction.TOGGLE_DISTANCE_RINGS,
+    dark_mode: MenuAction.TOGGLE_DARK_MODE,
 };
 
-//which menu items are enabled. The current screen is disabled, and as in the
-//nav bar, so is the dashboard on the settings screen until there is a callsign
-export const getMenuState = (pathname, callsign) => {
+//which menu items are enabled, and which on / off items are checked. Sent to
+//set_menu_state in src-tauri/src/menu.rs, so the names must match MenuState
+//there.
+//
+//The current screen is disabled, and as in the nav bar, so is the dashboard on
+//the settings screen until there is a callsign. Import and Reset Session need
+//a callsign, and Delete QSO History needs QSOs
+export const getMenuState = ({
+    pathname,
+    callsign,
+    qsoCount,
+    settings,
+    showSummary,
+}) => {
     const on = (path) => pathname.startsWith(path);
+    const toggle = (checked, enabled = true) => ({
+        checked: Boolean(checked),
+        enabled,
+    });
 
     return {
         dashboard: !on(DASHBOARD_PATH) && !(on(SETTINGS_PATH) && !callsign),
         settings: !on(SETTINGS_PATH),
         about: !on(ABOUT_PATH),
+        importAdif: Boolean(callsign),
+        resetSession: Boolean(callsign),
+        deleteQsos: qsoCount > 0,
+        showSummary: toggle(showSummary),
+        //as on the map, nothing to draw if every band is turned off
+        greyLine: toggle(
+            settings.showGreyline,
+            settings.elevationValues.length > 0,
+        ),
+        gridSquares: toggle(settings.showGridOverlay),
+        distanceRings: toggle(settings.showDistanceOverlay),
+        darkMode: toggle(settings.displayMode === DisplayMode.DARK),
     };
 };

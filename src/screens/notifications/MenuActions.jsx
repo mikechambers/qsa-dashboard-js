@@ -21,28 +21,58 @@
  * SOFTWARE.
  */
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
+import { useAppState } from "@/contexts/AppStateContext";
+import { useSettings } from "@/contexts/SettingsContext";
 import { DesktopEvent } from "@/enums/DesktopEvent";
+import { DisplayMode } from "@/enums/DisplayMode";
 import { MenuAction } from "@/enums/MenuAction";
 import { useDeleteData } from "@/hooks/useDeleteData";
 import { listenToDesktopEvent } from "@/utils/platform";
 import { MENU_ACTIONS } from "@/utils/menu";
 
-//does what the desktop menu's action items ask, like resetting the session.
-//Shows nothing itself. Must be inside ModalsProvider
+//does what the desktop menu's action items ask, like resetting the session or
+//turning the grey line on. Shows nothing itself. Must be inside ModalsProvider
 export const MenuActions = () => {
     const { confirmResetSession, confirmDeleteQsos } = useDeleteData();
+    const {
+        settings,
+        setShowGreyline,
+        setShowGridOverlay,
+        setShowDistanceOverlay,
+        setDisplayMode,
+    } = useSettings();
+    const { appState, setShowPods } = useAppState();
+
+    //what each action does, kept in a ref so we only listen once and still
+    //flip the current values
+    const actionsRef = useRef({});
+    useEffect(() => {
+        actionsRef.current = {
+            [MenuAction.RESET_SESSION]: confirmResetSession,
+            [MenuAction.DELETE_QSOS]: confirmDeleteQsos,
+            [MenuAction.TOGGLE_SUMMARY]: () => setShowPods(!appState.showPods),
+            [MenuAction.TOGGLE_GREY_LINE]: () =>
+                setShowGreyline(!settings.showGreyline),
+            [MenuAction.TOGGLE_GRID_SQUARES]: () =>
+                setShowGridOverlay(!settings.showGridOverlay),
+            [MenuAction.TOGGLE_DISTANCE_RINGS]: () =>
+                setShowDistanceOverlay(!settings.showDistanceOverlay),
+            [MenuAction.TOGGLE_DARK_MODE]: () =>
+                setDisplayMode(
+                    settings.displayMode === DisplayMode.DARK
+                        ? DisplayMode.LIGHT
+                        : DisplayMode.DARK,
+                ),
+        };
+    });
 
     useEffect(
         () =>
             listenToDesktopEvent(DesktopEvent.MENU_ACTION, (id) => {
-                const action = MENU_ACTIONS[id];
-                if (action === MenuAction.RESET_SESSION) confirmResetSession();
-                else if (action === MenuAction.DELETE_QSOS) {
-                    confirmDeleteQsos();
-                }
+                actionsRef.current[MENU_ACTIONS[id]]?.();
             }),
-        [confirmResetSession, confirmDeleteQsos],
+        [],
     );
 
     return null;

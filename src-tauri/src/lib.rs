@@ -25,6 +25,7 @@ pub fn run() {
     .plugin(tauri_plugin_dialog::init())
     .invoke_handler(tauri::generate_handler![
       menu::set_menu_state,
+      menu::exit_fullscreen,
       wsjtx::listener::wsjtx_reply,
       wsjtx::listener::wsjtx_configure
     ])

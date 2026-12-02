@@ -27,6 +27,12 @@
 const MenuActions = {
     RESET_SESSION: "RESET_SESSION",
     DELETE_QSOS: "DELETE_QSOS",
+    //the View menu's on / off items
+    TOGGLE_SUMMARY: "TOGGLE_SUMMARY",
+    TOGGLE_GREY_LINE: "TOGGLE_GREY_LINE",
+    TOGGLE_GRID_SQUARES: "TOGGLE_GRID_SQUARES",
+    TOGGLE_DISTANCE_RINGS: "TOGGLE_DISTANCE_RINGS",
+    TOGGLE_DARK_MODE: "TOGGLE_DARK_MODE",
 };
 
 export const MenuAction = Object.freeze({
