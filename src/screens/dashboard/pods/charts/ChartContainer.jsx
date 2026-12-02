@@ -38,6 +38,7 @@ export const ChartContainer = ({ spots, unitType }) => {
                     intervals={intervals}
                 />
             </Paper>
+
             <Paper withBorder radius="md" w={POD_WIDTH}>
                 <SpotRateChartPod unitType={unitType} intervals={intervals} />
             </Paper>

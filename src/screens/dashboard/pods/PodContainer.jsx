@@ -144,7 +144,7 @@ export const PodContainer = () => {
                 </Paper>
 
                 {/* web only, and not on phones. Not rendered at all there, since
-                        a hidden chart has no size and warns about it */}
+                        a hidden chart has no size and warns about it 
                 {appState.showPods &&
                     !compact &&
                     PLATFORM !== Platform.DESKTOP && (
@@ -153,6 +153,7 @@ export const PodContainer = () => {
                             unitType={settings.unitType}
                         />
                     )}
+                        */}
             </Group>
 
             <ActionIcon
