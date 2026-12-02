@@ -1,6 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "qsa-dashboard",
+  "productName": "QSA Dashboard",
+  "mainBinaryName": "qsa-dashboard",
   "version": "../package.json",
   "identifier": "com.mikechambers.qsadashboard",
   "build": {
