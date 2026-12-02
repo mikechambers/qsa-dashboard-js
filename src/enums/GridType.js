@@ -35,12 +35,21 @@ export const GridType = Object.freeze({
 });
 
 //what the UI calls each type: label for the setting, description for the map
-//button
+//button, and region for one square or zone (an s is added for more than one)
 export const GRID_TYPE_INFO = Object.freeze({
     [GridType.MAIDENHEAD]: {
         label: "Maidenhead",
         description: "Grid squares",
+        region: "grid",
     },
-    [GridType.CQ_ZONES]: { label: "CQ", description: "CQ zones" },
-    [GridType.ITU_ZONES]: { label: "ITU", description: "ITU zones" },
+    [GridType.CQ_ZONES]: {
+        label: "CQ",
+        description: "CQ zones",
+        region: "CQ zone",
+    },
+    [GridType.ITU_ZONES]: {
+        label: "ITU",
+        description: "ITU zones",
+        region: "ITU zone",
+    },
 });

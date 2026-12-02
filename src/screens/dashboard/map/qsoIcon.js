@@ -26,6 +26,7 @@
 //the same scale as spots and RX pins. Drawn once, like the RX pins (see
 //rxSpotIcons)
 import { SignalColor } from "@/enums/SignalColor";
+import { QsoMark } from "@/enums/QsoMark";
 import { QSO_NO_REPORT_COLOR } from "./config";
 
 //the square before it is turned, and the white outline around it
@@ -42,13 +43,13 @@ export const getQsoSignal = (snr) =>
 export const getQsoColor = (signal) =>
     signal ? SignalColor.getColor(signal) : QSO_NO_REPORT_COLOR;
 
-//signal is from getQsoSignal. session marks a QSO logged this session, which
-//has a white dot in the middle
-export const getQsoIconId = (signal, session) =>
-    (signal ? `qso-marker-${signal}` : "qso-marker") +
-    (session ? "-SESSION" : "");
+//signal is from getQsoSignal. mark is the QsoMark in the middle (see
+//getQsoMark), or undefined for none: a white dot for a QSO logged this
+//session, or a white + for one in a new square or zone
+export const getQsoIconId = (signal, mark) =>
+    (signal ? `qso-marker-${signal}` : "qso-marker") + (mark ? `-${mark}` : "");
 
-const drawIcon = (signal, session) => {
+const drawIcon = (signal, mark) => {
     //the turned square's corners reach out to its diagonal
     const full = Math.ceil((QSO_ICON_SIZE + OUTLINE * 2) * Math.SQRT2);
     const canvas = document.createElement("canvas");
@@ -71,25 +72,38 @@ const drawIcon = (signal, session) => {
     ctx.lineJoin = "round";
     ctx.stroke(square);
 
-    if (session) {
+    if (mark === QsoMark.SESSION) {
         ctx.fillStyle = "white";
         ctx.beginPath();
         ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
         ctx.fill();
+    } else if (mark === QsoMark.NEW_REGION) {
+        //upright, not turned with the square
+        ctx.rotate(-Math.PI / 4);
+        const arm = 3;
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 1.8;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-arm, 0);
+        ctx.lineTo(arm, 0);
+        ctx.moveTo(0, -arm);
+        ctx.lineTo(0, arm);
+        ctx.stroke();
     }
 
     return canvas;
 };
 
-//one for each signal color and one for no report, each with and without
-//the session dot
+//one for each signal color and one for no report, each with no mark and
+//with each QsoMark
 export function addQsoIcons(map) {
     for (const signal of [undefined, ...SignalColor.cases]) {
-        for (const session of [false, true]) {
-            const canvas = drawIcon(signal, session);
+        for (const mark of [undefined, ...QsoMark.cases]) {
+            const canvas = drawIcon(signal, mark);
 
             map.addImage(
-                getQsoIconId(signal, session),
+                getQsoIconId(signal, mark),
                 canvas
                     .getContext("2d")
                     .getImageData(0, 0, canvas.width, canvas.height),

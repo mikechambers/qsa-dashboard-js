@@ -208,7 +208,7 @@ Once your log is imported:
 - **QSO tab**: lists your contacts.
 - **Map**: each QSO with a known grid is a diamond, colored by the report you sent. It is gray when the log has no dB report (for example, SSB and CW logs use RST).
 - **Worked grids**: with the grid turned on, the grid squares, CQ zones or ITU zones you have a QSO in are filled in gray (turn this off with **Shade grid regions that contain QSOs** in [Map settings](#map)). A QSO's zone is the one in your log (`CQZ` / `ITUZ`), or if the log doesn't have one, the zone its grid is in.
-- **New grids** (desktop, with WSJT-X): a CQ from a grid you have no QSOs in, on any band, shows a **+** in its pin.
+- **New grids** (desktop, with WSJT-X): a CQ from a grid you have no QSOs in, on any band, shows a **+** in its pin, on the map and in the table.
 
 To remove them, choose **Delete QSO History…** (from the table's **…** menu, or the **Spots** menu on desktop). This deletes the QSOs in the app, imported and logged, but doesn't change your log files.
 
@@ -282,7 +282,7 @@ If nothing happens, check that **Accept UDP requests** is on within WSJT-X. If W
 
 #### Log contacts
 
-When you log a QSO in WSJT-X, the dashboard adds it to your QSOs and shows a notification. QSOs logged this session have a white dot in their diamond on the map, and the **QSOs** summary counts them and selects the last one when clicked.
+When you log a QSO in WSJT-X, the dashboard adds it to your QSOs and shows a notification. QSOs logged this session have a white dot in their diamond, on the map and in the table (a **+** instead when the grid is on and it's a grid square or zone you hadn't worked before), and the **QSOs** summary counts them and selects the last one when clicked. With the grid on, the summary also shows how many grid squares (or CQ or ITU zones) you worked for the first time this session, on any band.
 
 This is on by default. Turn off **Log contacts** under **Settings** > **WSJT-X** to stop it.
 

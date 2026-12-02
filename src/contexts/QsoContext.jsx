@@ -33,6 +33,10 @@ import {
 import { loadCallsignLookup } from "@/utils/callsignLookup";
 import { getDXCCEntity } from "@/utils/geo";
 import { useSpotData } from "./SpotDataContext";
+import { useSettings } from "./SettingsContext";
+import { useZonePolygons } from "@/hooks/useZonePolygons";
+import { isZoneType } from "@/screens/dashboard/map/zoneData";
+import { getNewRegions } from "@/utils/newRegions";
 import { getStorageKey } from "@/utils/storage";
 import { getWorkedGrids, importAdif, loadQsos, saveQsos } from "@/utils/qsos";
 import { withRxDistance } from "@/utils/spots";
@@ -63,6 +67,7 @@ const QsoContext = createContext(null);
 //time out. The filters apply to them the same as to spots
 export function QsoProvider({ children }) {
     const { home, filter, ageTick } = useSpotData();
+    const { settings } = useSettings();
 
     //every QSO, newest first, before distances are added
     const [rawQsos, setRawQsos] = useState(readSaved);
@@ -93,8 +98,25 @@ export function QsoProvider({ children }) {
     //restarts
     const [sessionIds, setSessionIds] = useState(() => new Set());
 
+    //with the grid overlay on, the squares or zones (whichever it shows) first
+    //worked this session: { type, count, qsoIds }, or null with the grid off
+    //(or zones still loading). From every QSO, whatever the filters, and on
+    //any band, so a filter never makes one look new
+    const gridType = settings.showGridOverlay ? settings.gridType : null;
+    const zones = useZonePolygons(gridType);
+    const newRegions = useMemo(() => {
+        if (!gridType || (isZoneType(gridType) && !zones)) return null;
+        return {
+            type: gridType,
+            ...getNewRegions(rawQsos, gridType, zones, (q) =>
+                sessionIds.has(q.id),
+            ),
+        };
+    }, [rawQsos, gridType, zones, sessionIds]);
+
     //distance is from where we are now, like spots. session marks the ones
-    //logged this session
+    //logged this session, and newRegion the ones of those in a new square or
+    //zone (see newRegions)
     const qsos = useMemo(
         () =>
             rawQsos.map((qso) => {
@@ -106,11 +128,14 @@ export function QsoProvider({ children }) {
                     ? qso.with({ senderDXCC: getDXCCEntity(info.dxccCode) })
                     : qso;
                 const marked = sessionIds.has(qso.id)
-                    ? withCountry.with({ session: true })
+                    ? withCountry.with({
+                          session: true,
+                          newRegion: Boolean(newRegions?.qsoIds.has(qso.id)),
+                      })
                     : withCountry;
                 return withRxDistance(marked, home);
             }),
-        [rawQsos, home, lookupCallsign, sessionIds],
+        [rawQsos, home, lookupCallsign, sessionIds, newRegions],
     );
 
     const filteredQsos = useMemo(
@@ -175,6 +200,7 @@ export function QsoProvider({ children }) {
             qsos,
             filteredQsos,
             sessionQsos,
+            newRegions,
             workedGrids,
             importAdifText,
             clearQsos,
@@ -184,6 +210,7 @@ export function QsoProvider({ children }) {
             qsos,
             filteredQsos,
             sessionQsos,
+            newRegions,
             workedGrids,
             importAdifText,
             clearQsos,

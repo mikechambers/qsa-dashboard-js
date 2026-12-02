@@ -21,20 +21,52 @@
  * SOFTWARE.
  */
 
-import { Group, Text } from "@mantine/core";
-import { SPOT_TYPE_INFO } from "@/enums/SpotType";
+import { Group, Text, Tooltip } from "@mantine/core";
+import { SPOT_TYPE_INFO, SpotType } from "@/enums/SpotType";
 import { useTick } from "@/hooks/useTick";
 import { shortAge } from "@/utils/tableRows";
 import { SPOT_TYPE_COLORS } from "@/screens/dashboard/map/config";
 import { TypeIcon } from "@/screens/dashboard/map/TypeIcon";
+import { QsoMark } from "@/enums/QsoMark";
 
 //only this rerenders on each tick, not the table
 const Age = ({ date }) => shortAge(date, useTick());
 
-//under the callsign: what the row is, and how old
-export const TypeLine = ({ type, dx, date }) => (
+//what each QSO mark means
+const MARK_TOOLTIPS = {
+    [QsoMark.SESSION]: "Logged this session",
+    [QsoMark.NEW_REGION]: "Logged this session, in a new grid square or zone",
+};
+
+//the QSO diamond is drawn smaller in its box than the pins, so it gets more
+//room to look the same size, and for its mark to be readable
+const iconSize = (type) => (type === SpotType.QSO ? 0.75 : 0.55);
+
+const NEW_GRID_TOOLTIP = "New grid: no QSOs in this grid square yet";
+
+//under the callsign: what the row is, and how old. mark is a QSO's QsoMark,
+//shown in its diamond. newGrid marks a CQ from a grid not in the log, with a
+//+ in its pin, like on the map
+export const TypeLine = ({ type, dx, mark, newGrid, date }) => (
     <Group gap={4} wrap="nowrap">
-        <TypeIcon type={type} dx={dx} size={0.55} />
+        {mark || newGrid ? (
+            <Tooltip
+                label={newGrid ? NEW_GRID_TOOLTIP : MARK_TOOLTIPS[mark]}
+                withArrow
+            >
+                <span style={{ display: "flex" }}>
+                    <TypeIcon
+                        type={type}
+                        dx={dx}
+                        mark={mark}
+                        newGrid={newGrid}
+                        size={iconSize(type)}
+                    />
+                </span>
+            </Tooltip>
+        ) : (
+            <TypeIcon type={type} dx={dx} size={iconSize(type)} />
+        )}
         <Text
             size="xs"
             fw={600}

@@ -22,12 +22,16 @@
  */
 
 import { SpotType } from "@/enums/SpotType";
+import { QsoMark } from "@/enums/QsoMark";
 import { SPOT_TYPE_COLORS } from "./config";
 import { getRxSpotIconURL } from "./rxSpotIcons";
 
 //the map symbol for a type, for use in buttons. A QSO is a diamond, in the
-//QSO color rather than a signal color
-export const TypeIcon = ({ type, dx, size = 1 }) =>
+//QSO color rather than a signal color. mark is a QSO's QsoMark (see
+//getQsoMark): a dot for one logged this session, a + for one in a new square
+//or zone, like on the map. newGrid marks a CQ from a grid not in the log, with
+//a + in its pin
+export const TypeIcon = ({ type, dx, mark, newGrid, size = 1 }) =>
     type === SpotType.QSO ? (
         <svg
             width={16 * size}
@@ -45,6 +49,17 @@ export const TypeIcon = ({ type, dx, size = 1 }) =>
                 transform="rotate(45 8 8)"
                 fill={SPOT_TYPE_COLORS[type]}
             />
+            {mark === QsoMark.SESSION && (
+                <circle cx="8" cy="8" r="2.2" fill="white" />
+            )}
+            {mark === QsoMark.NEW_REGION && (
+                <path
+                    d="M5 8H11M8 5V11"
+                    stroke="white"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                />
+            )}
         </svg>
     ) : type === SpotType.TX ? (
         <svg
@@ -59,7 +74,7 @@ export const TypeIcon = ({ type, dx, size = 1 }) =>
         </svg>
     ) : (
         <img
-            src={getRxSpotIconURL(type, undefined, dx)}
+            src={getRxSpotIconURL(type, undefined, dx, newGrid)}
             alt=""
             width={20 * size}
             height={25 * size}

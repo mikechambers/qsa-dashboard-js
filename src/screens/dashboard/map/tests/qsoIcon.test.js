@@ -23,6 +23,7 @@
 
 import { describe, expect, it } from "vitest";
 import { SignalColor } from "@/enums/SignalColor";
+import { QsoMark, getQsoMark } from "@/enums/QsoMark";
 import { QSO_NO_REPORT_COLOR } from "@/screens/dashboard/map/config";
 import {
     getQsoColor,
@@ -46,13 +47,26 @@ describe("QSO marker colors", () => {
 });
 
 describe("QSO markers from this session", () => {
-    it("have their own icon", () => {
-        expect(getQsoIconId(SignalColor.STRONG, true)).toBe(
+    it("have their own icon for each mark", () => {
+        expect(getQsoIconId(SignalColor.STRONG, QsoMark.SESSION)).toBe(
             "qso-marker-STRONG-SESSION",
         );
-        expect(getQsoIconId(undefined, true)).toBe("qso-marker-SESSION");
-        expect(getQsoIconId(SignalColor.STRONG, false)).toBe(
+        expect(getQsoIconId(undefined, QsoMark.SESSION)).toBe(
+            "qso-marker-SESSION",
+        );
+        expect(getQsoIconId(SignalColor.STRONG, QsoMark.NEW_REGION)).toBe(
+            "qso-marker-STRONG-NEW_REGION",
+        );
+        expect(getQsoIconId(SignalColor.STRONG, undefined)).toBe(
             "qso-marker-STRONG",
+        );
+    });
+
+    it("get a + in a new region, or else a dot", () => {
+        expect(getQsoMark({})).toBeUndefined();
+        expect(getQsoMark({ session: true })).toBe(QsoMark.SESSION);
+        expect(getQsoMark({ session: true, newRegion: true })).toBe(
+            QsoMark.NEW_REGION,
         );
     });
 });

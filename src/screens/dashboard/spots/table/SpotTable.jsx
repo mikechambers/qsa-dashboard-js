@@ -65,6 +65,8 @@ import {
     getTableRows,
 } from "@/utils/tableRows";
 import { TableTabs } from "./TableTabs";
+import { getQsoMark } from "@/enums/QsoMark";
+import { isNewGrid } from "@/utils/qsos";
 import { TypeLine } from "./TypeLine";
 
 //what to say when there are no rows. tab is undefined for a mix of types
@@ -100,7 +102,7 @@ export const SpotTable = ({ onCollapse }) => {
     const { txSpots, filteredTxSpots, filter, setFilter } = useSpotData();
     const { types, shownTxSpots, shownQsos, show, setShow, reset } =
         useTypeFilter();
-    const { filteredQsos } = useQsos();
+    const { filteredQsos, workedGrids } = useQsos();
     const { confirmResetSession, confirmDeleteQsos, qsoCount } =
         useDeleteData();
     const { chooseFile } = useAdifImport();
@@ -407,6 +409,18 @@ export const SpotTable = ({ onCollapse }) => {
                                             <TypeLine
                                                 type={row.type}
                                                 dx={row.dx}
+                                                mark={
+                                                    row.type === SpotType.QSO
+                                                        ? getQsoMark(row.spot)
+                                                        : undefined
+                                                }
+                                                newGrid={
+                                                    row.type === SpotType.CQ &&
+                                                    isNewGrid(
+                                                        row.location?.grid,
+                                                        workedGrids,
+                                                    )
+                                                }
                                                 date={row.date}
                                             />
                                         </Table.Td>

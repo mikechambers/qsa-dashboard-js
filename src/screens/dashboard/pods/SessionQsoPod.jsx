@@ -31,19 +31,29 @@ import { useShownTypes } from "@/hooks/useTypeFilter";
 import { qsoKey } from "@/utils/selection";
 import { useTick } from "@/hooks/useTick";
 import { timeAgo } from "@/utils/date";
+import { GRID_TYPE_INFO } from "@/enums/GridType";
 import { PodBase } from "./PodBase";
 
 const TOOLTIP =
     "Contacts logged in WSJT-X this session. Click to select the last one";
 
+//"2 new grids", "1 new CQ zone", "no new ITU zones"
+const newRegionsText = (count, type) => {
+    const region = GRID_TYPE_INFO[type].region;
+    if (count === 0) return `no new ${region}s`;
+    return `${count} new ${region}${count === 1 ? "" : "s"}`;
+};
+
 //how many contacts have been logged in WSJT-X this session. Desktop
 //only, while WSJT-X and its Log contacts setting are on. Clicking it selects
-//the last one. divider adds a line after it, so whoever shows it doesn't
-//have to repeat when it shows
+//the last one. With the grid overlay on, the subvalue is how many squares or
+//zones (whichever the overlay shows) were first worked this session, on any
+//band and ignoring the filters. divider adds a line after it, so whoever
+//shows it doesn't have to repeat when it shows
 export const SessionQsoPod = ({ compact, divider }) => {
     const { settings } = useSettings();
     const { available } = useWsjtx();
-    const { sessionQsos } = useQsos();
+    const { sessionQsos, newRegions } = useQsos();
     const { focus } = useSelectedSpot();
     const { show, setTypeShown } = useShownTypes();
     //keeps "2m ago" up to date
@@ -61,9 +71,16 @@ export const SessionQsoPod = ({ compact, divider }) => {
               focus(qsoKey(last.id), last.senderLocation?.coordinates);
           }
         : undefined;
-    const subvalue = last
+    let subvalue = last
         ? `last ${last.senderCall} ${timeAgo(last.date)}`
         : "this session";
+    let compactSubvalue = "this session";
+
+    //null with the grid off, or zones still loading
+    if (newRegions) {
+        subvalue = newRegionsText(newRegions.count, newRegions.type);
+        compactSubvalue = subvalue;
+    }
 
     return (
         <>
@@ -73,7 +90,7 @@ export const SessionQsoPod = ({ compact, divider }) => {
                         label="QSOs"
                         value={sessionQsos.length}
                         subvalue={subvalue}
-                        compactSubvalue="this session"
+                        compactSubvalue={compactSubvalue}
                         onClick={onClick}
                         compact={compact}
                     />

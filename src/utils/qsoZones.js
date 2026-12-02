@@ -61,30 +61,37 @@ export function findZone(zones, [lon, lat]) {
     }
 }
 
+//a function that gives a QSO's zone (of type, a GridType), from zones, the
+//type's zone polygons: the one its log gave (CQZ / ITUZ), or else the one its
+//grid is in, or undefined. Remembers the grids it has looked up, as many QSOs
+//share one
+export function qsoZoneFinder(type, zones) {
+    const field = ZONE_FIELDS[type];
+    const zoneOfGrid = new Map();
+    return (qso) => {
+        const zone = qso[field];
+        const location = qso.senderLocation;
+        if (zone != null || !location) return zone ?? undefined;
+        if (!zoneOfGrid.has(location.grid)) {
+            zoneOfGrid.set(
+                location.grid,
+                findZone(zones, [location.longitude, location.latitude]),
+            );
+        }
+        return zoneOfGrid.get(location.grid);
+    };
+}
+
 //a FeatureCollection of the zones (of type, a GridType) that have a QSO in
 //them, from zones, the type's zone polygons. Each has properties
 //{ zone, count }. A QSO's zone is the one its log gave (CQZ / ITUZ), or else
 //the one its grid is in. QSOs with neither are left out
 export function getQsoZones(qsos, type, zones) {
-    const field = ZONE_FIELDS[type];
     const counts = new Map();
-    //grids looked up already, as many QSOs share one
-    const zoneOfGrid = new Map();
+    const zoneOf = qsoZoneFinder(type, zones);
 
     for (const qso of qsos) {
-        let zone = qso[field];
-
-        const location = qso.senderLocation;
-        if (zone == null && location) {
-            if (!zoneOfGrid.has(location.grid)) {
-                zoneOfGrid.set(
-                    location.grid,
-                    findZone(zones, [location.longitude, location.latitude]),
-                );
-            }
-            zone = zoneOfGrid.get(location.grid);
-        }
-
+        const zone = zoneOf(qso);
         if (zone == null) continue;
         counts.set(zone, (counts.get(zone) ?? 0) + 1);
     }

@@ -25,6 +25,7 @@ import { useEffect } from "react";
 import { QSO_LAYER } from "./config";
 import { getRxSpotMapCoordinates } from "./spotCoordinates";
 import { getQsoIconId, getQsoSignal } from "./qsoIcon";
+import { getQsoMark } from "@/enums/QsoMark";
 
 //draws a marker for each QSO, colored by the report we sent. qsos are the ones the filters leave. A QSO
 //without a grid has nowhere to go, so is left off
@@ -43,7 +44,7 @@ export function useQsoLayer(map, ready, qsos) {
                 },
                 properties: {
                     qsoId: qso.id,
-                    icon: getQsoIconId(getQsoSignal(qso.snr), qso.session),
+                    icon: getQsoIconId(getQsoSignal(qso.snr), getQsoMark(qso)),
                     time: qso.date.getTime(),
                 },
             }));
