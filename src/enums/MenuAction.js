@@ -25,7 +25,7 @@
 //ids in src-tauri/src/menu.rs are mapped to these by MENU_ACTIONS in
 //utils/menu.js
 const MenuActions = {
-    DELETE_SPOTS: "DELETE_SPOTS",
+    RESET_SESSION: "RESET_SESSION",
     DELETE_QSOS: "DELETE_QSOS",
 };
 

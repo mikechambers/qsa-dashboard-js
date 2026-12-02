@@ -29,37 +29,43 @@ import { useWsjtx } from "@/contexts/WsjtxContext";
 import { useQsos } from "@/contexts/QsoContext";
 import { useNotifications } from "@/contexts/NotificationContext";
 
-const confirm = ({ title, message, onConfirm }) =>
+const confirm = ({ title, message, confirmLabel = "Delete", onConfirm }) =>
     modals.openConfirmModal({
         title,
         centered: true,
         confirmProps: { color: "red" },
         children: createElement(Text, { size: "sm" }, message),
-        labels: { confirm: "Delete", cancel: "Cancel" },
+        labels: { confirm: confirmLabel, cancel: "Cancel" },
         onConfirm,
     });
 
-//asks before deleting all the spots, or all the QSOs. Used by the table and
+//asks before resetting the session (which deletes the spots), or deleting
+//all the QSOs. Used by the table and
 //the desktop menu. Must be inside ModalsProvider and NotificationProvider
 export function useDeleteData() {
-    const { clearSpots } = useSpotData();
+    const { clearSpots, restartSession } = useSpotData();
     const { clearRxSpots } = useWsjtx();
-    const { qsos, clearQsos } = useQsos();
+    const { qsos, clearQsos, clearSessionQsos } = useQsos();
     const qsoCount = qsos.length;
     const { notify } = useNotifications();
 
-    const confirmDeleteSpots = useCallback(
+    //a new session starts with no spots, so the timer, summaries and charts
+    //all cover the same time. QSOs are kept
+    const confirmResetSession = useCallback(
         () =>
             confirm({
-                title: "Delete All Spots",
+                title: "Reset Session",
                 message:
-                    "Are you sure you want to delete all spots? This action cannot be undone.",
+                    "Start a new session? This deletes all TX and RX spots and restarts the session timer. Your QSOs are kept. This can't be undone.",
+                confirmLabel: "Reset",
                 onConfirm: () => {
                     clearSpots();
                     clearRxSpots();
+                    clearSessionQsos();
+                    restartSession();
                 },
             }),
-        [clearSpots, clearRxSpots],
+        [clearSpots, clearRxSpots, clearSessionQsos, restartSession],
     );
 
     //with nothing to delete (the desktop menu item is always enabled), just
@@ -81,5 +87,5 @@ export function useDeleteData() {
         });
     }, [qsoCount, clearQsos, notify]);
 
-    return { confirmDeleteSpots, confirmDeleteQsos, qsoCount };
+    return { confirmResetSession, confirmDeleteQsos, qsoCount };
 }

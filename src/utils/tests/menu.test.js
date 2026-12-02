@@ -48,7 +48,7 @@ describe("getMenuState", () => {
 
 describe("MENU_ACTIONS", () => {
     it("maps the Rust item ids to actions", () => {
-        expect(MENU_ACTIONS.delete_spots).toBe(MenuAction.DELETE_SPOTS);
+        expect(MENU_ACTIONS.reset_session).toBe(MenuAction.RESET_SESSION);
         expect(MENU_ACTIONS.delete_qsos).toBe(MenuAction.DELETE_QSOS);
         expect(MENU_ACTIONS.dashboard).toBeUndefined();
     });

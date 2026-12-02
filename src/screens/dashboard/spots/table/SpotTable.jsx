@@ -98,7 +98,8 @@ export const SpotTable = ({ onCollapse }) => {
     const { txSpots, filteredTxSpots, filter } = useSpotData();
     const { types, shownTxSpots, shownQsos, show, setShow } = useTypeFilter();
     const { filteredQsos } = useQsos();
-    const { confirmDeleteSpots, confirmDeleteQsos, qsoCount } = useDeleteData();
+    const { confirmResetSession, confirmDeleteQsos, qsoCount } =
+        useDeleteData();
     const { chooseFile } = useAdifImport();
     //the row under the mouse
     const hoveredKey = useRef(null);
@@ -187,8 +188,8 @@ export const SpotTable = ({ onCollapse }) => {
                         variant="subtle"
                         size="xs"
                         color="red"
-                        title="Delete all spots."
-                        onClick={confirmDeleteSpots}
+                        title="Reset session: delete all spots and restart the timer."
+                        onClick={confirmResetSession}
                     >
                         <IconTrash />
                     </ActionIcon>
@@ -215,9 +216,9 @@ export const SpotTable = ({ onCollapse }) => {
                             <Menu.Item
                                 color="red"
                                 leftSection={<IconTrash size={14} />}
-                                onClick={confirmDeleteSpots}
+                                onClick={confirmResetSession}
                             >
-                                Delete Spots…
+                                Reset Session…
                             </Menu.Item>
                             <Menu.Item
                                 color="red"

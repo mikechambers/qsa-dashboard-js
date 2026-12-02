@@ -28,21 +28,21 @@ import { useDeleteData } from "@/hooks/useDeleteData";
 import { listenToDesktopEvent } from "@/utils/platform";
 import { MENU_ACTIONS } from "@/utils/menu";
 
-//does what the desktop menu's action items ask, like deleting the spots.
+//does what the desktop menu's action items ask, like resetting the session.
 //Shows nothing itself. Must be inside ModalsProvider
 export const MenuActions = () => {
-    const { confirmDeleteSpots, confirmDeleteQsos } = useDeleteData();
+    const { confirmResetSession, confirmDeleteQsos } = useDeleteData();
 
     useEffect(
         () =>
             listenToDesktopEvent(DesktopEvent.MENU_ACTION, (id) => {
                 const action = MENU_ACTIONS[id];
-                if (action === MenuAction.DELETE_SPOTS) confirmDeleteSpots();
+                if (action === MenuAction.RESET_SESSION) confirmResetSession();
                 else if (action === MenuAction.DELETE_QSOS) {
                     confirmDeleteQsos();
                 }
             }),
-        [confirmDeleteSpots, confirmDeleteQsos],
+        [confirmResetSession, confirmDeleteQsos],
     );
 
     return null;

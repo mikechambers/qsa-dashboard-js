@@ -34,9 +34,9 @@ import { timeAgo } from "@/utils/date";
 import { PodBase } from "./PodBase";
 
 const TOOLTIP =
-    "Contacts logged in WSJT-X since the app started. Click to select the last one";
+    "Contacts logged in WSJT-X this session. Click to select the last one";
 
-//how many contacts have been logged in WSJT-X since the app started. Desktop
+//how many contacts have been logged in WSJT-X this session. Desktop
 //only, while WSJT-X and its Log contacts setting are on. Clicking it selects
 //the last one. divider adds a line after it, so whoever shows it doesn't
 //have to repeat when it shows

@@ -19,7 +19,7 @@ const ISSUES: &str = "issues";
 const IMPORT_ADIF: &str = "import_adif";
 // items the web app handles, sent with ACTION_EVENT (see MENU_ACTIONS in
 // src/utils/menu.js)
-const DELETE_SPOTS: &str = "delete_spots";
+const RESET_SESSION: &str = "reset_session";
 const DELETE_QSOS: &str = "delete_qsos";
 
 const APP_NAME: &str = "QSA Dashboard";
@@ -84,7 +84,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
       open_link(app, ISSUES_URL);
     } else if id == IMPORT_ADIF {
       import_adif(app);
-    } else if [DELETE_SPOTS, DELETE_QSOS].contains(&id) {
+    } else if [RESET_SESSION, DELETE_QSOS].contains(&id) {
       if let Err(error) = app.emit(ACTION_EVENT, id) {
         log::error!("could not send menu event: {error}");
       }
@@ -187,7 +187,7 @@ fn mac_menu(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>> {
     &[
       &item(app, IMPORT_ADIF, "Import ADIF…", Some("CmdOrCtrl+I"))?,
       &PredefinedMenuItem::separator(app)?,
-      &item(app, DELETE_SPOTS, "Delete Spots…", None)?,
+      &item(app, RESET_SESSION, "Reset Session…", None)?,
       &item(app, DELETE_QSOS, "Delete QSO History…", None)?,
       &PredefinedMenuItem::separator(app)?,
       &PredefinedMenuItem::close_window(app, None)?,
@@ -264,7 +264,7 @@ fn window_menu_bar(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>
     &[
       &item(app, IMPORT_ADIF, "&Import ADIF…", Some("Ctrl+I"))?,
       &PredefinedMenuItem::separator(app)?,
-      &item(app, DELETE_SPOTS, "&Delete Spots…", None)?,
+      &item(app, RESET_SESSION, "&Reset Session…", None)?,
       &item(app, DELETE_QSOS, "Delete &QSO History…", None)?,
       &PredefinedMenuItem::separator(app)?,
       &items.settings,

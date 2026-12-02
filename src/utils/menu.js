@@ -34,7 +34,7 @@ export const MENU_PATHS = {
 //what each native menu item that does something asks for. The ids come from
 //src-tauri/src/menu.rs
 export const MENU_ACTIONS = {
-    delete_spots: MenuAction.DELETE_SPOTS,
+    reset_session: MenuAction.RESET_SESSION,
     delete_qsos: MenuAction.DELETE_QSOS,
 };
 

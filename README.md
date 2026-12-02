@@ -6,7 +6,7 @@ It provides insight into how your signal is propagating, as well as antenna perf
 
 You can install it locally (web or desktop) as well as use it at [https://w6msh.mikechambers.com/](https://w6msh.mikechambers.com/).
 
-Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.info/).
+Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.info/), as well as directly from [WJST-X](https://wsjtx.github.io/wsjtx/index.html) on desktop.
 
 [![Expanded screenshot](images/screenshot-expanded.png)](images/screenshot-expanded.png?raw=true)
 
@@ -34,7 +34,7 @@ Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.in
 All of the above and:
 
 - Mac, Windows and Linux desktop client
-- WSJT-X integration (direct and multicast)
+- WSJT-X integration (direct and multicast).
 - Spots (RX) directly from your radio's decodes (with WSJT-X integration)
 - Realtime CQ calls and mapping (with WSJT-X integration)
 - See CQs from grids you haven't worked (with WSJT-X integration and an imported log)
@@ -105,9 +105,9 @@ $ npm run preview
 
 Download the installer for your system from the [releases page](https://github.com/mikechambers/qsa-dashboard-js/releases).
 
-Maps are included with the app, but you still need an online connection to receive spots.
+Maps are included with the app, but you still need an online connection to receive spots from the MQTT feed from PSKReport.
 
-To use the WSJT-X features, open **Settings**, select **WSJT-X** and turn on **Connect to WSJT-X**. The port must match the UDP server port in WSJT-X.
+To use the WSJT-X features, open **Settings**, select **WSJT-X** and turn on **Connect to WSJT-X**. The port must match the UDP server port in WSJT-X. Both direct connection and multicast are supported.
 
 #### Build your own
 
@@ -186,11 +186,15 @@ Data is retained per session, with a maximum of 3,000 TX spots and 3,000 RX stat
 
 You can hover over a spot in the table or on the map to select it, and its details will be displayed. Click it to pin the selection, so it stays selected when you move away.
 
+### Reset the session
+
+A session starts when the app opens, and the **Session** timer shows how long it has been running. To start a new one, click the timer, or choose **Reset Session…** (from the table's **…** menu, or the **File** menu on desktop). This deletes all TX and RX spots and restarts the timer, so the summaries and charts start fresh. Your QSOs are kept.
+
 The table has a tab for each type: All, TX, RX, CQ and QSO. CQ needs the desktop app with WSJT-X.
 
 ### Import your log
 
-Import your log as an ADIF file (`.adi` or `.adif`) to see your contacts (QSOs) alongside your spots.
+Import your ADIF QSO log files (`.adi` or `.adif`) to see your contacts alongside your spots.
 
 - **Web**: in the table's **…** menu, choose **Import ADIF…**.
 - **Desktop**: choose **File** > **Import ADIF…** (`Cmd+I` on Mac, `Ctrl+I` on Windows and Linux).
@@ -206,25 +210,27 @@ Once your log is imported:
 - **Worked grids**: with grid squares turned on, the grid squares you have a QSO in are filled in gray.
 - **New grids** (desktop, with WSJT-X): a CQ from a grid you have no QSOs in, on any band, shows a **+** in its pin.
 
-To remove them, choose **Delete QSO History…** (from the same menu as the import). This deletes the QSOs in the app, imported and logged, but doesn't change your log files. **Delete Spots…**, in the same menu, clears the TX and RX spots.
+To remove them, choose **Delete QSO History…** (from the same menu as the import). This deletes the QSOs in the app, imported and logged, but doesn't change your log files.
 
 ### WSJT-X (desktop app)
 
 Connect the desktop app to WSJT-X to see the stations you are hearing, along with who hears you.
 
-#### Choose direct or multicast
+#### Direct or multicast
 
-- **Direct** (the default): the dashboard is the only program receiving from WSJT-X.
-- **Multicast**: the dashboard shares WSJT-X with other programs, such as a logger.
+There is no setting for this. The address you enter decides it:
+
+- **Direct**: a normal address, such as `127.0.0.1` (the default). The dashboard is the only program receiving from WSJT-X.
+- **Multicast**: a multicast address, from `224.0.0.0` to `239.255.255.255` (such as `239.255.0.1`). The dashboard shares WSJT-X with other programs, such as a logger.
 
 In both cases, the address and port must be the same in WSJT-X and in the dashboard. The WSJT-X settings are under **Settings** > **Reporting** > **UDP Server**. Turn on **Accept UDP requests** there if you want to reply to CQs from the dashboard.
 
 #### Direct
 
-| SETTING | WSJT-X | DASHBOARD |
-| ------: | ------ | --------- |
-| **Address** | **UDP Server**: `127.0.0.1` | **Address**: `127.0.0.1` |
-| **Port** | **UDP Server port number**: `2237` | **Port**: `2237` |
+|     SETTING | WSJT-X                             | DASHBOARD                |
+| ----------: | ---------------------------------- | ------------------------ |
+| **Address** | **UDP Server**: `127.0.0.1`        | **Address**: `127.0.0.1` |
+|    **Port** | **UDP Server port number**: `2237` | **Port**: `2237`         |
 
 If WSJT-X is on another computer, use the network address of the computer running the dashboard in both places, instead of `127.0.0.1`.
 
@@ -234,17 +240,17 @@ Only one program can listen on a direct address and port. If another already is,
 
 Pick a multicast address, such as `239.255.0.1`, and use it everywhere.
 
-| SETTING | WSJT-X | DASHBOARD |
-| ------: | ------ | --------- |
-| **Address** | **UDP Server**: `239.255.0.1` | **Address**: `239.255.0.1` |
-| **Port** | **UDP Server port number**: `2237` | **Port**: `2237` |
+|     SETTING | WSJT-X                             | DASHBOARD                  |
+| ----------: | ---------------------------------- | -------------------------- |
+| **Address** | **UDP Server**: `239.255.0.1`      | **Address**: `239.255.0.1` |
+|    **Port** | **UDP Server port number**: `2237` | **Port**: `2237`           |
 
 Also in WSJT-X:
 
 - **Outgoing interfaces**: select the loopback interface (such as `loopback_0`) if all of the programs are on the same computer. If any are on another computer, also select your Ethernet or Wi-Fi interface.
 - **Multicast TTL**: `1` keeps the messages on your local network.
 
-Set each of the other programs to the same address and port. For example, in [QLog](https://github.com/foldynl/QLog), open **Settings** > **Network**, and under **Wsjtx** turn on **Join Multicast**, set **Multicast Address** to `239.255.0.1` and **Port** to `2237`.
+Set each of the other programs to the same address and port.
 
 #### Connect the dashboard
 
@@ -270,13 +276,13 @@ Stations are listed once for each band you heard them on, and are kept for the s
 
 Click a CQ station, then click **Reply**. This is the same as double clicking its message in WSJT-X.
 
-> **Warning:** Reply can put your radio on the air. Only click it if you are ready to transmit. While trying it out, disconnect the radio or use a dummy load.
+> **Warning:** Reply can put your radio on the air. Only click it if you are ready to transmit.
 
-If nothing happens, check that **Accept UDP requests** is on. If WSJT-X selects the station but does not transmit, press **Enable Tx** in WSJT-X.
+If nothing happens, check that **Accept UDP requests** is on within WSJT-X. If WSJT-X selects the station but does not transmit, press **Enable Tx** in WSJT-X.
 
 #### Log contacts
 
-When you log a QSO in WSJT-X, the dashboard adds it to your QSOs and shows a notification. QSOs logged since the app started have a white dot in their diamond on the map, and the **QSOs** summary counts them and selects the last one when clicked.
+When you log a QSO in WSJT-X, the dashboard adds it to your QSOs and shows a notification. QSOs logged this session have a white dot in their diamond on the map, and the **QSOs** summary counts them and selects the last one when clicked.
 
 This is on by default. Turn off **Log contacts** under **Settings** > **WSJT-X** to stop it.
 
@@ -284,15 +290,15 @@ This is on by default. Turn off **Log contacts** under **Settings** > **WSJT-X**
 
 Use the filter bar to narrow what is shown across summaries, the map and table. Filters apply right away, to everything on the dashboard: the table, map, summary and charts.
 
-|       **FILTER** | **DESCRIPTION**                                                                                                       |
-| ---------------: | --------------------------------------------------------------------------------------------------------------------- |
-|     **Callsign** | Only show stations whose callsign starts with this. For TX, this is the station that heard you.                      |
-|         **Band** | Only show the selected band.                                                                                          |
-|         **Mode** | Only show the selected mode.                                                                                          |
-|          **Age** | Only show reports from the last 5, 15 or 30 minutes, or the last hour. The default is All.                            |
-|         **Type** | Show All, or only Spots (TX), Spots (RX), CQ or QSOs. CQ needs WSJT-X.                                               |
-|      **Min SNR** | Hide signals weaker than this. For TX, how well they heard you. For RX and CQ, how well you heard them.               |
-| **Min Distance** | Hide stations closer than this.                                                                                       |
+|       **FILTER** | **DESCRIPTION**                                                                                         |
+| ---------------: | ------------------------------------------------------------------------------------------------------- |
+|     **Callsign** | Only show stations whose callsign starts with this. For TX, this is the station that heard you.         |
+|         **Band** | Only show the selected band.                                                                            |
+|         **Mode** | Only show the selected mode.                                                                            |
+|          **Age** | Only show reports from the last 5, 15 or 30 minutes, or the last hour. The default is All.              |
+|         **Type** | Show All, or only Spots (TX), Spots (RX), CQ or QSOs. CQ needs WSJT-X.                                  |
+|      **Min SNR** | Hide signals weaker than this. For TX, how well they heard you. For RX and CQ, how well you heard them. |
+| **Min Distance** | Hide stations closer than this.                                                                         |
 
 **Reset** clears all of the filters. Apart from Type, filters are not saved, so they also reset when you reload or restart the app.
 
@@ -322,9 +328,9 @@ Open settings with the **Settings** button in the web version. In the desktop ap
 
 Click **Update station** to save changes.
 
-|           SETTING | DESCRIPTION                                                                                       |
-| ----------------: | ------------------------------------------------------------------------------------------------- |
-|      **Callsign** | _(required)_ The callsign whose signal you want to track.                                         |
+|          SETTING | DESCRIPTION                                                                                                                 |
+| ---------------: | --------------------------------------------------------------------------------------------------------------------------- |
+|     **Callsign** | _(required)_ The callsign whose signal you want to track.                                                                   |
 | **Current Grid** | The maidenhead grid you are operating from now (4 or 6 characters). Used for your location on the map, paths and distances. |
 
 ### WSJT-X (desktop app)
@@ -340,11 +346,11 @@ Click **Update connection** to save a new address or port.
 
 ### General
 
-|            SETTING | DESCRIPTION                                                                  |
-| -----------------: | ---------------------------------------------------------------------------- |
-|          **Theme** | Light or Dark.                                                               |
-|          **Units** | Metric or Imperial.                                                          |
-|      **Time Zone** | UTC or Local (your system time zone).                                        |
+|       SETTING | DESCRIPTION                           |
+| ------------: | ------------------------------------- |
+|     **Theme** | Light or Dark.                        |
+|     **Units** | Metric or Imperial.                   |
+| **Time Zone** | UTC or Local (your system time zone). |
 
 ### Map
 
@@ -352,7 +358,7 @@ Click **Update connection** to save a new address or port.
 | ---------------------: | ---------------------------------------------------------------------------------------------------------------------------- |
 |          **Grey Line** | Show the transition between day and night. Can be useful for timing band openings.                                           |
 | **Horizon / twilight** | Which lines the grey line draws: Horizon, Civil, Nautical and Astronomical twilight. All but Astronomical are on by default. |
-|       **Grid squares** | Show Maidenhead grid squares and their labels: 4 character squares, and 6 character squares when zoomed in. Off by default. |
+|       **Grid squares** | Show Maidenhead grid squares and their labels: 4 character squares, and 6 character squares when zoomed in. Off by default.  |
 |     **Distance rings** | Turns the distance rings on or off. Rings need a location grid.                                                              |
 |           **Distance** | Rings at fixed distances around your location, in your selected units.                                                       |
 |       **Max distance** | A ring at the furthest TX spot shown, and one (in blue) at the furthest RX station.                                          |
@@ -361,8 +367,8 @@ Grey Line, Grid squares and Distance rings can also be turned on and off with th
 
 ### Log
 
-|              SETTING | DESCRIPTION                                                                                               |
-| -------------------: | --------------------------------------------------------------------------------------------------------- |
+|              SETTING | DESCRIPTION                                                                                             |
+| -------------------: | ------------------------------------------------------------------------------------------------------- |
 | **Known modes only** | Only import QSOs in the [supported modes](#supported-modes). On by default. Applies to the next import. |
 
 ### Misc
@@ -411,8 +417,8 @@ The web version loads its map from [Maptoolkit](https://maptoolkit.org). The des
 - Online connection (only while downloading)
 - `git`
 - The [pmtiles command line tool](https://github.com/protomaps/go-pmtiles/releases), on your PATH
-  - macOS: `brew install pmtiles`
-  - Windows and Linux: download the file for your system from the releases page, and put `pmtiles` (`pmtiles.exe` on Windows) in a folder on your PATH. Then open a new terminal.
+    - macOS: `brew install pmtiles`
+    - Windows and Linux: download the file for your system from the releases page, and put `pmtiles` (`pmtiles.exe` on Windows) in a folder on your PATH. Then open a new terminal.
 
 #### Download or update the maps
 

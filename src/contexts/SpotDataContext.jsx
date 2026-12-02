@@ -56,6 +56,8 @@ import { gridToLocation } from "@/utils/geo";
 import { isValidMaidenheadGrid } from "@/utils/radio";
 import { useTick } from "@/hooks/useTick";
 
+const startOfSecond = () => Math.floor(Date.now() / 1000) * 1000;
+
 //portable calls have a "." in place of "/" in topics
 const normalizeCall = (c) => c?.toUpperCase().replace(/\./g, "/");
 
@@ -128,6 +130,15 @@ export function SpotDataProvider({ children }) {
         rxBatchRef.current = [];
         setRxSpots([]);
     }, []);
+
+    //when the session began, on a whole second so the timer counts up with
+    //the clock. A session is the spots collected since then: resetting it
+    //(confirmResetSession in useDeleteData) also clears them
+    const [sessionStart, setSessionStart] = useState(startOfSecond);
+    const restartSession = useCallback(
+        () => setSessionStart(startOfSecond()),
+        [],
+    );
 
     const mostRecentTxSpot = useMemo(() => {
         return filteredTxSpots[0];
@@ -351,6 +362,8 @@ export function SpotDataProvider({ children }) {
         () => ({
             txSpots,
             clearSpots,
+            sessionStart,
+            restartSession,
             rxSpots,
             home,
             setHomeGrid,
@@ -367,6 +380,8 @@ export function SpotDataProvider({ children }) {
         [
             txSpots,
             clearSpots,
+            sessionStart,
+            restartSession,
             rxSpots,
             home,
             setHomeGrid,

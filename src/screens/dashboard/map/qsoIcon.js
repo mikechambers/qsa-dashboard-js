@@ -42,8 +42,8 @@ export const getQsoSignal = (snr) =>
 export const getQsoColor = (signal) =>
     signal ? SignalColor.getColor(signal) : QSO_NO_REPORT_COLOR;
 
-//signal is from getQsoSignal. session marks a QSO logged since the app
-//started, which has a white dot in the middle
+//signal is from getQsoSignal. session marks a QSO logged this session, which
+//has a white dot in the middle
 export const getQsoIconId = (signal, session) =>
     (signal ? `qso-marker-${signal}` : "qso-marker") +
     (session ? "-SESSION" : "");

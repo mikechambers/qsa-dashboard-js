@@ -88,12 +88,13 @@ export function QsoProvider({ children }) {
         };
     }, [needsLookup]);
 
-    //ids of the QSOs logged in WSJT-X since the app started. Not saved, so
-    //they are only marked until it restarts
+    //ids of the QSOs logged in WSJT-X this session (since the app started or
+    //the session was reset). Not saved, so they are only marked until it
+    //restarts
     const [sessionIds, setSessionIds] = useState(() => new Set());
 
     //distance is from where we are now, like spots. session marks the ones
-    //logged since the app started
+    //logged this session
     const qsos = useMemo(
         () =>
             rawQsos.map((qso) => {
@@ -158,11 +159,15 @@ export function QsoProvider({ children }) {
         setSessionIds(new Set());
     }, [update]);
 
+    //for a session reset: the QSOs are kept, but are no longer marked as
+    //from this session
+    const clearSessionQsos = useCallback(() => setSessionIds(new Set()), []);
+
     //every grid in the log, whatever the filters, so a station isn't called
     //new just because a filter hides the QSO with it
     const workedGrids = useMemo(() => getWorkedGrids(rawQsos), [rawQsos]);
 
-    //the QSOs logged in WSJT-X since the app started, newest first
+    //the QSOs logged in WSJT-X this session, newest first
     const sessionQsos = useMemo(() => qsos.filter((q) => q.session), [qsos]);
 
     const value = useMemo(
@@ -173,6 +178,7 @@ export function QsoProvider({ children }) {
             workedGrids,
             importAdifText,
             clearQsos,
+            clearSessionQsos,
         }),
         [
             qsos,
@@ -181,6 +187,7 @@ export function QsoProvider({ children }) {
             workedGrids,
             importAdifText,
             clearQsos,
+            clearSessionQsos,
         ],
     );
 

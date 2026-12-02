@@ -21,35 +21,28 @@
  * SOFTWARE.
  */
 
-import { useState } from "react";
 import { PodBase } from "./PodBase";
 import { formatHMS } from "@/utils/view";
 import { timeAgo } from "@/utils/date";
 import { useTick } from "@/hooks/useTick";
 import { Tooltip } from "@mantine/core";
+import { useSpotData } from "@/contexts/SpotDataContext";
+import { useDeleteData } from "@/hooks/useDeleteData";
 
-//outside the component, so the session carries on when the summary is
-//collapsed. On a whole second, so it counts up with the clock
-let sessionStart = null;
+const RESET_TEXT = "Click to reset the session";
 
-const startOfSecond = () => Math.floor(Date.now() / 1000) * 1000;
-
+//how long the session has run. Clicking it asks to reset the session, which
+//also deletes the spots (see confirmResetSession in useDeleteData)
 export const ElapsedTimePod = ({ mostRecentTxSpot, compact }) => {
     const now = useTick();
-    //rerenders straight away on a reset, without waiting for the next tick
-    const [, setResets] = useState(0);
+    const { sessionStart } = useSpotData();
+    const { confirmResetSession } = useDeleteData();
 
-    sessionStart ??= startOfSecond();
     const seconds = Math.max(0, Math.floor((now - sessionStart) / 1000));
 
     const subvalue = mostRecentTxSpot
         ? `last TX spot ${timeAgo(mostRecentTxSpot.date)}`
         : "";
-
-    const onClick = () => {
-        sessionStart = startOfSecond();
-        setResets((n) => n + 1);
-    };
 
     const f = formatHMS(seconds);
 
@@ -60,23 +53,23 @@ export const ElapsedTimePod = ({ mostRecentTxSpot, compact }) => {
         return (
             <PodBase
                 value={f}
-                title={`${last}Click to reset`}
+                title={`${last}${RESET_TEXT}`}
                 useMonospace={true}
-                onClick={onClick}
+                onClick={confirmResetSession}
                 compact
             />
         );
     }
 
     return (
-        <Tooltip label="Click to reset" withArrow>
+        <Tooltip label={RESET_TEXT} withArrow>
             <span>
                 <PodBase
                     label="Session"
                     value={f}
                     subvalue={subvalue}
                     useMonospace={true}
-                    onClick={onClick}
+                    onClick={confirmResetSession}
                 />
             </span>
         </Tooltip>
