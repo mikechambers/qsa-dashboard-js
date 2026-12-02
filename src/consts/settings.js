@@ -22,6 +22,7 @@
  */
 
 import { DisplayMode } from "@/enums/DisplayMode";
+import { GridType } from "@/enums/GridType";
 import { TimeMode } from "@/enums/TimeMode";
 import { UnitType } from "@/enums/UnitType";
 import { ElevationValue } from "@/lib/twilight";
@@ -42,6 +43,8 @@ export const GREYLINE_ELEVATION_VALUES_DEFAULT = [
 export const DISTANCE_OVERLAY_ENABLED_DEFAULT = true;
 
 export const GRID_OVERLAY_ENABLED_DEFAULT = false;
+export const GRID_TYPE_DEFAULT = GridType.MAIDENHEAD;
+export const GRID_FILL_ENABLED_DEFAULT = true;
 export const DISTANCE_RINGS_ENABLED_DEFAULT = true;
 export const DISPLAY_MAX_DISTANCE_DEFAULT = true;
 

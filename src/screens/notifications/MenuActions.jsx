@@ -54,7 +54,7 @@ export const MenuActions = () => {
             [MenuAction.TOGGLE_SUMMARY]: () => setShowPods(!appState.showPods),
             [MenuAction.TOGGLE_GREY_LINE]: () =>
                 setShowGreyline(!settings.showGreyline),
-            [MenuAction.TOGGLE_GRID_SQUARES]: () =>
+            [MenuAction.TOGGLE_GRID_OVERLAY]: () =>
                 setShowGridOverlay(!settings.showGridOverlay),
             [MenuAction.TOGGLE_DISTANCE_RINGS]: () =>
                 setShowDistanceOverlay(!settings.showDistanceOverlay),

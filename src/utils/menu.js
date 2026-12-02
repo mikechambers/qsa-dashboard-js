@@ -39,7 +39,7 @@ export const MENU_ACTIONS = {
     delete_qsos: MenuAction.DELETE_QSOS,
     show_summary: MenuAction.TOGGLE_SUMMARY,
     grey_line: MenuAction.TOGGLE_GREY_LINE,
-    grid_squares: MenuAction.TOGGLE_GRID_SQUARES,
+    grid_overlay: MenuAction.TOGGLE_GRID_OVERLAY,
     distance_rings: MenuAction.TOGGLE_DISTANCE_RINGS,
     dark_mode: MenuAction.TOGGLE_DARK_MODE,
 };
@@ -73,7 +73,7 @@ export const getMenuState = ({
         deleteQsos: qsoCount > 0,
         showSummary: toggle(showSummary),
         greyLine: toggle(settings.showGreyline),
-        gridSquares: toggle(settings.showGridOverlay),
+        gridOverlay: toggle(settings.showGridOverlay),
         distanceRings: toggle(settings.showDistanceOverlay),
         darkMode: toggle(settings.displayMode === DisplayMode.DARK),
     };

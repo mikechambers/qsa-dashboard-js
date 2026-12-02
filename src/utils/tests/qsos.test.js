@@ -112,6 +112,20 @@ describe("Qso.fromAdif", () => {
         expect(qso.snr).toBeUndefined();
         expect(qso.senderLocation).toBeUndefined();
         expect(qso.confirmed).toBe(false);
+        expect(qso.cqZone).toBeUndefined();
+        expect(qso.ituZone).toBeUndefined();
+    });
+
+    it("reads the CQ and ITU zones, if the log has them", () => {
+        const qso = Qso.fromAdif({ ...record, CQZ: "5", ITUZ: "08" });
+        expect(qso.cqZone).toBe(5);
+        expect(qso.ituZone).toBe(8);
+        //and keeps them, so they are there when it is loaded again
+        expect(qso.adif).toMatchObject({ CQZ: "5", ITUZ: "08" });
+
+        const bad = Qso.fromAdif({ ...record, CQZ: "41", ITUZ: "x" });
+        expect(bad.cqZone).toBeUndefined();
+        expect(bad.ituZone).toBeUndefined();
     });
 });
 

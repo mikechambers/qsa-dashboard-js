@@ -84,7 +84,7 @@ describe("getMenuState", () => {
         const s = state();
         expect(s.showSummary).toEqual({ checked: true, enabled: true });
         expect(s.greyLine).toEqual({ checked: true, enabled: true });
-        expect(s.gridSquares).toEqual({ checked: false, enabled: true });
+        expect(s.gridOverlay).toEqual({ checked: false, enabled: true });
         expect(s.distanceRings).toEqual({ checked: true, enabled: true });
         expect(s.darkMode).toEqual({ checked: false, enabled: true });
 

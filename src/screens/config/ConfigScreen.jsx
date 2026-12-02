@@ -52,6 +52,7 @@ import screenClasses from "@/screens/screens.module.css";
 import { UnitType } from "@/enums/UnitType";
 import { TimeMode } from "@/enums/TimeMode";
 import { DisplayMode } from "@/enums/DisplayMode";
+import { GRID_TYPE_INFO, GridType } from "@/enums/GridType";
 import { Mode } from "@/enums/Mode";
 import { ElevationValue } from "@/lib/twilight";
 
@@ -132,6 +133,8 @@ export default function ConfigScreen() {
         setDisplayMode,
         setShowGreyline,
         setShowGridOverlay,
+        setGridType,
+        setFillWorkedGrid,
         setShowDistanceOverlay,
         setShowDistanceRings,
         setShowMaxDistance,
@@ -393,8 +396,8 @@ export default function ConfigScreen() {
                                     <Divider />
 
                                     <Switch
-                                        label="Grid squares"
-                                        description="Display Maidenhead grid squares."
+                                        label="Grid"
+                                        description="Display a grid overlay on the map."
                                         labelPosition="left"
                                         checked={settings.showGridOverlay}
                                         onChange={(e) =>
@@ -407,6 +410,28 @@ export default function ConfigScreen() {
                                                 justifyContent: "space-between",
                                             },
                                         }}
+                                    />
+
+                                    {/* one at a time. The switch and the map
+                                        button turn on whichever is picked */}
+                                    <SegmentedControl
+                                        fullWidth
+                                        value={settings.gridType}
+                                        onChange={setGridType}
+                                        data={GridType.cases.map((type) => ({
+                                            label: GRID_TYPE_INFO[type].label,
+                                            value: type,
+                                        }))}
+                                    />
+
+                                    <Checkbox
+                                        label="Shade grid regions that contain QSOs"
+                                        checked={settings.fillWorkedGrid}
+                                        onChange={(e) =>
+                                            setFillWorkedGrid(
+                                                e.currentTarget.checked,
+                                            )
+                                        }
                                     />
 
                                     <Divider />

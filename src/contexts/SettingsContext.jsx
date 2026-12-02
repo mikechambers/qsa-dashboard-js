@@ -25,6 +25,7 @@ import { createContext, useCallback, useContext, useMemo } from "react";
 import { UnitType } from "@/enums/UnitType";
 import { TimeMode } from "@/enums/TimeMode";
 import { DisplayMode } from "@/enums/DisplayMode";
+import { GridType } from "@/enums/GridType";
 import { ElevationValue } from "@/lib/twilight";
 
 import {
@@ -37,6 +38,8 @@ import {
     GREYLINE_ELEVATION_VALUES_DEFAULT,
     GREYLINE_ENABLED_DEFAULT,
     GRID_OVERLAY_ENABLED_DEFAULT,
+    GRID_TYPE_DEFAULT,
+    GRID_FILL_ENABLED_DEFAULT,
     GRID_DEFAULT,
     IMPORT_KNOWN_MODES_ONLY_DEFAULT,
     TIME_MODE_DEFAULT,
@@ -99,6 +102,22 @@ export function SettingsProvider({ children }) {
     const [showGridOverlay, setShowGridOverlay] = usePersisted(
         "showGridOverlay",
         GRID_OVERLAY_ENABLED_DEFAULT,
+    );
+
+    //which grid the overlay draws (see GridType). A saved value that isn't a
+    //type we know (edited, or from another version) falls back to the default
+    const [savedGridType, setGridType] = usePersisted(
+        "gridType",
+        GRID_TYPE_DEFAULT,
+    );
+    const gridType = GridType.cases.includes(savedGridType)
+        ? savedGridType
+        : GRID_TYPE_DEFAULT;
+
+    //whether the grid squares or zones with a QSO are filled in
+    const [fillWorkedGrid, setFillWorkedGrid] = usePersisted(
+        "fillWorkedGrid",
+        GRID_FILL_ENABLED_DEFAULT,
     );
 
     const [demoMode, setDemoMode] = usePersisted(
@@ -171,6 +190,8 @@ export function SettingsProvider({ children }) {
             displayMode,
             showGreyline,
             showGridOverlay,
+            gridType,
+            fillWorkedGrid,
             showDistanceOverlay,
             showDistanceRings,
             demoMode,
@@ -190,6 +211,8 @@ export function SettingsProvider({ children }) {
             displayMode,
             showGreyline,
             showGridOverlay,
+            gridType,
+            fillWorkedGrid,
             showDistanceOverlay,
             showDistanceRings,
             demoMode,
@@ -213,6 +236,8 @@ export function SettingsProvider({ children }) {
             setDisplayMode,
             setShowGreyline,
             setShowGridOverlay,
+            setGridType,
+            setFillWorkedGrid,
             setShowDistanceOverlay,
             setShowDistanceRings,
             setShowMaxDistance,
@@ -233,6 +258,8 @@ export function SettingsProvider({ children }) {
             setDisplayMode,
             setShowGreyline,
             setShowGridOverlay,
+            setGridType,
+            setFillWorkedGrid,
             setShowDistanceOverlay,
             setShowDistanceRings,
             setShowMaxDistance,

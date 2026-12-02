@@ -25,7 +25,7 @@ Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.in
 - Realtime Spots (RX), who you hear (as reported to PSKReporter), including location, distance and strength
 - Plot spots on world map
 - Import your log (ADIF), and show your QSOs on the map and in the table
-- Maidenhead grid squares on the map, with the grids you have worked filled in
+- Maidenhead grid squares, CQ zones or ITU zones on the map, with the ones you have worked filled in
 - Filter data
 - Light / dark modes
 - Charts and data analysis
@@ -207,7 +207,7 @@ Once your log is imported:
 
 - **QSO tab**: lists your contacts.
 - **Map**: each QSO with a known grid is a diamond, colored by the report you sent. It is gray when the log has no dB report (for example, SSB and CW logs use RST).
-- **Worked grids**: with grid squares turned on, the grid squares you have a QSO in are filled in gray.
+- **Worked grids**: with the grid turned on, the grid squares, CQ zones or ITU zones you have a QSO in are filled in gray (turn this off with **Shade grid regions that contain QSOs** in [Map settings](#map)). A QSO's zone is the one in your log (`CQZ` / `ITUZ`), or if the log doesn't have one, the zone its grid is in.
 - **New grids** (desktop, with WSJT-X): a CQ from a grid you have no QSOs in, on any band, shows a **+** in its pin.
 
 To remove them, choose **Delete QSO History…** (from the same menu as the import). This deletes the QSOs in the app, imported and logged, but doesn't change your log files.
@@ -354,16 +354,18 @@ Click **Update connection** to save a new address or port.
 
 ### Map
 
-|                SETTING | DESCRIPTION                                                                                                                  |
-| ---------------------: | ---------------------------------------------------------------------------------------------------------------------------- |
-|          **Grey line** | Show the transition between day and night. Can be useful for timing band openings.                                           |
-| **Horizon / twilight** | Which lines the grey line draws: Horizon, Civil, Nautical and Astronomical twilight. All but Astronomical are on by default. |
-|       **Grid squares** | Show Maidenhead grid squares and their labels: 4 character squares, and 6 character squares when zoomed in. Off by default.  |
-|     **Distance rings** | Turns the distance rings on or off. Rings need a location grid.                                                              |
-|           **Distance** | Rings at fixed distances around your location, in your selected units.                                                       |
-|       **Max distance** | A ring at the furthest TX spot shown, and one (in blue) at the furthest RX station.                                          |
+|                                  SETTING | DESCRIPTION                                                                                                                  |
+| ---------------------------------------: | ---------------------------------------------------------------------------------------------------------------------------- |
+|                            **Grey line** | Show the transition between day and night. Can be useful for timing band openings.                                           |
+|                   **Horizon / twilight** | Which lines the grey line draws: Horizon, Civil, Nautical and Astronomical twilight. All but Astronomical are on by default. |
+|                                 **Grid** | Show a grid on the map, with labels. Off by default.                                                                         |
+|                            **Grid type** | Which grid: Maidenhead (4 character squares, 6 when zoomed in), CQ zones or ITU zones. One at a time.                        |
+| **Shade grid regions that contain QSOs** | Shade the grid squares or zones you have a QSO in. On by default.                                                            |
+|                       **Distance rings** | Turns the distance rings on or off. Rings need a location grid.                                                              |
+|                             **Distance** | Rings at fixed distances around your location, in your selected units.                                                       |
+|                         **Max distance** | A ring at the furthest TX spot shown, and one (in blue) at the furthest RX station.                                          |
 
-Grey line, Grid squares and Distance rings can also be turned on and off with the buttons on the map.
+Grey line, Grid and Distance rings can also be turned on and off with the buttons on the map (and the **View** menu on desktop). The grid button turns on whichever grid type is picked.
 
 ### Log
 
@@ -449,6 +451,14 @@ This replaces the desktop app icons in `src-tauri/icons` and the website icon, `
 
 The macOS icons (`icon.icns` and `icon.png`) are given a transparent margin by the script, so they match the size of other icons in the Dock. The artwork needs a `viewBox` on its `<svg>` tag for this to work.
 
+### Zone data
+
+The CQ and ITU zone borders (`src/data/cqZones.json` and `src/data/ituZones.json`) are made from [hamradio-zones-geojson](https://github.com/HB9HIL/hamradio-zones-geojson), pinned to a specific commit (`SOURCE_COMMIT` in `scripts/make-zones.mjs`). The script simplifies the borders and saves them as [TopoJSON](https://github.com/topojson/topojson-specification), about 50 KB each. The app loads each file only when that grid is turned on. To rebuild them:
+
+```
+$ npm run zones
+```
+
 ## Questions, Feature Requests, Feedback
 
 If you have any questions, feature requests, issues or need help please post on the [issues page](https://github.com/mikechambers/qsa-dashboard-js/issues).
@@ -457,7 +467,7 @@ If you have any questions, feature requests, issues or need help please post on 
 
 Data is obtained from a live feed of propagation submissions to [mqtt.pskreporter.info](https://www.mqtt.pskreporter.info/), from data submitted to [PSKReporter](https://pskreporter.info).
 
-Built with [React](https://react.dev), [Mantine](https://mantine.dev), [MapLibre GL JS](https://maplibre.org), [Turf.js](https://turfjs.org) for the distance rings and path lines, and the [ham2k](https://github.com/ham2k) libraries for DXCC and grid / distance calculations. Callsign country data is from [Amateur Radio Country Files](https://www.country-files.com) by Jim Reisert (AD1C), via the Ham2K library. Map styles in the web version are from [maptoolkit](https://www.maptoolkit.com), using [OpenStreetMap](https://www.openstreetmap.org/copyright) data.
+Built with [React](https://react.dev), [Mantine](https://mantine.dev), [MapLibre GL JS](https://maplibre.org), [Turf.js](https://turfjs.org) for the distance rings and path lines, and the [ham2k](https://github.com/ham2k) libraries for DXCC and grid / distance calculations. Callsign country data is from [Amateur Radio Country Files](https://www.country-files.com) by Jim Reisert (AD1C), via the Ham2K library. CQ and ITU zone borders are from [hamradio-zones-geojson](https://github.com/HB9HIL/hamradio-zones-geojson) by HB9HIL. Map styles in the web version are from [maptoolkit](https://www.maptoolkit.com), using [OpenStreetMap](https://www.openstreetmap.org/copyright) data.
 
 Also uses [MQTT.js](https://github.com/mqttjs/MQTT.js), [Vite](https://vite.dev), [React Router](https://reactrouter.com), [Recharts](https://recharts.org), [TanStack Virtual](https://tanstack.com/virtual), [Embla Carousel](https://www.embla-carousel.com), [Tabler Icons](https://tabler.io/icons) and the [Roboto Mono](https://github.com/googlefonts/RobotoMono) font.
 

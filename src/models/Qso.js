@@ -75,6 +75,14 @@ const toSNR = (value, mode) => {
         : undefined;
 };
 
+//a CQ (1 to 40) or ITU (1 to 90) zone from the log, if it has one
+const toZone = (value, max) => {
+    const zone = parseInt(value, 10);
+    return Number.isInteger(zone) && zone >= 1 && zone <= max
+        ? zone
+        : undefined;
+};
+
 //WSJT-X logs FT4 as MFSK with a SUBMODE of FT4, so the submode wins when it
 //is one we know
 const toMode = (mode, submode) => {
@@ -94,6 +102,8 @@ const ADIF_FIELDS = [
     "GRIDSQUARE",
     "MY_GRIDSQUARE",
     "DXCC",
+    "CQZ",
+    "ITUZ",
     "RST_SENT",
     "RST_RCVD",
     "STATION_CALLSIGN",
@@ -119,6 +129,7 @@ const pickAdifFields = (record) =>
 //  minute, as WSJT-X logs seconds but many loggers (and LoTW) don't
 //  reportReceived: the report they sent us (how they heard us), in dB
 //  confirmed: by QSL card or LoTW
+//  cqZone, ituZone: the zones the log gives, if any (CQZ / ITUZ)
 //  adif: the fields it was made from, to save and rebuild it (see ADIF_FIELDS)
 export default class Qso extends Spot {
     get id() {
@@ -165,6 +176,8 @@ export default class Qso extends Spot {
             confirmed:
                 record.QSL_RCVD?.toUpperCase() === "Y" ||
                 record.LOTW_QSL_RCVD?.toUpperCase() === "Y",
+            cqZone: toZone(record.CQZ, 40),
+            ituZone: toZone(record.ITUZ, 90),
         });
     }
 }

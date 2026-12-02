@@ -129,6 +129,16 @@ const withFallback = (p) => {
     return match ? { ...p, texts: [savedText(match[1])] } : p;
 };
 
+//data that isn't a package, in both the web and desktop apps
+const dataSets = () => [
+    {
+        name: "hamradio-zones-geojson (CQ and ITU zone borders)",
+        license: "MIT",
+        url: "https://github.com/HB9HIL/hamradio-zones-geojson",
+        texts: [savedText("hamradio-zones-geojson")],
+    },
+];
+
 //things that aren't packages, so have to be listed by hand
 const offlineMapAssets = () => {
     const fontLicense = join(ROOT, "src-tauri/resources/map/fonts/OFL.txt");
@@ -173,6 +183,7 @@ const heading = (p) =>
 
 const packages = [
     ...npmPackages(),
+    ...dataSets(),
     ...(DESKTOP ? [...rustCrates(), ...offlineMapAssets()] : []),
 ]
     .map(withFallback)

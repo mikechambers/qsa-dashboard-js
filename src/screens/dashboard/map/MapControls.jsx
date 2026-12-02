@@ -29,6 +29,7 @@ import {
 } from "@tabler/icons-react";
 import { useSettings } from "@/contexts/SettingsContext";
 import { SPOT_TYPE_INFO } from "@/enums/SpotType";
+import { GRID_TYPE_INFO } from "@/enums/GridType";
 import { useShownTypes, useSpotTypes } from "@/hooks/useTypeFilter";
 import { TypeIcon } from "./TypeIcon";
 
@@ -70,7 +71,8 @@ export const MapControls = () => {
             disabled: false,
         },
         {
-            label: "Grid squares",
+            //the grid picked in settings
+            label: GRID_TYPE_INFO[settings.gridType].description,
             icon: IconGrid4x4,
             on: settings.showGridOverlay,
             onChange: setShowGridOverlay,

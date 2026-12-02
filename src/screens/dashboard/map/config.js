@@ -61,6 +61,10 @@ export const QSO_GRID_EDGE_LAYER = "QSO_GRID_EDGE_LAYER";
 export const GRID_LINE_LAYER = "GRID_LINE_LAYER";
 export const GRID_LABEL_LAYER = "GRID_LABEL_LAYER";
 
+//CQ or ITU zone overlay (one at a time)
+export const ZONE_LINE_LAYER = "ZONE_LINE_LAYER";
+export const ZONE_LABEL_LAYER = "ZONE_LABEL_LAYER";
+
 //the order the layers are drawn in, bottom first. Layers are put in this order
 //whatever order they are added in (see addOrderedLayer)
 export const LAYER_ORDER = [
@@ -74,6 +78,9 @@ export const LAYER_ORDER = [
     //Maidenhead grid
     GRID_LINE_LAYER,
     GRID_LABEL_LAYER,
+    //CQ or ITU zones, in the grid overlay's place
+    ZONE_LINE_LAYER,
+    ZONE_LABEL_LAYER,
     //lines from home to stations calling us or being worked
     RX_SPOT_CALLING_LINE_LAYER,
     RX_SPOT_WORKING_LINE_LAYER,
@@ -129,6 +136,7 @@ export const GRID_LABEL_ZOOM = { 2: 0, 4: 5.5, 6: 10 };
 //most labels drawn at once. Past this only the lines are drawn
 export const GRID_MAX_LABELS = 5000;
 export const GRID_LABEL_SIZE = 11;
+export const ZONE_LABEL_SIZE = 15;
 //a QSO marker with no signal report in dB (SSB and CW log RST)
 export const QSO_NO_REPORT_COLOR = "#adb5bd";
 

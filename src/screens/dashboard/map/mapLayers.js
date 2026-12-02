@@ -24,6 +24,7 @@
 import { addDistanceLayers } from "./distanceLayers";
 import { addGreylineLayers } from "./greylineLayers";
 import { addGridLayers, addQsoGridLayer } from "./gridLayers";
+import { addZoneLayers } from "./zoneLayers";
 import {
     addConnectionLineLayer,
     addConnectionPointLayer,
@@ -40,6 +41,7 @@ export function addMapLayers(map, displayMode) {
     addGreylineLayers(map, displayMode);
     addQsoGridLayer(map, displayMode);
     addGridLayers(map, displayMode);
+    addZoneLayers(map, displayMode);
     addRxSpotLineLayers(map);
     addDistanceLayers(map, displayMode);
     addQsoLayer(map);

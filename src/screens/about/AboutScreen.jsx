@@ -221,6 +221,13 @@ export const AboutScreen = () => {
                             by Jim Reisert (AD1C), via the Ham2K library.
                         </List.Item>
                         <List.Item>
+                            CQ and ITU zone borders from{" "}
+                            <ExternalLink href="https://github.com/HB9HIL/hamradio-zones-geojson">
+                                hamradio-zones-geojson
+                            </ExternalLink>{" "}
+                            by HB9HIL.
+                        </List.Item>
+                        <List.Item>
                             Spots (RX) come from PSK Reporter. In the desktop
                             app, they and CQ calls can come from{" "}
                             <ExternalLink href="https://wsjt.sourceforge.io">

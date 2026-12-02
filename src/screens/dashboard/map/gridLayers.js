@@ -61,12 +61,13 @@ const GRID_PALETTE = {
     },
 };
 
-const getTheme = (displayMode) =>
+//also used by the CQ and ITU zones (zoneLayers.js), so all grids look the same
+export const getGridTheme = (displayMode) =>
     displayMode === DisplayMode.DARK ? GRID_PALETTE.dark : GRID_PALETTE.light;
 
 //sets up the (empty) layers for the Maidenhead grid. useGridOverlay fills them
 export function addGridLayers(map, displayMode) {
-    const theme = getTheme(displayMode);
+    const theme = getGridTheme(displayMode);
 
     map.addSource(GRID_LINE_LAYER, {
         type: "geojson",
@@ -114,7 +115,7 @@ export function addGridLayers(map, displayMode) {
 //sets up the (empty) layers for the grid squares with a QSO in them: a fill
 //and an edge, sharing one source. useQsoGridLayer fills it
 export function addQsoGridLayer(map, displayMode) {
-    const theme = getTheme(displayMode);
+    const theme = getGridTheme(displayMode);
 
     map.addSource(QSO_GRID_LAYER, {
         type: "geojson",

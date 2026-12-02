@@ -22,15 +22,57 @@
  */
 
 import { useEffect } from "react";
+import { GridType } from "@/enums/GridType";
 import { getQsoGridSquares } from "@/utils/qsoGrids";
-import { QSO_GRID_LAYER } from "./config";
+import { getQsoZones } from "@/utils/qsoZones";
+import { EMPTY_FEATURE_COLLECTION, QSO_GRID_LAYER } from "./config";
+import { isMapAlive } from "./mapView";
+import { getLoadedZones, isZoneType, loadZones } from "./zoneData";
 
-//fills in the grid squares that have a QSO in them. qsos are the ones the
-//filters leave, so the squares follow them
-export function useQsoGridLayer(map, ready, qsos) {
+//fills in the parts of the grid that have a QSO in them: Maidenhead squares,
+//or CQ or ITU zones, for type (a GridType, or null for none). qsos are the ones
+//the filters leave, so the fill follows them
+export function useQsoGridLayer(map, ready, qsos, type) {
     useEffect(() => {
         if (!map || !ready) return;
 
-        map.getSource(QSO_GRID_LAYER)?.setData(getQsoGridSquares(qsos));
-    }, [map, ready, qsos]);
+        const setData = (data) => {
+            if (isMapAlive(map)) map.getSource(QSO_GRID_LAYER)?.setData(data);
+        };
+
+        if (type === GridType.MAIDENHEAD) {
+            setData(getQsoGridSquares(qsos));
+            return;
+        }
+
+        if (!isZoneType(type)) {
+            setData(EMPTY_FEATURE_COLLECTION);
+            return;
+        }
+
+        //usually loaded already, for the zone overlay. Then the fill is
+        //swapped in one go, so it doesn't flicker when the QSOs change (every
+        //few seconds with an age filter)
+        const zones = getLoadedZones(type);
+        if (zones) {
+            setData(getQsoZones(qsos, type, zones.polygons));
+            return;
+        }
+
+        //not loaded yet: clear, so switching type never shows the old fill,
+        //and fill in once it has
+        setData(EMPTY_FEATURE_COLLECTION);
+        let cancelled = false;
+        loadZones(type)
+            .then(({ polygons }) => {
+                if (!cancelled) setData(getQsoZones(qsos, type, polygons));
+            })
+            .catch((error) =>
+                console.error("Could not load zones for worked zones", error),
+            );
+
+        return () => {
+            cancelled = true;
+        };
+    }, [map, ready, qsos, type]);
 }

@@ -7,6 +7,7 @@
     "fetch-map": "node scripts/fetch-map.mjs",
     "icons": "node scripts/make-icons.mjs",
     "licenses": "node scripts/make-licenses.mjs",
+    "zones": "node scripts/make-zones.mjs",
     "predev": "npm run licenses",
     "dev": "vite",
     "prebuild": "npm run licenses",

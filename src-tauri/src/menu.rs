@@ -29,13 +29,13 @@ const DELETE_QSOS: &str = "delete_qsos";
 // back the new state
 const SHOW_SUMMARY: &str = "show_summary";
 const GREY_LINE: &str = "grey_line";
-const GRID_SQUARES: &str = "grid_squares";
+const GRID_OVERLAY: &str = "grid_overlay";
 const DISTANCE_RINGS: &str = "distance_rings";
 const DARK_MODE: &str = "dark_mode";
 const TOGGLES: [&str; 5] = [
   SHOW_SUMMARY,
   GREY_LINE,
-  GRID_SQUARES,
+  GRID_OVERLAY,
   DISTANCE_RINGS,
   DARK_MODE,
 ];
@@ -76,7 +76,7 @@ pub struct MenuState {
   delete_qsos: bool,
   show_summary: Toggle,
   grey_line: Toggle,
-  grid_squares: Toggle,
+  grid_overlay: Toggle,
   distance_rings: Toggle,
   dark_mode: Toggle,
 }
@@ -86,7 +86,7 @@ impl MenuState {
     match id {
       SHOW_SUMMARY => Some(self.show_summary),
       GREY_LINE => Some(self.grey_line),
-      GRID_SQUARES => Some(self.grid_squares),
+      GRID_OVERLAY => Some(self.grid_overlay),
       DISTANCE_RINGS => Some(self.distance_rings),
       DARK_MODE => Some(self.dark_mode),
       _ => None,
@@ -103,7 +103,7 @@ pub struct MenuItems {
   delete_qsos: MenuItem<Wry>,
   show_summary: CheckMenuItem<Wry>,
   grey_line: CheckMenuItem<Wry>,
-  grid_squares: CheckMenuItem<Wry>,
+  grid_overlay: CheckMenuItem<Wry>,
   distance_rings: CheckMenuItem<Wry>,
   dark_mode: CheckMenuItem<Wry>,
   // windows and linux only. Mac uses its own full screen item
@@ -117,7 +117,7 @@ impl MenuItems {
     match id {
       SHOW_SUMMARY => Some(&self.show_summary),
       GREY_LINE => Some(&self.grey_line),
-      GRID_SQUARES => Some(&self.grid_squares),
+      GRID_OVERLAY => Some(&self.grid_overlay),
       DISTANCE_RINGS => Some(&self.distance_rings),
       DARK_MODE => Some(&self.dark_mode),
       _ => None,
@@ -176,7 +176,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     delete_qsos: item(app, DELETE_QSOS, "&Delete QSO History…", None)?,
     show_summary: check_item(app, SHOW_SUMMARY, "Show &Summary")?,
     grey_line: check_item(app, GREY_LINE, "&Grey Line")?,
-    grid_squares: check_item(app, GRID_SQUARES, "G&rid Squares")?,
+    grid_overlay: check_item(app, GRID_OVERLAY, "G&rid Overlay")?,
     distance_rings: check_item(app, DISTANCE_RINGS, "Distance R&ings")?,
     dark_mode: check_item(app, DARK_MODE, "Dar&k Mode")?,
     // the standard full screen item only exists on mac
@@ -345,7 +345,7 @@ fn view_toggles(
     Box::new(items.show_summary.clone()),
     Box::new(PredefinedMenuItem::separator(app)?),
     Box::new(items.grey_line.clone()),
-    Box::new(items.grid_squares.clone()),
+    Box::new(items.grid_overlay.clone()),
     Box::new(items.distance_rings.clone()),
     Box::new(PredefinedMenuItem::separator(app)?),
     Box::new(items.dark_mode.clone()),

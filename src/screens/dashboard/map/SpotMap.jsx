@@ -53,6 +53,8 @@ import { MapLineKey } from "./MapLineKey";
 import { addMapLayers } from "./mapLayers";
 import { useGreyline } from "./useGreyline";
 import { useGridOverlay } from "./useGridOverlay";
+import { useZoneOverlay } from "./useZoneOverlay";
+import { GridType } from "@/enums/GridType";
 import { useQsoGridLayer } from "./useQsoGridLayer";
 import { useQsoLayer } from "./useQsoLayer";
 
@@ -120,12 +122,25 @@ export const SpotMap = ({ spots, location }) => {
 
     //draw items
     useGreyline(map, layersReady, settings);
-    useGridOverlay(map, layersReady, settings.showGridOverlay);
-    //worked squares are part of the grid overlay, so only with it on
+    //the grid overlay draws one grid, picked in settings: Maidenhead
+    //squares, or CQ or ITU zones
+    const showMaidenhead =
+        settings.showGridOverlay && settings.gridType === GridType.MAIDENHEAD;
+    useGridOverlay(map, layersReady, showMaidenhead);
+    useZoneOverlay(
+        map,
+        layersReady,
+        settings.showGridOverlay && !showMaidenhead ? settings.gridType : null,
+    );
+    //worked squares or zones are part of the grid overlay, so only with it on,
+    //and if they are to be filled in (a setting)
     useQsoGridLayer(
         map,
         layersReady,
-        settings.showGridOverlay ? shownQsos : [],
+        shownQsos,
+        settings.showGridOverlay && settings.fillWorkedGrid
+            ? settings.gridType
+            : null,
     );
     useQsoLayer(map, layersReady, shownQsos);
     useSpotLayer(map, layersReady, spots);
