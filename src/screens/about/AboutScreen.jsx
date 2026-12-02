@@ -82,20 +82,20 @@ export const AboutScreen = () => {
         {
             src: SCREENSHOT_EXPANDED,
             thumb: SCREENSHOT_EXPANDED_THUMB,
-            alt: "All Modules Expanded",
-            caption: "All Modules Expanded",
+            alt: "All modules expanded",
+            caption: "All modules expanded",
         },
         {
             src: SCREENSHOT_DARK,
             thumb: SCREENSHOT_DARK_THUMB,
-            alt: "Dark Mode",
-            caption: "Dark Mode",
+            alt: "Dark mode",
+            caption: "Dark mode",
         },
         {
             src: SCREENSHOT_FILTERS,
             thumb: SCREENSHOT_FILTERS_THUMB,
             alt: "Filters",
-            caption: "Filters Enabled",
+            caption: "Filters enabled",
         },
     ];
     return (

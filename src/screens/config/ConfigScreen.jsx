@@ -149,7 +149,7 @@ export default function ConfigScreen() {
             callsign: (callsign) => {
                 return isValidCallsign(callsign.trim())
                     ? null
-                    : "Invalid Callsign";
+                    : "Invalid callsign";
             },
             grid: (grid) => {
                 const g = grid.trim();
@@ -160,7 +160,7 @@ export default function ConfigScreen() {
 
                 let o = isValidMaidenheadGrid(g);
 
-                return o ? null : "Invalid Maidenhead Grid";
+                return o ? null : "Invalid Maidenhead grid";
             },
         },
     });
@@ -235,7 +235,7 @@ export default function ConfigScreen() {
                                             {...form.getInputProps("callsign")}
                                         />
                                         <TextInput
-                                            label="Current Grid"
+                                            label="Current grid"
                                             description="Where you are operating from now. Used for the map and distances. 4 or 6 characters."
                                             placeholder="grid"
                                             key={form.key("grid")}
@@ -256,7 +256,7 @@ export default function ConfigScreen() {
                         )}
 
                         <Tabs.Panel value={Section.DISPLAY}>
-                            <Fieldset legend="Display">
+                            <Fieldset legend="General">
                                 <Stack gap="md">
                                     <Stack gap={4}>
                                         <Text size="sm" fw={600}>
@@ -302,7 +302,7 @@ export default function ConfigScreen() {
 
                                     <Stack gap={4}>
                                         <Text size="sm" fw={600}>
-                                            Time Zone
+                                            Time zone
                                         </Text>
                                         <SegmentedControl
                                             fullWidth
@@ -328,7 +328,7 @@ export default function ConfigScreen() {
                             <Fieldset legend="Map overlays">
                                 <Stack gap="md">
                                     <Switch
-                                        label="Grey Line"
+                                        label="Grey line"
                                         description="Display grey line and twilight bands"
                                         labelPosition="left"
                                         checked={settings.showGreyline}
@@ -515,7 +515,7 @@ export default function ConfigScreen() {
                                         onChange={(e) =>
                                             setDemoMode(e.currentTarget.checked)
                                         }
-                                        label="Add Mock Spots"
+                                        label="Add mock spots"
                                         styles={{
                                             label: { width: "100%" },
                                             labelWrapper: { flex: 1 },

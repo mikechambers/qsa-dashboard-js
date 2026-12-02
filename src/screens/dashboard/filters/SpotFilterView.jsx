@@ -241,7 +241,7 @@ export const SpotFilterView = () => {
                     }}
                     style={{ alignSelf: "flex-end" }}
                 >
-                    Reset
+                    Clear filters
                 </Button>
 
                 <Group gap="sm" pos="absolute" top={-3} right={-4}>

@@ -30,7 +30,7 @@ const SignalColors = {
 };
 
 const VALUES = {
-    VERY_WEAK: { hex: "#ED5C48", label: "Very Weak" },
+    VERY_WEAK: { hex: "#ED5C48", label: "Very weak" },
     WEAK: { hex: "#FD843E", label: "Weak" },
     FAIR: { hex: "#F5C842", label: "Fair" },
     GOOD: { hex: "#A3D94F", label: "Good" },

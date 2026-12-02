@@ -116,7 +116,7 @@ export const Notification = ({
                                     onClose();
                                 }}
                             >
-                                Open Settings
+                                Open settings
                             </Button>
                         )}
                         {showReload && (

@@ -27,7 +27,7 @@ export const MostRecentTxPod = ({ row, compact }) => {
     return (
         <SpotPod
             row={row}
-            title={compact ? "Recent" : "Most Recent"}
+            title={compact ? "Recent" : "Most recent"}
             compact={compact}
         />
     );

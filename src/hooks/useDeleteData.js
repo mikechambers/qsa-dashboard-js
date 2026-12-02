@@ -54,7 +54,7 @@ export function useDeleteData() {
     const confirmResetSession = useCallback(
         () =>
             confirm({
-                title: "Reset Session",
+                title: "Reset session",
                 message:
                     "Start a new session? This deletes all TX and RX spots and restarts the session timer. Your QSOs are kept. This can't be undone.",
                 confirmLabel: "Reset",
@@ -81,7 +81,7 @@ export function useDeleteData() {
         }
 
         confirm({
-            title: "Delete QSO History",
+            title: "Delete QSO history",
             message: `Are you sure you want to delete all ${qsoCount.toLocaleString()} QSOs, imported and logged? Your log files aren't changed, and can be imported again.`,
             onConfirm: clearQsos,
         });

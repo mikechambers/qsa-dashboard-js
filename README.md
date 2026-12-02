@@ -149,7 +149,7 @@ The app and installers are written to `src-tauri/target/release/bundle`.
 
 ### Demo mode
 
-If you want to play around without transmitting, turn on **Add Mock Spots** (under **Settings** > **Misc**), which will prepopulate the app with mock spots.
+If you want to play around without transmitting, turn on **Add mock spots** (under **Settings** > **Misc**), which will prepopulate the app with mock spots.
 
 ## Usage
 
@@ -300,7 +300,7 @@ Use the filter bar to narrow what is shown across summaries, the map and table. 
 |      **Min SNR** | Hide signals weaker than this. For TX, how well they heard you. For RX and CQ, how well you heard them. |
 | **Min Distance** | Hide stations closer than this.                                                                         |
 
-**Reset** clears all of the filters. Apart from Type, filters are not saved, so they also reset when you reload or restart the app.
+**Clear filters** clears all of the filters. Apart from Type, filters are not saved, so they also reset when you reload or restart the app.
 
 ## Charts
 
@@ -331,7 +331,7 @@ Click **Update station** to save changes.
 |          SETTING | DESCRIPTION                                                                                                                 |
 | ---------------: | --------------------------------------------------------------------------------------------------------------------------- |
 |     **Callsign** | _(required)_ The callsign whose signal you want to track.                                                                   |
-| **Current Grid** | The maidenhead grid you are operating from now (4 or 6 characters). Used for your location on the map, paths and distances. |
+| **Current grid** | The maidenhead grid you are operating from now (4 or 6 characters). Used for your location on the map, paths and distances. |
 
 ### WSJT-X (desktop app)
 
@@ -350,20 +350,20 @@ Click **Update connection** to save a new address or port.
 | ------------: | ------------------------------------- |
 |     **Theme** | Light or Dark.                        |
 |     **Units** | Metric or Imperial.                   |
-| **Time Zone** | UTC or Local (your system time zone). |
+| **Time zone** | UTC or Local (your system time zone). |
 
 ### Map
 
 |                SETTING | DESCRIPTION                                                                                                                  |
 | ---------------------: | ---------------------------------------------------------------------------------------------------------------------------- |
-|          **Grey Line** | Show the transition between day and night. Can be useful for timing band openings.                                           |
+|          **Grey line** | Show the transition between day and night. Can be useful for timing band openings.                                           |
 | **Horizon / twilight** | Which lines the grey line draws: Horizon, Civil, Nautical and Astronomical twilight. All but Astronomical are on by default. |
 |       **Grid squares** | Show Maidenhead grid squares and their labels: 4 character squares, and 6 character squares when zoomed in. Off by default.  |
 |     **Distance rings** | Turns the distance rings on or off. Rings need a location grid.                                                              |
 |           **Distance** | Rings at fixed distances around your location, in your selected units.                                                       |
 |       **Max distance** | A ring at the furthest TX spot shown, and one (in blue) at the furthest RX station.                                          |
 
-Grey Line, Grid squares and Distance rings can also be turned on and off with the buttons on the map.
+Grey line, Grid squares and Distance rings can also be turned on and off with the buttons on the map.
 
 ### Log
 
@@ -375,7 +375,7 @@ Grey Line, Grid squares and Distance rings can also be turned on and off with th
 
 |            SETTING | DESCRIPTION                                                                  |
 | -----------------: | ---------------------------------------------------------------------------- |
-| **Add Mock Spots** | Demo mode: adds generated spot data. Requires a page refresh to take effect. |
+| **Add mock spots** | Demo mode: adds generated spot data. Requires a page refresh to take effect. |
 
 Settings and imported QSOs are saved on your computer, in the browser's local storage (or the desktop app's).
 

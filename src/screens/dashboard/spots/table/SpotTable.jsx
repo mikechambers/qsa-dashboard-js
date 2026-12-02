@@ -30,6 +30,7 @@ import {
     EmptyState,
     ActionIcon,
     Menu,
+    Button,
 } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -55,6 +56,7 @@ import { useWsjtx } from "@/contexts/WsjtxContext";
 import { useFilteredRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
 import { SpotType } from "@/enums/SpotType";
 import { TableTab } from "@/enums/TableTab";
+import { SpotFilter } from "@/models/SpotFilter";
 import { getTheyHearYou } from "@/utils/signalReports";
 import {
     getSelectedTab,
@@ -68,9 +70,9 @@ import { TypeLine } from "./TypeLine";
 //what to say when there are no rows. tab is undefined for a mix of types
 const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
     if (hidden) {
-        return ["Everything Is Hidden", "Set Type to All in the filters."];
+        return ["Everything is hidden", "Set Type to All in the filters."];
     }
-    if (filtered) return ["Nothing Matches the Filters", ""];
+    if (filtered) return ["Nothing matches the filters", ""];
     if (tab === TableTab.RX) {
         return [
             "No Spots (RX) yet",
@@ -95,8 +97,9 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
 };
 
 export const SpotTable = ({ onCollapse }) => {
-    const { txSpots, filteredTxSpots, filter } = useSpotData();
-    const { types, shownTxSpots, shownQsos, show, setShow } = useTypeFilter();
+    const { txSpots, filteredTxSpots, filter, setFilter } = useSpotData();
+    const { types, shownTxSpots, shownQsos, show, setShow, reset } =
+        useTypeFilter();
     const { filteredQsos } = useQsos();
     const { confirmResetSession, confirmDeleteQsos, qsoCount } =
         useDeleteData();
@@ -118,11 +121,27 @@ export const SpotTable = ({ onCollapse }) => {
     const tab = getSelectedTab(show, types);
     const rows = getTableRows(shownTxSpots, rxSpotStatuses, show, shownQsos);
 
+    const hidden = !types.some((t) => show[t]);
+    const filtered = filter.hasFilter();
     const [emptyTitle, emptyDescription] = getEmptyText(tab, {
-        hidden: !types.some((t) => show[t]),
+        hidden,
         wsjtx: available,
-        filtered: filter.hasFilter(),
+        filtered,
     });
+
+    //a way out when the filters hide everything. Clear filters does the same
+    //as the button in the filter panel
+    const emptyAction = hidden
+        ? { label: "Show all types", onClick: reset }
+        : filtered
+          ? {
+                label: "Clear filters",
+                onClick: () => {
+                    setFilter(new SpotFilter());
+                    reset();
+                },
+            }
+          : null;
 
     const virtualizer = useVirtualizer({
         count: rows.length,
@@ -273,7 +292,18 @@ export const SpotTable = ({ onCollapse }) => {
                         icon={<IconInbox size={40} stroke={1.5} />}
                         title={emptyTitle}
                         description={emptyDescription}
-                    />
+                    >
+                        {emptyAction && (
+                            <Button
+                                variant="default"
+                                size="xs"
+                                mt="sm"
+                                onClick={emptyAction.onClick}
+                            >
+                                {emptyAction.label}
+                            </Button>
+                        )}
+                    </EmptyState>
                 </Paper>
             ) : (
                 <Table.ScrollContainer

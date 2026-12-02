@@ -40,7 +40,7 @@ export const ControlContainer = ({ compact = false }) => {
         <ButtonGroup>
             <Button
                 variant="default"
-                title="Open Settings"
+                title="Open settings"
                 //the default padding squeezes an icon on its own
                 px={compact ? "xs" : undefined}
                 onClick={() => navigate(SETTINGS_PATH)}
