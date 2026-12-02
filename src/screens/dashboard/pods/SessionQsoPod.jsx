@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { Tooltip } from "@mantine/core";
+import { Divider, Tooltip } from "@mantine/core";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { useQsos } from "@/contexts/QsoContext";
@@ -38,8 +38,9 @@ const TOOLTIP =
 
 //how many contacts have been logged in WSJT-X since the app started. Desktop
 //only, while WSJT-X and its Log contacts setting are on. Clicking it selects
-//the last one
-export const SessionQsoPod = ({ compact }) => {
+//the last one. divider adds a line after it, so whoever shows it doesn't
+//have to repeat when it shows
+export const SessionQsoPod = ({ compact, divider }) => {
     const { settings } = useSettings();
     const { available } = useWsjtx();
     const { sessionQsos } = useQsos();
@@ -65,17 +66,20 @@ export const SessionQsoPod = ({ compact }) => {
         : "this session";
 
     return (
-        <Tooltip label={TOOLTIP} withArrow>
-            <span>
-                <PodBase
-                    label="QSOs"
-                    value={sessionQsos.length}
-                    subvalue={subvalue}
-                    compactSubvalue="this session"
-                    onClick={onClick}
-                    compact={compact}
-                />
-            </span>
-        </Tooltip>
+        <>
+            <Tooltip label={TOOLTIP} withArrow>
+                <span>
+                    <PodBase
+                        label="QSOs"
+                        value={sessionQsos.length}
+                        subvalue={subvalue}
+                        compactSubvalue="this session"
+                        onClick={onClick}
+                        compact={compact}
+                    />
+                </span>
+            </Tooltip>
+            {divider && <Divider orientation="vertical" />}
+        </>
     );
 };

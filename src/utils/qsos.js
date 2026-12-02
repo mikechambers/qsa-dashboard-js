@@ -26,6 +26,7 @@
 import Qso from "@/models/Qso";
 import { Mode } from "@/enums/Mode";
 import { parseAdif } from "@/utils/adif";
+import { getGridSquare } from "@/utils/radio";
 
 //adds QSOs to the ones we have, newest first. One we already have (the same
 //call, band, mode and time) is skipped, so importing a log again only adds
@@ -46,9 +47,10 @@ export function mergeQsos(incoming, prev) {
 
 //reads an ADIF file into the QSOs we have. With knownModesOnly, QSOs in
 //modes the app doesn't know are left out. Returns { qsos, added, duplicates,
-//skipped, otherModes, kept }, where skipped is records with no callsign or
-//date, otherModes is QSOs left out for their mode, and kept is the QSOs read
-//that weren't (added or already there)
+//skipped, otherModes, kept, otherModeQsos }, where skipped is records with no
+//callsign or date, otherModes is how many QSOs were left out for their mode
+//(otherModeQsos, those QSOs), and kept is the QSOs read that weren't (added
+//or already there)
 export function importAdif(text, prev, { knownModesOnly = false } = {}) {
     const records = parseAdif(text);
     const read = records.map(Qso.fromAdif).filter(Boolean);
@@ -64,6 +66,9 @@ export function importAdif(text, prev, { knownModesOnly = false } = {}) {
         skipped: records.length - read.length,
         otherModes: read.length - kept.length,
         kept,
+        otherModeQsos: knownModesOnly
+            ? read.filter((qso) => qso.mode === Mode.UNKNOWN)
+            : [],
     };
 }
 
@@ -79,15 +84,13 @@ export const loadQsos = (saved) =>
 export const getWorkedGrids = (qsos) =>
     new Set(
         qsos
-            .map((qso) => qso.senderLocation?.grid?.slice(0, 4).toUpperCase())
+            .map((qso) => getGridSquare(qso.senderLocation?.grid))
             .filter(Boolean),
     );
 
 //whether grid isn't in workedGrids (from getWorkedGrids), on any band. False
 //without a grid or without a log, as then nothing can be called new
-export const isNewGrid = (grid, workedGrids) =>
-    Boolean(
-        grid &&
-        workedGrids?.size &&
-        !workedGrids.has(grid.slice(0, 4).toUpperCase()),
-    );
+export const isNewGrid = (grid, workedGrids) => {
+    const square = getGridSquare(grid);
+    return Boolean(square && workedGrids?.size && !workedGrids.has(square));
+};

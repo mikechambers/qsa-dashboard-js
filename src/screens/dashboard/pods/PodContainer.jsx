@@ -102,12 +102,7 @@ export const PodContainer = () => {
                                 <Divider orientation="vertical" />
                             </>
                         )}
-                        {wsjtxAvailable && settings.wsjtxLogQsos && (
-                            <>
-                                <SessionQsoPod />
-                                <Divider orientation="vertical" />
-                            </>
-                        )}
+                        <SessionQsoPod divider />
                         <Tooltip
                             label="Stations that heard you or that you heard"
                             withArrow

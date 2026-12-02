@@ -125,7 +125,8 @@ export function QsoProvider({ children }) {
 
     //adds the QSOs in the text of an ADIF file. options are importAdif's,
     //plus session: true for QSOs just logged in WSJT-X, to mark them. Returns
-    //{ added, duplicates, skipped, otherModes, total }. Throws if they can't
+    //{ added, duplicates, skipped, otherModes, kept, otherModeQsos, total }
+    //(see importAdif). Throws if they can't
     //be saved, leaving the QSOs as they were
     const importAdifText = useCallback(
         (text, { session = false, ...options } = {}) => {
@@ -144,6 +145,8 @@ export function QsoProvider({ children }) {
                 duplicates: result.duplicates,
                 skipped: result.skipped,
                 otherModes: result.otherModes,
+                kept: result.kept,
+                otherModeQsos: result.otherModeQsos,
                 total: result.qsos.length,
             };
         },

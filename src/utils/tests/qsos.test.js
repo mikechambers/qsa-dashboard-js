@@ -33,6 +33,7 @@ import {
     mergeQsos,
     saveQsos,
 } from "@/utils/qsos";
+import { getGridSquare } from "@/utils/radio";
 
 const record = {
     CALL: "k1abc",
@@ -210,6 +211,7 @@ describe("known modes only", () => {
 
     it("leaves out modes the app doesn't know", () => {
         const result = importAdif(text, [], { knownModesOnly: true });
+        expect(result.otherModeQsos.map((q) => q.adif.MODE)).toEqual(["FM"]);
         expect(result.qsos.map((q) => q.senderCall)).toEqual(["K1A"]);
         expect(result.otherModes).toBe(1);
         expect(result.duplicates).toBe(0);
@@ -225,5 +227,17 @@ describe("what an import kept", () => {
         expect(first.kept.map((q) => q.senderCall)).toEqual(["K1A"]);
         expect(again.kept.map((q) => q.senderCall)).toEqual(["K1A"]);
         expect(again.added).toBe(0);
+    });
+});
+
+describe("getGridSquare", () => {
+    it("is the 4 character square, upper case", () => {
+        expect(getGridSquare("fn42ab")).toBe("FN42");
+        expect(getGridSquare("CM87")).toBe("CM87");
+    });
+
+    it("is undefined for anything shorter", () => {
+        expect(getGridSquare("FN")).toBeUndefined();
+        expect(getGridSquare(undefined)).toBeUndefined();
     });
 });

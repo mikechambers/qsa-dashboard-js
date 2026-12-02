@@ -28,16 +28,15 @@ import { useNotifications } from "@/contexts/NotificationContext";
 import { NotificationType } from "@/enums/NotificationType";
 import { WsjtxMessageType } from "@/enums/WsjtxMessageType";
 import { Platform } from "@/enums/Platform";
-import Qso from "@/models/Qso";
-import { parseAdif } from "@/utils/adif";
 import { PLATFORM } from "@/utils/platform";
 import { listenToWsjtx } from "@/utils/wsjtx";
+import { getGridSquare } from "@/utils/radio";
 
 //"K1ABC · FN42 · 20m FT8", from what is known
 const describeQso = (qso) =>
     [
         qso.senderCall,
-        qso.senderLocation?.grid?.slice(0, 4),
+        getGridSquare(qso.senderLocation?.grid),
         qso.band && `${qso.band.toLowerCase()} ${qso.mode}`,
     ]
         .filter(Boolean)
@@ -62,10 +61,6 @@ export const WsjtxLogImport = () => {
         return listenToWsjtx((message) => {
             if (message.type !== WsjtxMessageType.LOGGED_ADIF) return;
 
-            const [record] = parseAdif(message.adif);
-            const qso = record && Qso.fromAdif(record);
-            const title = qso ? `Logged ${qso.senderCall}` : "Logged a QSO";
-
             let result;
             try {
                 result = importAdifText(message.adif, {
@@ -76,18 +71,22 @@ export const WsjtxLogImport = () => {
                 console.error("Could not add the logged QSO", error);
                 notify({
                     type: NotificationType.ERROR,
-                    title,
+                    title: "Could not save a logged QSO",
                     message: "There wasn't room to save it with your QSOs.",
                 });
                 return;
             }
 
+            //the QSO the import read, whether or not it was added
+            const qso = result.kept[0] ?? result.otherModeQsos[0];
+            const title = qso ? `Logged ${qso.senderCall}` : "Logged a QSO";
+
             let note;
             if (result.added) note = "Added to your QSOs.";
             else if (result.duplicates) note = "Already in your QSOs.";
             else if (result.otherModes) {
-                //the record's own mode, as the QSO's is just UNKNOWN
-                const mode = record?.SUBMODE || record?.MODE || "its mode";
+                //the mode as logged, as the QSO's is just UNKNOWN
+                const mode = qso?.adif.SUBMODE || qso?.adif.MODE || "its mode";
                 note = `Not added: ${mode} isn't a known mode (see Settings, Log).`;
             } else note = "Not added: it has no callsign or date.";
 

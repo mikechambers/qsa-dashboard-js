@@ -29,7 +29,7 @@ import { SignalColor } from "@/enums/SignalColor";
 import { QSO_NO_REPORT_COLOR } from "./config";
 
 //the square before it is turned, and the white outline around it
-export const QSO_ICON_SIZE = 11;
+const QSO_ICON_SIZE = 11;
 const OUTLINE = 2;
 //draw larger than shown, so it stays sharp
 const PIXEL_RATIO = 3;

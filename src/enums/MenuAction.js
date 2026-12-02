@@ -21,8 +21,9 @@
  * SOFTWARE.
  */
 
-//desktop menu items that do something rather than open a screen. The values
-//are the item ids in src-tauri/src/menu.rs
+//desktop menu items that do something rather than open a screen. Their item
+//ids in src-tauri/src/menu.rs are mapped to these by MENU_ACTIONS in
+//utils/menu.js
 const MenuActions = {
     DELETE_SPOTS: "DELETE_SPOTS",
     DELETE_QSOS: "DELETE_QSOS",

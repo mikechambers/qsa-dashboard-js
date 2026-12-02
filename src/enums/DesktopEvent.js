@@ -35,7 +35,8 @@ const DesktopEvents = {
     //byte
     //(ADIF_EVENT in menu.rs)
     ADIF_FILE: "ADIF_FILE",
-    //a menu item that does something, with its id as a MenuAction
+    //a menu item that does something, with its id (see MENU_ACTIONS in
+    //utils/menu.js)
     //(ACTION_EVENT in menu.rs)
     MENU_ACTION: "MENU_ACTION",
 };

@@ -22,12 +22,20 @@
  */
 
 import { ABOUT_PATH, DASHBOARD_PATH, SETTINGS_PATH } from "@/consts/config";
+import { MenuAction } from "@/enums/MenuAction";
 
 //where each native menu item goes. The ids come from src-tauri/src/menu.rs
 export const MENU_PATHS = {
     dashboard: DASHBOARD_PATH,
     settings: SETTINGS_PATH,
     about: ABOUT_PATH,
+};
+
+//what each native menu item that does something asks for. The ids come from
+//src-tauri/src/menu.rs
+export const MENU_ACTIONS = {
+    delete_spots: MenuAction.DELETE_SPOTS,
+    delete_qsos: MenuAction.DELETE_QSOS,
 };
 
 //which menu items are enabled. The current screen is disabled, and as in the

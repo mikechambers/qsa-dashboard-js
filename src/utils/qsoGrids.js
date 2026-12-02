@@ -21,6 +21,8 @@
  * SOFTWARE.
  */
 
+import { getGridSquare } from "@/utils/radio";
+
 //the grid squares worked, as map shapes. Pure functions, so the map hook only
 //has to pass in QSOs
 
@@ -42,8 +44,8 @@ export function getQsoGridSquares(qsos) {
     const counts = new Map();
 
     for (const qso of qsos) {
-        const grid = qso.senderLocation?.grid?.slice(0, 4).toUpperCase();
-        if (!grid || grid.length < 4) continue;
+        const grid = getGridSquare(qso.senderLocation?.grid);
+        if (!grid) continue;
         counts.set(grid, (counts.get(grid) ?? 0) + 1);
     }
 

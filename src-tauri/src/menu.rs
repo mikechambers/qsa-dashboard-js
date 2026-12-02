@@ -17,10 +17,10 @@ const QUIT: &str = "quit";
 const HELP: &str = "help";
 const ISSUES: &str = "issues";
 const IMPORT_ADIF: &str = "import_adif";
-// items the web app handles, sent with ACTION_EVENT. The same as MenuAction
-// in src/enums/MenuAction.js
-const DELETE_SPOTS: &str = "DELETE_SPOTS";
-const DELETE_QSOS: &str = "DELETE_QSOS";
+// items the web app handles, sent with ACTION_EVENT (see MENU_ACTIONS in
+// src/utils/menu.js)
+const DELETE_SPOTS: &str = "delete_spots";
+const DELETE_QSOS: &str = "delete_qsos";
 
 const APP_NAME: &str = "QSA Dashboard";
 const HELP_URL: &str = "https://github.com/mikechambers/qsa-dashboard-js#readme";

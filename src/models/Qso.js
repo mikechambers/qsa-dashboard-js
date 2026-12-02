@@ -83,7 +83,7 @@ const toMode = (mode, submode) => {
 };
 
 //the fields read from a record. Only these are kept
-export const ADIF_FIELDS = [
+const ADIF_FIELDS = [
     "CALL",
     "QSO_DATE",
     "TIME_ON",

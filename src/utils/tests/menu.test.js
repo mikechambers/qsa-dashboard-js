@@ -22,7 +22,8 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { getMenuState } from "@/utils/menu";
+import { getMenuState, MENU_ACTIONS } from "@/utils/menu";
+import { MenuAction } from "@/enums/MenuAction";
 
 describe("getMenuState", () => {
     it("disables the dashboard when on it", () => {
@@ -42,5 +43,13 @@ describe("getMenuState", () => {
         expect(getMenuState("/settings", "").dashboard).toBe(false);
         expect(getMenuState("/settings", "W6MSH").dashboard).toBe(true);
         expect(getMenuState("/about", "").dashboard).toBe(true);
+    });
+});
+
+describe("MENU_ACTIONS", () => {
+    it("maps the Rust item ids to actions", () => {
+        expect(MENU_ACTIONS.delete_spots).toBe(MenuAction.DELETE_SPOTS);
+        expect(MENU_ACTIONS.delete_qsos).toBe(MenuAction.DELETE_QSOS);
+        expect(MENU_ACTIONS.dashboard).toBeUndefined();
     });
 });

@@ -36,6 +36,13 @@ export const normalizeMaidenheadGrid = (grid) => {
     return g.slice(0, 4) + g.slice(4).toLowerCase();
 };
 
+//the 4 character grid square a grid is in, upper case, or undefined for a
+//grid shorter than that
+export const getGridSquare = (grid) =>
+    typeof grid === "string" && grid.length >= 4
+        ? grid.slice(0, 4).toUpperCase()
+        : undefined;
+
 export const isValidMaidenheadGrid = (grid) => {
     //ai helped with the regex
     return /^[A-Ra-r]{2}[0-9]{2}([A-Xa-x]{2})?$/.test(grid);

@@ -26,6 +26,7 @@ import { DesktopEvent } from "@/enums/DesktopEvent";
 import { MenuAction } from "@/enums/MenuAction";
 import { useDeleteData } from "@/hooks/useDeleteData";
 import { listenToDesktopEvent } from "@/utils/platform";
+import { MENU_ACTIONS } from "@/utils/menu";
 
 //does what the desktop menu's action items ask, like deleting the spots.
 //Shows nothing itself. Must be inside ModalsProvider
@@ -35,8 +36,11 @@ export const MenuActions = () => {
     useEffect(
         () =>
             listenToDesktopEvent(DesktopEvent.MENU_ACTION, (id) => {
-                if (id === MenuAction.DELETE_SPOTS) confirmDeleteSpots();
-                else if (id === MenuAction.DELETE_QSOS) confirmDeleteQsos();
+                const action = MENU_ACTIONS[id];
+                if (action === MenuAction.DELETE_SPOTS) confirmDeleteSpots();
+                else if (action === MenuAction.DELETE_QSOS) {
+                    confirmDeleteQsos();
+                }
             }),
         [confirmDeleteSpots, confirmDeleteQsos],
     );
