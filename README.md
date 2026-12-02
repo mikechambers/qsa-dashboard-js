@@ -24,6 +24,8 @@ Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.in
 - Realtime Spots (TX), who hears you, including location, distance and strength
 - Realtime Spots (RX), who you hear (as reported to PSKReporter), including location, distance and strength
 - Plot spots on world map
+- Import your log (ADIF), and show your QSOs on the map and in the table
+- Maidenhead grid squares on the map, with the grids you have worked filled in
 - Filter data
 - Light / dark modes
 - Charts and data analysis
@@ -35,7 +37,10 @@ All of the above and:
 - WSJT-X integration (direct and multicast)
 - Spots (RX) directly from your radio's decodes (with WSJT-X integration)
 - Realtime CQ calls and mapping (with WSJT-X integration)
-- Initiate CS reply from app (with WSJT-X integration)
+- See CQs from grids you haven't worked (with WSJT-X integration and an imported log)
+- Reply to a CQ from the app (with WSJT-X integration)
+- See the station you are working (with WSJT-X integration)
+- Add contacts logged in WSJT-X to your QSOs automatically (with WSJT-X integration)
 
 **Supported Modes**
 
@@ -173,12 +178,35 @@ Spots are shown from your point of view:
 
 - **Spots (TX)**: stations that heard you.
 - **Spots (RX)**: stations you heard.
+- **QSOs**: contacts in your log (see [Import your log](#import-your-log)).
 
-In web mode, both come from PSKReporter. RX spots only appear if the app you receive with reports to PSKReporter.
+In web mode, both kinds of spots come from PSKReporter. RX spots only appear if the app you receive with reports to PSKReporter.
 
 Data is retained per session, with a maximum of 3,000 TX spots and 3,000 RX stations (older ones drop off).
 
-You can hover over a spot in the table or on the map to select it, and its details will be displayed.
+You can hover over a spot in the table or on the map to select it, and its details will be displayed. Click it to pin the selection, so it stays selected when you move away.
+
+The table has a tab for each type: All, TX, RX, CQ and QSO. CQ needs the desktop app with WSJT-X.
+
+### Import your log
+
+Import your log as an ADIF file (`.adi` or `.adif`) to see your contacts (QSOs) alongside your spots.
+
+- **Web**: in the table's **…** menu, choose **Import ADIF…**.
+- **Desktop**: choose **File** > **Import ADIF…** (`Cmd+I` on Mac, `Ctrl+I` on Windows and Linux).
+
+You can import the same log again later. QSOs you already have (same callsign, band, mode and time, to the minute) are skipped, so only new ones are added. By default, only QSOs in the [supported modes](#supported-modes) are imported (see **Known modes only** under [Log settings](#log)).
+
+QSOs are saved on your computer and kept between visits. Unlike spots, they don't time out, but the filters apply to them the same way.
+
+Once your log is imported:
+
+- **QSO tab**: lists your contacts.
+- **Map**: each QSO with a known grid is a diamond, colored by the report you sent. It is gray when the log has no dB report (for example, SSB and CW logs use RST).
+- **Worked grids**: with grid squares turned on, the grid squares you have a QSO in are filled in gray.
+- **New grids** (desktop, with WSJT-X): a CQ from a grid you have no QSOs in, on any band, shows a **+** in its pin.
+
+To remove them, choose **Delete QSO History…** (from the same menu as the import). This deletes the QSOs in the app, imported and logged, but doesn't change your log files. **Delete Spots…**, in the same menu, clears the TX and RX spots.
 
 ### WSJT-X (desktop app)
 
@@ -231,7 +259,9 @@ The status below the button shows **Connected** once messages arrive from WSJT-X
 When connected, Spots (RX) come from WSJT-X's decodes instead of PSKReporter, and you will also see:
 
 - **CQ** stations: those calling CQ on your current band.
+- **CQ DX** calls, marked separately from other CQs.
 - Lines on the map to stations that are **calling you**, and the station you are **working**.
+- A **Working** summary next to the Furthest summaries, showing the station you are working. Click it to select the station on the map.
 - The band and mode WSJT-X is on, and whether it is decoding or transmitting.
 
 Stations are listed once for each band you heard them on, and are kept for the session, even if you close WSJT-X. Only stations with valid maidenhead grids are displayed on the map.
@@ -244,6 +274,12 @@ Click a CQ station, then click **Reply**. This is the same as double clicking it
 
 If nothing happens, check that **Accept UDP requests** is on. If WSJT-X selects the station but does not transmit, press **Enable Tx** in WSJT-X.
 
+#### Log contacts
+
+When you log a QSO in WSJT-X, the dashboard adds it to your QSOs and shows a notification. QSOs logged since the app started have a white dot in their diamond on the map, and the **QSOs** summary counts them and selects the last one when clicked.
+
+This is on by default. Turn off **Log contacts** under **Settings** > **WSJT-X** to stop it.
+
 ### Filters
 
 Use the filter bar to narrow what is shown across summaries, the map and table. Filters apply right away, to everything on the dashboard: the table, map, summary and charts.
@@ -254,7 +290,7 @@ Use the filter bar to narrow what is shown across summaries, the map and table. 
 |         **Band** | Only show the selected band.                                                                                          |
 |         **Mode** | Only show the selected mode.                                                                                          |
 |          **Age** | Only show reports from the last 5, 15 or 30 minutes, or the last hour. The default is All.                            |
-|         **Type** | Show All, or only Spots (TX), Spots (RX) or CQ. CQ needs WSJT-X.                                                      |
+|         **Type** | Show All, or only Spots (TX), Spots (RX), CQ or QSOs. CQ needs WSJT-X.                                               |
 |      **Min SNR** | Hide signals weaker than this. For TX, how well they heard you. For RX and CQ, how well you heard them.               |
 | **Min Distance** | Hide stations closer than this.                                                                                       |
 
@@ -298,10 +334,11 @@ Click **Update station** to save changes.
 | **Connect to WSJT-X** | Off by default. When off, WSJT-X features are hidden on the dashboard.     |
 |           **Address** | The address to listen on, direct or multicast. The default is `127.0.0.1`. |
 |              **Port** | Must match the UDP server port in WSJT-X. The default is `2237`.           |
+|      **Log contacts** | Add contacts logged in WSJT-X to your QSOs. On by default.                 |
 
 Click **Update connection** to save a new address or port.
 
-### Display
+### General
 
 |            SETTING | DESCRIPTION                                                                  |
 | -----------------: | ---------------------------------------------------------------------------- |
@@ -315,11 +352,18 @@ Click **Update connection** to save a new address or port.
 | ---------------------: | ---------------------------------------------------------------------------------------------------------------------------- |
 |          **Grey Line** | Show the transition between day and night. Can be useful for timing band openings.                                           |
 | **Horizon / twilight** | Which lines the grey line draws: Horizon, Civil, Nautical and Astronomical twilight. All but Astronomical are on by default. |
+|       **Grid squares** | Show Maidenhead grid squares and their labels: 4 character squares, and 6 character squares when zoomed in. Off by default. |
 |     **Distance rings** | Turns the distance rings on or off. Rings need a location grid.                                                              |
 |           **Distance** | Rings at fixed distances around your location, in your selected units.                                                       |
 |       **Max distance** | A ring at the furthest TX spot shown, and one (in blue) at the furthest RX station.                                          |
 
-Grey Line and Distance rings can also be turned on and off with the buttons on the map.
+Grey Line, Grid squares and Distance rings can also be turned on and off with the buttons on the map.
+
+### Log
+
+|              SETTING | DESCRIPTION                                                                                               |
+| -------------------: | --------------------------------------------------------------------------------------------------------- |
+| **Known modes only** | Only import QSOs in the [supported modes](#supported-modes). On by default. Applies to the next import. |
 
 ### Misc
 
@@ -327,7 +371,7 @@ Grey Line and Distance rings can also be turned on and off with the buttons on t
 | -----------------: | ---------------------------------------------------------------------------- |
 | **Add Mock Spots** | Demo mode: adds generated spot data. Requires a page refresh to take effect. |
 
-Settings are saved on your computer, in the browser's local storage (or the desktop app's).
+Settings and imported QSOs are saved on your computer, in the browser's local storage (or the desktop app's).
 
 ## Notes
 
