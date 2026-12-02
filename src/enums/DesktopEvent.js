@@ -30,7 +30,9 @@ const DesktopEvents = {
     WSJTX_IGNORED: "WSJTX_IGNORED",
     //a menu item that opens a screen was chosen (NAVIGATE_EVENT in menu.rs)
     MENU_NAVIGATE: "MENU_NAVIGATE",
-    //the file chosen with Import ADIF, as { name, text } or { name, error }
+    //the file chosen with Import ADIF, as { name, text } or { name, error }.
+    //latin1 is set when the file isn't UTF-8 and text has one character per
+    //byte
     //(ADIF_EVENT in menu.rs)
     ADIF_FILE: "ADIF_FILE",
     //a menu item that does something, with its id as a MenuAction

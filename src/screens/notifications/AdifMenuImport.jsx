@@ -27,6 +27,7 @@ import { useAdifImport } from "@/hooks/useAdifImport";
 import { useNotifications } from "@/contexts/NotificationContext";
 import { NotificationType } from "@/enums/NotificationType";
 import { listenToDesktopEvent } from "@/utils/platform";
+import { latin1ToBytes } from "@/utils/adif";
 
 //imports the file chosen with the desktop menu's Import ADIF item. The Rust
 //side opens and reads it. Shows nothing itself
@@ -38,7 +39,7 @@ export const AdifMenuImport = () => {
         () =>
             listenToDesktopEvent(
                 DesktopEvent.ADIF_FILE,
-                ({ name, text, error }) => {
+                ({ name, text, latin1, error }) => {
                     if (error) {
                         notify({
                             id: "adif-import",
@@ -48,7 +49,9 @@ export const AdifMenuImport = () => {
                         });
                         return;
                     }
-                    importText(name, text);
+                    //a file that isn't UTF-8 comes as one character per
+                    //byte, so turn it back into those bytes
+                    importText(name, latin1 ? latin1ToBytes(text) : text);
                 },
             ),
         [importText, notify],

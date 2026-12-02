@@ -71,6 +71,20 @@ describe("Qso.fromAdif", () => {
         expect(Qso.fromAdif({ ...record, QSO_DATE: "2026" })).toBeUndefined();
     });
 
+    it("doesn't read RST as dB in RTTY, PSK and Olivia", () => {
+        for (const MODE of ["RTTY", "PSK31", "PSK63", "OLIVIA"]) {
+            const qso = Qso.fromAdif({ ...record, MODE, RST_SENT: "599" });
+            expect(qso.snr).toBeUndefined();
+        }
+    });
+
+    it("ignores a report too big to be dB", () => {
+        expect(
+            Qso.fromAdif({ ...record, RST_SENT: "599" }).snr,
+        ).toBeUndefined();
+        expect(Qso.fromAdif({ ...record, RST_SENT: "+05" }).snr).toBe(5);
+    });
+
     it("prefers the band field, and the submode", () => {
         const qso = Qso.fromAdif({
             ...record,

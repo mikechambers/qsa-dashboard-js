@@ -52,6 +52,10 @@ export const MQTT_CLIENT_ID_PREFIX = "qsa-dashboard-w6msh-";
 
 export const MIN_SNR = -30;
 
+//largest signal report, plus or minus, read from a log as dB. Anything
+//bigger is taken to be an RST (like 599), not dB
+export const MAX_REPORT_DB = 50;
+
 //whether we add a random offset to spot location to prevent
 //stacking
 export const ADD_SPOT_JITTER = true;

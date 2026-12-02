@@ -26,9 +26,19 @@ import { Mode } from "@/enums/Mode";
 import { getDXCCEntity, gridToLocation } from "@/utils/geo";
 import { isValidMaidenheadGrid, normalizeCallsign } from "@/utils/radio";
 import Spot from "./Spot";
+import { MAX_REPORT_DB } from "@/consts/config";
 
-//modes where the report is a signal report in dB, rather than RST
-const RST_MODES = [Mode.SSB, Mode.CW, Mode.UNKNOWN];
+//modes where the report is RST (like 59 or 599) rather than dB, so it isn't
+//read. Anything not known is treated as RST too
+const RST_MODES = [
+    Mode.SSB,
+    Mode.CW,
+    Mode.RTTY,
+    Mode.PSK31,
+    Mode.PSK63,
+    Mode.OLIVIA,
+    Mode.UNKNOWN,
+];
 
 //a 4 or 6 character grid. 8 characters are cut to 6, the most we use
 const toGrid = (value) => {
@@ -55,11 +65,14 @@ const toDate = (day, time = "0000") => {
     return Number.isNaN(date.getTime()) ? undefined : date;
 };
 
-//a report in dB, for digital modes. undefined for RST, or anything else
+//a report in dB, for modes that use them. undefined for RST, or anything
+//too far out to be dB (such as an RST in a mode we thought was dB)
 const toSNR = (value, mode) => {
     if (RST_MODES.includes(mode)) return;
     const snr = parseInt(value, 10);
-    return Number.isInteger(snr) ? snr : undefined;
+    return Number.isInteger(snr) && Math.abs(snr) <= MAX_REPORT_DB
+        ? snr
+        : undefined;
 };
 
 //WSJT-X logs FT4 as MFSK with a SUBMODE of FT4, so the submode wins when it

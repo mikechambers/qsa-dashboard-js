@@ -49,15 +49,15 @@ export function useAdifImport() {
     const { notify } = useNotifications();
     const { settings } = useSettings();
 
-    //name is the file's, for the notification
+    //name is the file's, for the notification. adif is its text or bytes
     const importText = useCallback(
-        (name, text) => {
+        (name, adif) => {
             try {
                 notify({
                     id: "adif-import",
                     title: `Imported ${name}`,
                     message: describeImport(
-                        importAdifText(text, {
+                        importAdifText(adif, {
                             knownModesOnly: settings.importKnownModesOnly,
                         }),
                     ),
@@ -86,7 +86,8 @@ export function useAdifImport() {
             if (!file) return;
 
             try {
-                importText(file.name, await file.text());
+                //as bytes, as ADIF lengths count bytes (see parseAdif)
+                importText(file.name, new Uint8Array(await file.arrayBuffer()));
             } catch (error) {
                 console.error("Could not read", file.name, error);
                 notify({

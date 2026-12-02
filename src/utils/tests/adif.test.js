@@ -22,7 +22,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { parseAdif } from "@/utils/adif";
+import { latin1ToBytes, parseAdif } from "@/utils/adif";
 
 describe("parseAdif", () => {
     it("reads records after the header", () => {
@@ -73,5 +73,36 @@ describe("parseAdif", () => {
     it("returns nothing for anything that isn't text", () => {
         expect(parseAdif(undefined)).toEqual([]);
         expect(parseAdif("")).toEqual([]);
+    });
+});
+
+describe("lengths in bytes", () => {
+    it("reads a value with an accented letter without running on", () => {
+        const text = "<call:4>W1AW<name:5>José<eor><call:4>K1AB<eor>";
+
+        expect(parseAdif(text)).toEqual([
+            { CALL: "W1AW", NAME: "José" },
+            { CALL: "K1AB" },
+        ]);
+    });
+
+    it("reads a file given as bytes", () => {
+        const bytes = new TextEncoder().encode("<NAME:5>José<EOR>");
+        expect(parseAdif(bytes)).toEqual([{ NAME: "José" }]);
+    });
+
+    it("reads a Windows code page file sent one character per byte", () => {
+        //"José" in Windows-1252 is 4 bytes, the é being 0xE9
+        const text = "<NAME:4>José<CALL:3>K1A<EOR>";
+        expect(parseAdif(latin1ToBytes(text))).toEqual([
+            { NAME: "José", CALL: "K1A" },
+        ]);
+    });
+});
+
+describe("the header", () => {
+    it("isn't one when it comes after a record", () => {
+        const text = "<CALL:3>K1A<EOR><EOH><CALL:3>K2B<EOR>";
+        expect(parseAdif(text)).toEqual([{ CALL: "K1A" }, { CALL: "K2B" }]);
     });
 });

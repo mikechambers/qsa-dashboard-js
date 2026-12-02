@@ -30,12 +30,14 @@ import {
 } from "react";
 import {
     NO_SELECTION,
+    getQsoId,
     getSpotSequence,
     hoverSelection,
     pinSelection,
     unpinSelection,
 } from "@/utils/selection";
 import { useSpotData } from "./SpotDataContext";
+import { useTypeFilter } from "@/hooks/useTypeFilter";
 
 const SelectedSpotContext = createContext(null);
 
@@ -57,9 +59,21 @@ export function SelectedSpotProvider({ children }) {
             ? undefined
             : filteredTxSpots.find((s) => s.sequence === sequence);
 
-    //forget a selected spot once a filter hides it (or it is cleared), so it
-    //doesn't come back selected when the filter is changed or reset
-    if (sequence !== undefined && !selectedSpot) setSelection(NO_SELECTION);
+    //the same for a QSO: hidden by a filter or the type filter, or deleted.
+    //Kept as a set, as there can be thousands
+    const { shownQsos } = useTypeFilter();
+    const shownQsoIds = useMemo(
+        () => new Set(shownQsos.map((qso) => qso.id)),
+        [shownQsos],
+    );
+    const qsoId = getQsoId(selection.key);
+    const qsoGone = qsoId !== undefined && !shownQsoIds.has(qsoId);
+
+    //forget a selected spot or QSO once a filter hides it (or it is cleared),
+    //so it doesn't come back selected when the filter is changed or reset
+    if ((sequence !== undefined && !selectedSpot) || qsoGone) {
+        setSelection(NO_SELECTION);
+    }
 
     //preview what the mouse is over, unless something is pinned
     const hover = useCallback(

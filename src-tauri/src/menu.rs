@@ -102,7 +102,8 @@ fn toggle_fullscreen(app: &AppHandle) -> tauri::Result<()> {
 }
 
 // asks for an ADIF file, and sends its text to the web app, which reads and
-// keeps the QSOs. Sends { name, text }, or { name, error } if it can't be read
+// keeps the QSOs. Sends { name, text }, plus latin1: true when the file isn't
+// UTF-8, or { name, error } if it can't be read
 fn import_adif(app: &AppHandle) {
   let handle = app.clone();
 
@@ -123,11 +124,17 @@ fn import_adif(app: &AppHandle) {
             .unwrap_or_else(|| "log".into());
 
           match std::fs::read(&path) {
-            // logs should be ASCII. Anything else is replaced, not refused
-            Ok(bytes) => serde_json::json!({
-              "name": name,
-              "text": String::from_utf8_lossy(&bytes),
-            }),
+            // ADIF lengths count bytes, so the web app needs the exact bytes
+            // back. UTF-8 goes as is. Anything else (older loggers write
+            // Windows code pages) goes one character per byte, flagged so the
+            // web app turns it back into bytes
+            Ok(bytes) => match String::from_utf8(bytes) {
+              Ok(text) => serde_json::json!({ "name": name, "text": text }),
+              Err(error) => {
+                let text: String = error.into_bytes().into_iter().map(char::from).collect();
+                serde_json::json!({ "name": name, "text": text, "latin1": true })
+              }
+            },
             Err(error) => serde_json::json!({ "name": name, "error": error.to_string() }),
           }
         }
