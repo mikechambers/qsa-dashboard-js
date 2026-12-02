@@ -45,16 +45,25 @@ export const useSummaryData = () => {
     //it counts the types being viewed, the same as the table
     const { show } = useTypeFilter();
     const rxSpotStatuses = useFilteredRxSpotStatuses();
+    const allRxSpotStatuses = useRxSpotStatuses();
     //as for spots, the bands ignore the band filter
-    const bandRxSpotStatuses = filter
-        .with({ band: ALL_CASES })
-        .filterRx(useRxSpotStatuses());
-    const bandRows = getTableRows(bandTxSpots, bandRxSpotStatuses, show);
+    const bandRxSpotStatuses = useMemo(
+        () => filter.with({ band: ALL_CASES }).filterRx(allRxSpotStatuses),
+        [filter, allRxSpotStatuses],
+    );
+    const bandRows = useMemo(
+        () => getTableRows(bandTxSpots, bandRxSpotStatuses, show),
+        [bandTxSpots, bandRxSpotStatuses, show],
+    );
 
     //the summary is of the same rows as the table
-    const summary = getSummary(
-        getTableRows(filteredTxSpots, rxSpotStatuses, show),
-        activeCallsign,
+    const summary = useMemo(
+        () =>
+            getSummary(
+                getTableRows(filteredTxSpots, rxSpotStatuses, show),
+                activeCallsign,
+            ),
+        [filteredTxSpots, rxSpotStatuses, show, activeCallsign],
     );
 
     return { bandTxSpots, bandRxSpotStatuses, bandRows, summary };

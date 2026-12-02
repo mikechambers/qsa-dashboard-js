@@ -32,7 +32,7 @@ import {
     Menu,
     Button,
 } from "@mantine/core";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { BandFrequencyCell } from "./BandFrequencyCell";
 import { SNRCell } from "./SNRCell";
@@ -119,7 +119,16 @@ export const SpotTable = ({ onCollapse }) => {
     //the tabs are the type filter, so they follow the map buttons and the
     //Type dropdown, and those follow them
     const tab = getSelectedTab(show, types);
-    const rows = getTableRows(shownTxSpots, rxSpotStatuses, show, shownQsos);
+    //rebuilt only when the data or the type filter changes, not on every
+    //render (a hover change rerenders the table)
+    const rows = useMemo(
+        () => getTableRows(shownTxSpots, rxSpotStatuses, show, shownQsos),
+        [shownTxSpots, rxSpotStatuses, show, shownQsos],
+    );
+    const counts = useMemo(
+        () => getTabCounts(filteredTxSpots, rxSpotStatuses, filteredQsos),
+        [filteredTxSpots, rxSpotStatuses, filteredQsos],
+    );
 
     const hidden = !types.some((t) => show[t]);
     const filtered = filter.hasFilter();
@@ -268,11 +277,7 @@ export const SpotTable = ({ onCollapse }) => {
                     value={tab ?? null}
                     types={types}
                     onChange={(t) => setShow(getTabFilter(t, types))}
-                    counts={getTabCounts(
-                        filteredTxSpots,
-                        rxSpotStatuses,
-                        filteredQsos,
-                    )}
+                    counts={counts}
                 />
             </div>
             {!rows.length ? (

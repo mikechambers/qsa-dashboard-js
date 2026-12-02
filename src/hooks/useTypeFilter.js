@@ -25,7 +25,12 @@ import { useAppState } from "@/contexts/AppStateContext";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { useQsos } from "@/contexts/QsoContext";
+import { useMemo } from "react";
 import { SpotType, SPOT_TYPE_LIST } from "@/enums/SpotType";
+
+//shared, so a hidden type gives the same empty list each render and what is
+//memoized on it doesn't redo its work
+const NONE = [];
 
 //the types there can be. Only WSJT-X knows who is calling CQ
 export function useSpotTypes() {
@@ -42,12 +47,18 @@ export function useShownTypes() {
     const { appState, setShowTx, setShowRx, setShowCQ, setShowQso } =
         useAppState();
 
-    const show = {
-        [SpotType.TX]: appState.showTx,
-        [SpotType.RX]: appState.showRx,
-        [SpotType.CQ]: appState.showCQ,
-        [SpotType.QSO]: appState.showQso,
-    };
+    //the same object until a type is turned on or off, so it can be used to
+    //memoize on
+    const { showTx, showRx, showCQ, showQso } = appState;
+    const show = useMemo(
+        () => ({
+            [SpotType.TX]: showTx,
+            [SpotType.RX]: showRx,
+            [SpotType.CQ]: showCQ,
+            [SpotType.QSO]: showQso,
+        }),
+        [showTx, showRx, showCQ, showQso],
+    );
 
     const setters = {
         [SpotType.TX]: setShowTx,
@@ -82,8 +93,8 @@ export function useTypeFilter() {
         isFiltered: !types.every((t) => show[t]),
         reset: () => setShow(all(true)),
         //the TX spots to list and count
-        shownTxSpots: show[SpotType.TX] ? filteredTxSpots : [],
+        shownTxSpots: show[SpotType.TX] ? filteredTxSpots : NONE,
         //the QSOs to list, count and draw
-        shownQsos: show[SpotType.QSO] ? filteredQsos : [],
+        shownQsos: show[SpotType.QSO] ? filteredQsos : NONE,
     };
 }

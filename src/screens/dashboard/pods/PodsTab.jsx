@@ -21,6 +21,7 @@
  * SOFTWARE.
  */
 
+import { useMemo } from "react";
 import { ActionIcon, Tooltip } from "@mantine/core";
 import { IconChevronDown } from "@tabler/icons-react";
 
@@ -48,7 +49,7 @@ import classes from "./PodsTab.module.css";
 const Bands = ({ rows, onMore }) => {
     const { settings } = useSettings();
     const { selected, toggle } = useBandFilter();
-    const bands = getBandStats(rows);
+    const bands = useMemo(() => getBandStats(rows), [rows]);
     const shown = pickBands(bands, SUMMARY_BAR_MAX_BANDS, selected);
     const hidden = bands.length - shown.length;
 

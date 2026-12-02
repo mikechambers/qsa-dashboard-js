@@ -26,7 +26,7 @@ import {
     BAND_TILE_HEIGHT,
     BANDS_REFRESH_INTERVAL_MS,
 } from "@/consts/config";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ActionIcon, Box, Group, Text } from "@mantine/core";
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react";
 import { getBandStats } from "@/utils/bandStats";
@@ -45,8 +45,9 @@ export const BandsPod = ({ rows, tileWidth, unitType }) => {
     //times in the tiles are relative, so redraw every so often
     useTick(BANDS_REFRESH_INTERVAL_MS);
 
-    //not memoized: rows is a new array each render, as stations expire with time
-    const bands = getBandStats(rows);
+    //rows only changes when the data does. The tiles work out their relative
+    //times when they draw, so the tick above still updates them
+    const bands = useMemo(() => getBandStats(rows), [rows]);
 
     //is there more to scroll to on either side?
     const scroller = useRef(null);
