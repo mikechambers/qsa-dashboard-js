@@ -381,9 +381,6 @@ fn mac_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry>> {
     &[
       &items.import_adif,
       &PredefinedMenuItem::separator(app)?,
-      &items.reset_session,
-      &items.delete_qsos,
-      &PredefinedMenuItem::separator(app)?,
       &PredefinedMenuItem::close_window(app, None)?,
     ],
   )?;
@@ -412,6 +409,8 @@ fn mac_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry>> {
   view_items.extend([&separator as &dyn IsMenuItem<Wry>, &fullscreen]);
   let view = Submenu::with_items(app, "View", true, &view_items)?;
 
+  let spots = spots_menu(app, items)?;
+
   // the ids let mac add its own items to these two
   let window = Submenu::with_id_and_items(
     app,
@@ -435,7 +434,11 @@ fn mac_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry>> {
     ],
   )?;
 
-  Menu::with_items(app, &[&app_menu, &file, &edit, &view, &window, &help])
+  // mac puts the app's own menus between View and Window
+  Menu::with_items(
+    app,
+    &[&app_menu, &file, &edit, &view, &spots, &window, &help],
+  )
 }
 
 // windows and linux
@@ -455,9 +458,6 @@ fn window_menu_bar(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry
     &[
       &items.import_adif,
       &PredefinedMenuItem::separator(app)?,
-      &items.reset_session,
-      &items.delete_qsos,
-      &PredefinedMenuItem::separator(app)?,
       &items.settings,
       &PredefinedMenuItem::separator(app)?,
       &item(app, QUIT, quit_text, quit_keys)?,
@@ -473,6 +473,8 @@ fn window_menu_bar(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry
   }
   let view = Submenu::with_items(app, "&View", true, &view_items)?;
 
+  let spots = spots_menu(app, items)?;
+
   let help = Submenu::with_items(
     app,
     "&Help",
@@ -485,7 +487,18 @@ fn window_menu_bar(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry
     ],
   )?;
 
-  Menu::with_items(app, &[&file, &view, &help])
+  // the app's own menus go between View and Help
+  Menu::with_items(app, &[&file, &view, &spots, &help])
+}
+
+// the app's own data, the same on every platform. The & is removed on mac
+fn spots_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Submenu<Wry>> {
+  Submenu::with_items(
+    app,
+    "&Spots",
+    true,
+    &[&items.reset_session, &items.delete_qsos],
+  )
 }
 
 // which items can be picked, and which are checked

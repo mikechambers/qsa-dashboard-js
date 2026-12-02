@@ -188,7 +188,7 @@ You can hover over a spot in the table or on the map to select it, and its detai
 
 ### Reset the session
 
-A session starts when the app opens, and the **Session** timer shows how long it has been running. To start a new one, click the timer, or choose **Reset Session…** (from the table's **…** menu, or the **File** menu on desktop). This deletes all TX and RX spots and restarts the timer, so the summaries and charts start fresh. Your QSOs are kept.
+A session starts when the app opens, and the **Session** timer shows how long it has been running. To start a new one, click the timer, or choose **Reset Session…** (from the table's **…** menu, or the **Spots** menu on desktop). This deletes all TX and RX spots and restarts the timer, so the summaries and charts start fresh. Your QSOs are kept.
 
 The table has a tab for each type: All, TX, RX, CQ and QSO. CQ needs the desktop app with WSJT-X.
 
@@ -210,7 +210,7 @@ Once your log is imported:
 - **Worked grids**: with the grid turned on, the grid squares, CQ zones or ITU zones you have a QSO in are filled in gray (turn this off with **Shade grid regions that contain QSOs** in [Map settings](#map)). A QSO's zone is the one in your log (`CQZ` / `ITUZ`), or if the log doesn't have one, the zone its grid is in.
 - **New grids** (desktop, with WSJT-X): a CQ from a grid you have no QSOs in, on any band, shows a **+** in its pin.
 
-To remove them, choose **Delete QSO History…** (from the same menu as the import). This deletes the QSOs in the app, imported and logged, but doesn't change your log files.
+To remove them, choose **Delete QSO History…** (from the table's **…** menu, or the **Spots** menu on desktop). This deletes the QSOs in the app, imported and logged, but doesn't change your log files.
 
 ### WSJT-X (desktop app)
 
