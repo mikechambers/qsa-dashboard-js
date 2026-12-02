@@ -146,6 +146,20 @@ describe("importing", () => {
         expect(result.qsos).toEqual([]);
     });
 
+    it("matches the same contact logged with and without seconds", () => {
+        const withSeconds = Qso.fromAdif({ ...record, TIME_ON: "153042" });
+        const withoutSeconds = Qso.fromAdif({ ...record, TIME_ON: "1530" });
+
+        expect(withSeconds.id).toBe(withoutSeconds.id);
+        expect(mergeQsos([withSeconds], [withoutSeconds]).added).toBe(0);
+    });
+
+    it("keeps contacts a minute apart", () => {
+        const a = Qso.fromAdif({ ...record, TIME_ON: "1530" });
+        const b = Qso.fromAdif({ ...record, TIME_ON: "1531" });
+        expect(a.id).not.toBe(b.id);
+    });
+
     it("drops duplicates within one import", () => {
         const qso = Qso.fromAdif(record);
         expect(mergeQsos([qso, qso], []).added).toBe(1);

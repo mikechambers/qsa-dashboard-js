@@ -115,7 +115,8 @@ const pickAdifFields = (record) =>
 //is the report we sent (how we heard them).
 //
 //As well as what is on a Spot, it has:
-//  qsoId: the same for the same contact, from any import
+//  qsoId: the same for the same contact, from any import. The time is to the
+//  minute, as WSJT-X logs seconds but many loggers (and LoTW) don't
 //  reportReceived: the report they sent us (how they heard us), in dB
 //  confirmed: by QSL card or LoTW
 //  adif: the fields it was made from, to save and rebuild it (see ADIF_FIELDS)
@@ -145,7 +146,7 @@ export default class Qso extends Spot {
 
         return new Qso({
             adif: pickAdifFields(record),
-            qsoId: `${call}|${band ?? ""}|${mode}|${date.getTime()}`,
+            qsoId: `${call}|${band ?? ""}|${mode}|${Math.floor(date.getTime() / 60_000)}`,
             frequency,
             mode,
             band,

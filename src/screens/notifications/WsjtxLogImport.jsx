@@ -86,7 +86,9 @@ export const WsjtxLogImport = () => {
             if (result.added) note = "Added to your QSOs.";
             else if (result.duplicates) note = "Already in your QSOs.";
             else if (result.otherModes) {
-                note = `Not added: ${qso?.mode ?? "its mode"} isn't a known mode (see Settings, Log).`;
+                //the record's own mode, as the QSO's is just UNKNOWN
+                const mode = record?.SUBMODE || record?.MODE || "its mode";
+                note = `Not added: ${mode} isn't a known mode (see Settings, Log).`;
             } else note = "Not added: it has no callsign or date.";
 
             notify({

@@ -27,6 +27,7 @@ import { modals } from "@mantine/modals";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { useQsos } from "@/contexts/QsoContext";
+import { useNotifications } from "@/contexts/NotificationContext";
 
 const confirm = ({ title, message, onConfirm }) =>
     modals.openConfirmModal({
@@ -39,12 +40,13 @@ const confirm = ({ title, message, onConfirm }) =>
     });
 
 //asks before deleting all the spots, or all the QSOs. Used by the table and
-//the desktop menu. Must be inside ModalsProvider
+//the desktop menu. Must be inside ModalsProvider and NotificationProvider
 export function useDeleteData() {
     const { clearSpots } = useSpotData();
     const { clearRxSpots } = useWsjtx();
     const { qsos, clearQsos } = useQsos();
     const qsoCount = qsos.length;
+    const { notify } = useNotifications();
 
     const confirmDeleteSpots = useCallback(
         () =>
@@ -60,17 +62,24 @@ export function useDeleteData() {
         [clearSpots, clearRxSpots],
     );
 
-    const confirmDeleteQsos = useCallback(
-        () =>
-            confirm({
-                title: "Delete QSO History",
-                message: qsoCount
-                    ? `Are you sure you want to delete all ${qsoCount.toLocaleString()} QSOs, imported and logged? Your log files aren't changed, and can be imported again.`
-                    : "There are no QSOs to delete.",
-                onConfirm: clearQsos,
-            }),
-        [qsoCount, clearQsos],
-    );
+    //with nothing to delete (the desktop menu item is always enabled), just
+    //says so rather than asking
+    const confirmDeleteQsos = useCallback(() => {
+        if (!qsoCount) {
+            notify({
+                id: "delete-qsos",
+                title: "No QSO history",
+                message: "There are no QSOs to delete.",
+            });
+            return;
+        }
+
+        confirm({
+            title: "Delete QSO History",
+            message: `Are you sure you want to delete all ${qsoCount.toLocaleString()} QSOs, imported and logged? Your log files aren't changed, and can be imported again.`,
+            onConfirm: clearQsos,
+        });
+    }, [qsoCount, clearQsos, notify]);
 
     return { confirmDeleteSpots, confirmDeleteQsos, qsoCount };
 }
