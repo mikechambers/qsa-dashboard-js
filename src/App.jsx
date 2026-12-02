@@ -34,6 +34,7 @@ import { Outlet, useLocation } from "react-router";
 import { SettingsProvider, useSettings } from "./contexts/SettingsContext";
 import { AppStateProvider } from "./contexts/AppStateContext";
 import { SpotDataProvider } from "./contexts/SpotDataContext";
+import { QsoProvider } from "./contexts/QsoContext";
 
 //const App = (props) => {
 
@@ -48,6 +49,8 @@ import { useDesktopMenu } from "./hooks/useDesktopMenu";
 import { NotificationProvider } from "./contexts/NotificationContext";
 import { GridMismatchNotice } from "./screens/notifications/GridMismatchNotice";
 import { SecondWsjtxNotice } from "./screens/notifications/SecondWsjtxNotice";
+import { AdifMenuImport } from "./screens/notifications/AdifMenuImport";
+import { WsjtxLogImport } from "./screens/notifications/WsjtxLogImport";
 import { ErrorBoundary } from "./screens/ErrorBoundary";
 
 export default function App() {
@@ -55,11 +58,13 @@ export default function App() {
         <SettingsProvider>
             <AppStateProvider>
                 <SpotDataProvider>
-                    <WsjtxProvider>
-                        <RxSpotStatusProvider>
-                            <ThemedApp />
-                        </RxSpotStatusProvider>
-                    </WsjtxProvider>
+                    <QsoProvider>
+                        <WsjtxProvider>
+                            <RxSpotStatusProvider>
+                                <ThemedApp />
+                            </RxSpotStatusProvider>
+                        </WsjtxProvider>
+                    </QsoProvider>
                 </SpotDataProvider>
             </AppStateProvider>
         </SettingsProvider>
@@ -87,6 +92,8 @@ function ThemedApp() {
                     </div>
                     <GridMismatchNotice />
                     <SecondWsjtxNotice />
+                    <AdifMenuImport />
+                    <WsjtxLogImport />
                 </NotificationProvider>
             </ModalsProvider>
         </MantineProvider>

@@ -24,6 +24,7 @@
 import { useAppState } from "@/contexts/AppStateContext";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { useWsjtx } from "@/contexts/WsjtxContext";
+import { useQsos } from "@/contexts/QsoContext";
 import { SpotType, SPOT_TYPE_LIST } from "@/enums/SpotType";
 
 //the types there can be. Only WSJT-X knows who is calling CQ
@@ -38,18 +39,21 @@ export function useSpotTypes() {
 //which types are turned on, as { [SpotType]: boolean }. The only place
 //that knows which piece of app state belongs to which type
 export function useShownTypes() {
-    const { appState, setShowTx, setShowRx, setShowCQ } = useAppState();
+    const { appState, setShowTx, setShowRx, setShowCQ, setShowQso } =
+        useAppState();
 
     const show = {
         [SpotType.TX]: appState.showTx,
         [SpotType.RX]: appState.showRx,
         [SpotType.CQ]: appState.showCQ,
+        [SpotType.QSO]: appState.showQso,
     };
 
     const setters = {
         [SpotType.TX]: setShowTx,
         [SpotType.RX]: setShowRx,
         [SpotType.CQ]: setShowCQ,
+        [SpotType.QSO]: setShowQso,
     };
 
     const setTypeShown = (type, on) => setters[type](on);
@@ -61,11 +65,12 @@ export function useShownTypes() {
     return { show, setShow, setTypeShown };
 }
 
-//the filter on type (TX, RX, CQ). It is the same app state as the map's
+//the filter on type (TX, RX, CQ, QSO). It is the same app state as the map's
 //toggle buttons and the table's tabs
 export function useTypeFilter() {
     const { show, setShow } = useShownTypes();
     const { filteredTxSpots } = useSpotData();
+    const { filteredQsos } = useQsos();
     const types = useSpotTypes();
 
     const all = (on) => Object.fromEntries(types.map((t) => [t, on]));
@@ -78,5 +83,7 @@ export function useTypeFilter() {
         reset: () => setShow(all(true)),
         //the TX spots to list and count
         shownTxSpots: show[SpotType.TX] ? filteredTxSpots : [],
+        //the QSOs to list, count and draw
+        shownQsos: show[SpotType.QSO] ? filteredQsos : [],
     };
 }

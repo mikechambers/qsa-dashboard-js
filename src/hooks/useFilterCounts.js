@@ -25,16 +25,18 @@ import { useSpotData } from "@/contexts/SpotDataContext";
 import { useRxSpotStatuses } from "@/contexts/RxSpotStatusContext";
 import { useShownRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
+import { useQsos } from "@/contexts/QsoContext";
 
 //how many rows the filters leave, of how many there are
 export function useFilterCounts() {
     const { txSpots } = useSpotData();
-    const { shownTxSpots } = useTypeFilter();
+    const { shownTxSpots, shownQsos } = useTypeFilter();
+    const { qsos } = useQsos();
     const rxSpotStatuses = useRxSpotStatuses();
     const shownStations = useShownRxSpotStatuses();
 
     return {
-        shown: shownTxSpots.length + shownStations.length,
-        total: txSpots.length + rxSpotStatuses.length,
+        shown: shownTxSpots.length + shownStations.length + shownQsos.length,
+        total: txSpots.length + rxSpotStatuses.length + qsos.length,
     };
 }

@@ -52,6 +52,7 @@ import screenClasses from "@/screens/screens.module.css";
 import { UnitType } from "@/enums/UnitType";
 import { TimeMode } from "@/enums/TimeMode";
 import { DisplayMode } from "@/enums/DisplayMode";
+import { Mode } from "@/enums/Mode";
 import { ElevationValue } from "@/lib/twilight";
 
 import { DASHBOARD_PATH } from "@/consts/config";
@@ -63,13 +64,18 @@ const Section = {
     WSJTX: "wsjtx",
     DISPLAY: "display",
     MAP: "map",
+    LOG: "log",
     MISC: "misc",
 };
+
+//what "Known modes only" keeps, for the note under it
+const KNOWN_MODES = Mode.cases.filter((mode) => mode !== Mode.UNKNOWN);
 
 const SECTIONS = [
     { value: Section.STATION, label: "Station" },
     { value: Section.DISPLAY, label: "General" },
     { value: Section.MAP, label: "Map" },
+    { value: Section.LOG, label: "Log" },
     //the web version has no WSJT-X
     ...(PLATFORM === Platform.DESKTOP
         ? [{ value: Section.WSJTX, label: "WSJT-X" }]
@@ -131,6 +137,7 @@ export default function ConfigScreen() {
         setShowMaxDistance,
         setElevationValues,
         setDemoMode,
+        setImportKnownModesOnly,
     } = useSettings();
 
     const form = useForm({
@@ -477,6 +484,32 @@ export default function ConfigScreen() {
                                             projection stretches the world.
                                         </Text>
                                     </Stack>
+                                </Stack>
+                            </Fieldset>
+                        </Tabs.Panel>
+
+                        <Tabs.Panel value={Section.LOG}>
+                            <Fieldset legend="ADIF import">
+                                <Stack gap="md">
+                                    <Switch
+                                        label="Known modes only"
+                                        description="Only import QSOs in modes the app knows. Applies to the next import."
+                                        labelPosition="left"
+                                        checked={settings.importKnownModesOnly}
+                                        onChange={(e) =>
+                                            setImportKnownModesOnly(
+                                                e.currentTarget.checked,
+                                            )
+                                        }
+                                        styles={{
+                                            body: {
+                                                justifyContent: "space-between",
+                                            },
+                                        }}
+                                    />
+                                    <Text size="xs" c="dimmed">
+                                        Known modes: {KNOWN_MODES.join(", ")}
+                                    </Text>
                                 </Stack>
                             </Fieldset>
                         </Tabs.Panel>

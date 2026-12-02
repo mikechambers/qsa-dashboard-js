@@ -29,3 +29,4 @@ export const SHOW_SPOT_DETAIL_DEFAULT = true;
 export const SHOW_TX_DEFAULT = true;
 export const SHOW_RX_DEFAULT = true;
 export const SHOW_CQ_DEFAULT = true;
+export const SHOW_QSO_DEFAULT = true;

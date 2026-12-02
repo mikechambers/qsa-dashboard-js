@@ -23,16 +23,23 @@
 
 //what the dashboard has selected, shown in the card, the table and the map.
 //There is only ever one, as { key, pinned }. key is a table row key (see
-//tableRows) for either a TX spot or an RX spot status. Hovering previews
+//tableRows) for a TX spot, an RX spot status or a QSO. Hovering previews
 //something, clicking pins it so hovering doesn't replace it
 
 const SPOT_PREFIX = "spot-";
 const RX_SPOT_PREFIX = "rx-";
+const QSO_PREFIX = "qso-";
 
 export const spotKey = (sequence) => `${SPOT_PREFIX}${sequence}`;
 //an RX spot status has a key for each band its station was heard on
 export const rxSpotKey = (call, band) =>
     `${RX_SPOT_PREFIX}${call}${band ? `|${band}` : ""}`;
+
+export const qsoKey = (id) => `${QSO_PREFIX}${id}`;
+
+//undefined if key isn't for a QSO
+export const getQsoId = (key) =>
+    key?.startsWith(QSO_PREFIX) ? key.slice(QSO_PREFIX.length) : undefined;
 
 //undefined if key isn't for a spot
 export const getSpotSequence = (key) =>

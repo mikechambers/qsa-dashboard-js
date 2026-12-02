@@ -47,13 +47,14 @@ export const getRxSpotSignal = (type, snr) =>
 export const getRxSpotColor = (type, signal) =>
     signal ? SignalColor.getColor(signal) : SPOT_TYPE_COLORS[type];
 
-//dx is from isCqDx
-export const getRxSpotIconId = (type, signal, dx) => {
-    const variant = dx ? "DX" : signal;
+//dx is from isCqDx. newGrid marks a CQ from a grid not in the log, which
+//wins over DX
+export const getRxSpotIconId = (type, signal, dx, newGrid) => {
+    const variant = newGrid ? "NEW" : dx ? "DX" : signal;
     return variant ? `rx-spot-${type}-${variant}` : `rx-spot-${type}`;
 };
 
-const drawIcon = (type, signal, dx) => {
+const drawIcon = (type, signal, dx, newGrid) => {
     const canvas = document.createElement("canvas");
     canvas.width = ICON_WIDTH * PIXEL_RATIO;
     canvas.height = ICON_HEIGHT * PIXEL_RATIO;
@@ -71,7 +72,18 @@ const drawIcon = (type, signal, dx) => {
     ctx.stroke(teardrop);
 
     ctx.fillStyle = "white";
-    if (type === SpotType.CQ) {
+    if (type === SpotType.CQ && newGrid) {
+        //a + in place of the CQ text
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(-4.5, -17);
+        ctx.lineTo(4.5, -17);
+        ctx.moveTo(0, -21.5);
+        ctx.lineTo(0, -12.5);
+        ctx.stroke();
+    } else if (type === SpotType.CQ) {
         ctx.font = "bold 10px system-ui, sans-serif";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -85,21 +97,22 @@ const drawIcon = (type, signal, dx) => {
     return canvas;
 };
 
-export const getRxSpotIconURL = (type, signal, dx) =>
-    drawIcon(type, signal, dx).toDataURL();
+export const getRxSpotIconURL = (type, signal, dx, newGrid) =>
+    drawIcon(type, signal, dx, newGrid).toDataURL();
 
 export function addRxSpotIcons(map) {
     const icons = [
         [SpotType.CQ],
         [SpotType.CQ, undefined, true],
+        [SpotType.CQ, undefined, false, true],
         ...SignalColor.cases.map((signal) => [SpotType.RX, signal]),
     ];
 
-    for (const [type, signal, dx] of icons) {
-        const canvas = drawIcon(type, signal, dx);
+    for (const [type, signal, dx, newGrid] of icons) {
+        const canvas = drawIcon(type, signal, dx, newGrid);
 
         map.addImage(
-            getRxSpotIconId(type, signal, dx),
+            getRxSpotIconId(type, signal, dx, newGrid),
             canvas
                 .getContext("2d")
                 .getImageData(0, 0, canvas.width, canvas.height),

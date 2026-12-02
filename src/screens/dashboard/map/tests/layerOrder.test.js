@@ -31,6 +31,9 @@ vi.mock("@/screens/dashboard/map/rxSpotIcons", () => ({
     addRxSpotIcons: () => {},
     ICON_PADDING: 0,
 }));
+vi.mock("@/screens/dashboard/map/qsoIcon", () => ({
+    addQsoIcons: () => {},
+}));
 
 //just enough of a MapLibre map to see the order layers end up in
 const fakeMap = () => {

@@ -30,6 +30,9 @@ const DesktopEvents = {
     WSJTX_IGNORED: "WSJTX_IGNORED",
     //a menu item that opens a screen was chosen (NAVIGATE_EVENT in menu.rs)
     MENU_NAVIGATE: "MENU_NAVIGATE",
+    //the file chosen with Import ADIF, as { name, text } or { name, error }
+    //(ADIF_EVENT in menu.rs)
+    ADIF_FILE: "ADIF_FILE",
 };
 
 export const DesktopEvent = Object.freeze({

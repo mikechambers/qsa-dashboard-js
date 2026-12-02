@@ -29,6 +29,7 @@ import {
     Text,
     EmptyState,
     ActionIcon,
+    Menu,
 } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -37,9 +38,17 @@ import { SNRCell } from "./SNRCell";
 import { DistanceCell } from "./DistanceCell";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
-import { IconChevronRight, IconInbox, IconTrash } from "@tabler/icons-react";
+import {
+    IconChevronRight,
+    IconDots,
+    IconFileImport,
+    IconInbox,
+    IconTrash,
+} from "@tabler/icons-react";
 import { modals } from "@mantine/modals";
 import { useSpotData } from "@/contexts/SpotDataContext";
+import { useQsos } from "@/contexts/QsoContext";
+import { useAdifImport } from "@/hooks/useAdifImport";
 import { CallsignCell } from "./CallsignCell";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
 import { useWsjtx } from "@/contexts/WsjtxContext";
@@ -73,6 +82,9 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
     if (tab === TableTab.CQ) {
         return ["No CQ calls", "Stations calling CQ will appear here."];
     }
+    if (tab === TableTab.QSO) {
+        return ["No QSOs", "Import your log with Import ADIF in the menu."];
+    }
     if (tab === TableTab.TX) {
         return [
             "No Spots (TX) yet",
@@ -84,7 +96,9 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
 
 export const SpotTable = ({ onCollapse }) => {
     const { txSpots, filteredTxSpots, filter, clearSpots } = useSpotData();
-    const { types, shownTxSpots, show, setShow } = useTypeFilter();
+    const { types, shownTxSpots, shownQsos, show, setShow } = useTypeFilter();
+    const { qsos, filteredQsos, clearQsos } = useQsos();
+    const { chooseFile } = useAdifImport();
     //the row under the mouse
     const hoveredKey = useRef(null);
 
@@ -100,7 +114,7 @@ export const SpotTable = ({ onCollapse }) => {
     //the tabs are the type filter, so they follow the map buttons and the
     //Type dropdown, and those follow them
     const tab = getSelectedTab(show, types);
-    const rows = getTableRows(shownTxSpots, rxSpotStatuses, show);
+    const rows = getTableRows(shownTxSpots, rxSpotStatuses, show, shownQsos);
 
     const [emptyTitle, emptyDescription] = getEmptyText(tab, {
         hidden: !types.some((t) => show[t]),
@@ -124,6 +138,22 @@ export const SpotTable = ({ onCollapse }) => {
                 clearSpots();
                 clearRxSpots();
             },
+        });
+
+    const onDeleteQsos = () =>
+        modals.openConfirmModal({
+            title: "Delete All QSOs",
+            centered: true,
+            confirmProps: { color: "red" },
+            children: (
+                <Text size="sm">
+                    Are you sure you want to delete all{" "}
+                    {qsos.length.toLocaleString()} imported QSOs? Your log file
+                    isn't changed, and can be imported again.
+                </Text>
+            ),
+            labels: { confirm: "Delete", cancel: "Cancel" },
+            onConfirm: clearQsos,
         });
 
     const virtualizer = useVirtualizer({
@@ -195,6 +225,35 @@ export const SpotTable = ({ onCollapse }) => {
                     >
                         <IconTrash />
                     </ActionIcon>
+                    <Menu position="bottom-end" withinPortal>
+                        <Menu.Target>
+                            <ActionIcon
+                                variant="subtle"
+                                size="xs"
+                                color="gray"
+                                title="QSOs"
+                                aria-label="QSO menu"
+                            >
+                                <IconDots />
+                            </ActionIcon>
+                        </Menu.Target>
+                        <Menu.Dropdown>
+                            <Menu.Item
+                                leftSection={<IconFileImport size={14} />}
+                                onClick={chooseFile}
+                            >
+                                Import ADIF…
+                            </Menu.Item>
+                            <Menu.Item
+                                color="red"
+                                leftSection={<IconTrash size={14} />}
+                                disabled={!qsos.length}
+                                onClick={onDeleteQsos}
+                            >
+                                Delete QSOs…
+                            </Menu.Item>
+                        </Menu.Dropdown>
+                    </Menu>
                     {onCollapse && (
                         <ActionIcon
                             variant="default"
@@ -214,7 +273,11 @@ export const SpotTable = ({ onCollapse }) => {
                     value={tab ?? null}
                     types={types}
                     onChange={(t) => setShow(getTabFilter(t, types))}
-                    counts={getTabCounts(filteredTxSpots, rxSpotStatuses)}
+                    counts={getTabCounts(
+                        filteredTxSpots,
+                        rxSpotStatuses,
+                        filteredQsos,
+                    )}
                 />
             </div>
             {!rows.length ? (

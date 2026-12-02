@@ -30,6 +30,7 @@ import {
     CIRCLE_RADIUS,
     CIRCLE_STROKE,
     RX_SPOT_LAYER,
+    QSO_LAYER,
     RX_SPOT_LINE_SOURCE,
     RX_SPOT_CALLING_LINE_LAYER,
     RX_SPOT_WORKING_LINE_LAYER,
@@ -42,6 +43,7 @@ import {
     WORKING_LINE_WIDTH,
 } from "./config";
 import { addRxSpotIcons, ICON_PADDING } from "./rxSpotIcons";
+import { addQsoIcons } from "./qsoIcon";
 import { addOrderedLayer } from "./layerOrder";
 
 //adds the layers to draw the spot graphics on
@@ -64,6 +66,29 @@ export function addSpotLayer(map) {
             "circle-color": ["get", "color"],
             "circle-stroke-width": CIRCLE_STROKE,
             "circle-stroke-color": "white",
+        },
+    });
+}
+
+//adds the layer for QSO markers
+export function addQsoLayer(map) {
+    addQsoIcons(map);
+
+    map.addSource(QSO_LAYER, {
+        type: "geojson",
+        data: EMPTY_FEATURE_COLLECTION,
+    });
+
+    addOrderedLayer(map, {
+        id: QSO_LAYER,
+        source: QSO_LAYER,
+        type: "symbol",
+        layout: {
+            "icon-image": ["get", "icon"],
+            "icon-allow-overlap": true,
+            "icon-ignore-placement": true,
+            //QSOs with the same station are on the same point, newest on top
+            "symbol-sort-key": ["get", "time"],
         },
     });
 }

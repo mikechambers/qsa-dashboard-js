@@ -31,7 +31,7 @@ const TABS = [
     { value: TableTab.ALL, name: "All", description: "All" },
     ...SPOT_TYPE_LIST.map((type) => ({
         value: type,
-        name: SPOT_TYPE_INFO[type].plural,
+        name: SPOT_TYPE_INFO[type].name,
         description: SPOT_TYPE_INFO[type].description,
         type,
     })),

@@ -29,6 +29,7 @@ const TableTabs = {
     TX: SpotType.TX,
     RX: SpotType.RX,
     CQ: SpotType.CQ,
+    QSO: SpotType.QSO,
 };
 
 export const TableTab = Object.freeze({

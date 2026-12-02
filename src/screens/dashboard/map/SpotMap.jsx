@@ -31,7 +31,7 @@ import { ActionIcon } from "@mantine/core";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useAppState } from "@/contexts/AppStateContext";
 import { SpotType } from "@/enums/SpotType";
-import { useShownTypes } from "@/hooks/useTypeFilter";
+import { useShownTypes, useTypeFilter } from "@/hooks/useTypeFilter";
 import { SNRKey } from "./SNRKey";
 import { MapControls } from "./MapControls";
 
@@ -53,6 +53,8 @@ import { MapLineKey } from "./MapLineKey";
 import { addMapLayers } from "./mapLayers";
 import { useGreyline } from "./useGreyline";
 import { useGridOverlay } from "./useGridOverlay";
+import { useQsoGridLayer } from "./useQsoGridLayer";
+import { useQsoLayer } from "./useQsoLayer";
 
 import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
 import { useDistanceBands } from "./useDistanceBands";
@@ -76,6 +78,7 @@ export const SpotMap = ({ spots, location }) => {
     } = useSelectedSpot();
     const { furthestTxSpot } = useSpotData();
     const txShown = useShownTypes().show[SpotType.TX];
+    const { shownQsos } = useTypeFilter();
 
     const mapContainer = useRef(null);
 
@@ -118,6 +121,13 @@ export const SpotMap = ({ spots, location }) => {
     //draw items
     useGreyline(map, layersReady, settings);
     useGridOverlay(map, layersReady, settings.showGridOverlay);
+    //worked squares are part of the grid overlay, so only with it on
+    useQsoGridLayer(
+        map,
+        layersReady,
+        settings.showGridOverlay ? shownQsos : [],
+    );
+    useQsoLayer(map, layersReady, shownQsos);
     useSpotLayer(map, layersReady, spots);
     useMapPointer(map, layersReady, hover, pin);
 

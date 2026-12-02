@@ -28,6 +28,8 @@ import {
     GRID_LABEL_LAYER,
     GRID_LABEL_SIZE,
     GRID_LINE_LAYER,
+    QSO_GRID_EDGE_LAYER,
+    QSO_GRID_LAYER,
 } from "./config";
 import { addOrderedLayer } from "./layerOrder";
 
@@ -39,6 +41,13 @@ const GRID_PALETTE = {
         label: "#ffffff",
         labelOpacity: 0.35,
         halo: "#000000",
+        //grid squares with a QSO: a faint fill and a thin edge, neutral so
+        //the colored QSO markers carry the color. The edge is solid, as
+        //squares side by side draw their shared edge twice, which a see
+        //through line would show as darker
+        qso: "#ffffff",
+        qsoFillOpacity: 0.06,
+        qsoEdge: "#77787c",
     },
     light: {
         line: "#000000",
@@ -46,15 +55,18 @@ const GRID_PALETTE = {
         label: "#000000",
         labelOpacity: 0.35,
         halo: "#ffffff",
+        qso: "#000000",
+        qsoFillOpacity: 0.06,
+        qsoEdge: "#a6a6a6",
     },
 };
 
+const getTheme = (displayMode) =>
+    displayMode === DisplayMode.DARK ? GRID_PALETTE.dark : GRID_PALETTE.light;
+
 //sets up the (empty) layers for the Maidenhead grid. useGridOverlay fills them
 export function addGridLayers(map, displayMode) {
-    const theme =
-        displayMode === DisplayMode.DARK
-            ? GRID_PALETTE.dark
-            : GRID_PALETTE.light;
+    const theme = getTheme(displayMode);
 
     map.addSource(GRID_LINE_LAYER, {
         type: "geojson",
@@ -95,6 +107,37 @@ export function addGridLayers(map, displayMode) {
             "text-opacity": theme.labelOpacity,
             "text-halo-color": theme.halo,
             "text-halo-width": 1,
+        },
+    });
+}
+
+//sets up the (empty) layers for the grid squares with a QSO in them: a fill
+//and an edge, sharing one source. useQsoGridLayer fills it
+export function addQsoGridLayer(map, displayMode) {
+    const theme = getTheme(displayMode);
+
+    map.addSource(QSO_GRID_LAYER, {
+        type: "geojson",
+        data: EMPTY_FEATURE_COLLECTION,
+    });
+
+    addOrderedLayer(map, {
+        id: QSO_GRID_LAYER,
+        source: QSO_GRID_LAYER,
+        type: "fill",
+        paint: {
+            "fill-color": theme.qso,
+            "fill-opacity": theme.qsoFillOpacity,
+        },
+    });
+
+    addOrderedLayer(map, {
+        id: QSO_GRID_EDGE_LAYER,
+        source: QSO_GRID_LAYER,
+        type: "line",
+        paint: {
+            "line-color": theme.qsoEdge,
+            "line-width": 1,
         },
     });
 }

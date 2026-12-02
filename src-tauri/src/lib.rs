@@ -21,6 +21,8 @@ pub fn run() {
     .manage(wsjtx::Connection::default())
     // opens links to other sites in the system browser
     .plugin(tauri_plugin_opener::init())
+    // the open file dialog for File > Import ADIF
+    .plugin(tauri_plugin_dialog::init())
     .invoke_handler(tauri::generate_handler![
       menu::set_menu_state,
       wsjtx::listener::wsjtx_reply,

@@ -108,13 +108,24 @@ export class SpotFilter {
 
     //TX spots, from stations that heard us
     filterTx(spots, now = Date.now()) {
+        return this.#filterSpots(spots, (spot) => spot.receiverCall, now);
+    }
+
+    //QSOs from the log. The other station is the sender
+    filterQsos(qsos, now = Date.now()) {
+        return this.#filterSpots(qsos, (qso) => qso.senderCall, now);
+    }
+
+    //getCall gives the other station's call
+    #filterSpots(spots, getCall, now) {
         let hash = new Set();
 
         return spots.filter((spot) => {
-            if (!this.matches(spot, spot.receiverCall, now)) return false;
+            const call = getCall(spot);
+            if (!this.matches(spot, call, now)) return false;
 
             if (this.skipDuplicates) {
-                const key = `${spot.receiverCall}|${spot.band}|${spot.mode}`;
+                const key = `${call}|${spot.band}|${spot.mode}`;
                 if (hash.has(key)) {
                     return false;
                 } else {

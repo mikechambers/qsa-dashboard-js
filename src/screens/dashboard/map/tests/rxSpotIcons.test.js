@@ -63,3 +63,17 @@ describe("station pin colors", () => {
         );
     });
 });
+
+describe("new grid CQ pins", () => {
+    it("have their own icon, which wins over DX", () => {
+        expect(getRxSpotIconId(SpotType.CQ, undefined, false, true)).toBe(
+            "rx-spot-CQ-NEW",
+        );
+        expect(getRxSpotIconId(SpotType.CQ, undefined, true, true)).toBe(
+            "rx-spot-CQ-NEW",
+        );
+        expect(getRxSpotIconId(SpotType.CQ, undefined, true)).toBe(
+            "rx-spot-CQ-DX",
+        );
+    });
+});

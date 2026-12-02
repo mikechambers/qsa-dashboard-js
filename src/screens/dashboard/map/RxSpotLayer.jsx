@@ -27,14 +27,16 @@ import { useShownRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
 import { rxSpotStatusRow } from "@/utils/tableRows";
 import { getRxSpotCall } from "@/utils/selection";
 import { useRxSpotLayer } from "./useRxSpotLayer";
+import { useQsos } from "@/contexts/QsoContext";
 
 //stations we have heard. A separate component so that new ones don't rerender
 //the whole map
 export const RxSpotLayer = ({ map, ready, location }) => {
     const { selectedKey, pin } = useSelectedSpot();
     const rxSpotStatuses = useShownRxSpotStatuses();
+    const { workedGrids } = useQsos();
 
-    useRxSpotLayer(map, ready, rxSpotStatuses, location);
+    useRxSpotLayer(map, ready, rxSpotStatuses, location, workedGrids);
 
     //don't show a hidden (or cleared) station again if it comes back later
     const gone =

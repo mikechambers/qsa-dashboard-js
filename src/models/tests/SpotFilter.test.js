@@ -235,3 +235,53 @@ describe("SpotFilter age and stations", () => {
         ]);
     });
 });
+
+describe("SpotFilter.filterQsos", () => {
+    const NOW = Date.UTC(2026, 0, 1, 12, 0, 0);
+
+    //the other station of a QSO is the sender
+    const qso = (overrides = {}) => ({
+        senderCall: "K1ABC",
+        band: "20M",
+        mode: "FT8",
+        snr: -10,
+        distance: 1000,
+        date: new Date(NOW - 60_000),
+        ...overrides,
+    });
+
+    it("matches the callsign against the other station", () => {
+        const filter = new SpotFilter().with({ callsign: "k1" });
+        const qsos = [qso(), qso({ senderCall: "DL2XYZ" })];
+
+        expect(filter.filterQsos(qsos, NOW)).toEqual([qsos[0]]);
+    });
+
+    it("applies the same filters as spots", () => {
+        const qsos = [qso(), qso({ band: "40M" }), qso({ distance: 10 })];
+        const filter = new SpotFilter().with({ band: "20M", distance: 500 });
+
+        expect(filter.filterQsos(qsos, NOW)).toEqual([qsos[0]]);
+    });
+
+    it("lets through QSOs without a report or distance", () => {
+        const filter = new SpotFilter().with({ snr: -15, distance: 500 });
+        const qsos = [qso({ snr: undefined, distance: undefined })];
+
+        expect(filter.filterQsos(qsos, NOW)).toEqual(qsos);
+    });
+
+    it("hides old QSOs with the age filter", () => {
+        const filter = new SpotFilter().with({ age: 30 });
+        const old = qso({ date: new Date(NOW - 24 * 3_600_000) });
+
+        expect(filter.filterQsos([qso(), old], NOW)).toHaveLength(1);
+    });
+
+    it("skips repeat QSOs with the same station, band and mode", () => {
+        const filter = new SpotFilter().with({ skipDuplicates: true });
+        const qsos = [qso(), qso(), qso({ band: "40M" })];
+
+        expect(filter.filterQsos(qsos, NOW)).toEqual([qsos[0], qsos[2]]);
+    });
+});

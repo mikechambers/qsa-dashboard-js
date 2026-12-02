@@ -21,7 +21,9 @@
  * SOFTWARE.
  */
 
-import { isCqDx } from "@/enums/SpotType";
+import { isCqDx, SpotType } from "@/enums/SpotType";
+import { isNewGrid } from "@/utils/qsos";
+import { getQsoColor, getQsoSignal } from "./qsoIcon";
 import { getCSSColorForSNR } from "@/utils/view";
 import {
     getSpotMapCoordinates,
@@ -29,16 +31,17 @@ import {
 } from "./spotCoordinates";
 import { getRxSpotColor, getRxSpotSignal } from "./rxSpotIcons";
 
-//what the map needs to show the selection, from either a Spot or an RX spot
-//status
-//(from getRxSpotStatuses). undefined if there is nowhere to show it
+//what the map needs to show the selection, from a Spot, an RX spot status
+//(from getRxSpotStatuses) or a QSO. undefined if there is nowhere to show it
 //
 //  key
 //  coordinates: where its marker is drawn (jitter included)
 //  at: where it is, for moving the map to it
 //  color, line (draw a line from home)
-//  spotType, signal, dx: for the pin (see rxSpotIcons). Not set for a spot
-export function getSelectionTarget(key, spot, rxSpotStatus) {
+//  spotType, signal, dx, newGrid: for the pin (see rxSpotIcons). Not set for
+//  a spot
+//workedGrids is from the log, to mark a CQ from a new grid
+export function getSelectionTarget(key, spot, rxSpotStatus, qso, workedGrids) {
     if (spot) {
         if (!spot.receiverLocation) return;
 
@@ -65,8 +68,21 @@ export function getSelectionTarget(key, spot, rxSpotStatus) {
             spotType: rxSpotStatus.type,
             signal,
             dx: isCqDx(rxSpotStatus.type, rxSpotStatus.spot),
+            newGrid:
+                rxSpotStatus.type === SpotType.CQ &&
+                isNewGrid(rxSpotStatus.spot.senderLocation?.grid, workedGrids),
             //calling us and being worked already have a line from home
             line: !rxSpotStatus.callingYou && !rxSpotStatus.working,
+        };
+    }
+
+    if (qso?.senderLocation) {
+        return {
+            key,
+            coordinates: getRxSpotMapCoordinates(qso),
+            at: qso.senderLocation.coordinates,
+            color: getQsoColor(getQsoSignal(qso.snr)),
+            line: true,
         };
     }
 }

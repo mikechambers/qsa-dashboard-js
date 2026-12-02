@@ -26,6 +26,7 @@ const SpotTypes = {
     CQ: "CQ", //calling anyone (WSJT-X)
     RX: "RX", //any other station we hear (WSJT-X or PSK Reporter)
     TX: "TX", //heard our signal (PSK Reporter)
+    QSO: "QSO", //a contact in our log (imported from ADIF)
 };
 
 export const SpotType = Object.freeze({
@@ -53,6 +54,12 @@ export const SPOT_TYPE_INFO = Object.freeze({
         phrase: "Calling anyone",
         //used when there is a tag such as POTA, to leave room for it
         taggedPhrase: "Calling",
+    },
+    [SpotType.QSO]: {
+        name: "QSO",
+        plural: "QSOs",
+        description: "QSOs: contacts in your log",
+        phrase: "In your log",
     },
 });
 

@@ -24,6 +24,7 @@
 import { createContext, useContext, useMemo } from "react";
 import {
     SHOW_CQ_DEFAULT,
+    SHOW_QSO_DEFAULT,
     SHOW_FILTERS_DEFAULT,
     SHOW_FILTERS_PHONE_DEFAULT,
     SHOW_RX_DEFAULT,
@@ -79,6 +80,8 @@ export function AppStateProvider({ children }) {
 
     const [showCQ, setShowCQ] = usePersisted("showCQ", SHOW_CQ_DEFAULT);
 
+    const [showQso, setShowQso] = usePersisted("showQso", SHOW_QSO_DEFAULT);
+
     const appState = useMemo(
         () => ({
             showFilters,
@@ -88,6 +91,7 @@ export function AppStateProvider({ children }) {
             showTx,
             showRx,
             showCQ,
+            showQso,
         }),
         [
             showFilters,
@@ -97,6 +101,7 @@ export function AppStateProvider({ children }) {
             showTx,
             showRx,
             showCQ,
+            showQso,
         ],
     );
 
@@ -110,6 +115,7 @@ export function AppStateProvider({ children }) {
             setShowTx,
             setShowRx,
             setShowCQ,
+            setShowQso,
         }),
         [
             appState,
@@ -120,6 +126,7 @@ export function AppStateProvider({ children }) {
             setShowTx,
             setShowRx,
             setShowCQ,
+            setShowQso,
         ],
     );
 

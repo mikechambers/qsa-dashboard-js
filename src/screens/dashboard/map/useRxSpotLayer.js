@@ -31,6 +31,7 @@ import {
 } from "./config";
 import { getRxSpotMapCoordinates } from "./spotCoordinates";
 import { getRxSpotIconId, getRxSpotSignal } from "./rxSpotIcons";
+import { isNewGrid } from "@/utils/qsos";
 
 //which is drawn on top where they overlap
 const getOrder = ({ type, working, callingYou }) => {
@@ -40,13 +41,22 @@ const getOrder = ({ type, working, callingYou }) => {
 };
 
 //hook that draws the RX spot statuses from getRxSpotStatuses, with lines
-//from home to those calling us or being worked
-export function useRxSpotLayer(map, ready, rxSpotStatuses, location) {
+//from home to those calling us or being worked. workedGrids is from the log
+//(see QsoContext), to mark a CQ from a new grid
+export function useRxSpotLayer(
+    map,
+    ready,
+    rxSpotStatuses,
+    location,
+    workedGrids,
+) {
     const getIcon = ({ type, spot }) =>
         getRxSpotIconId(
             type,
             getRxSpotSignal(type, spot.snr),
             isCqDx(type, spot),
+            type === SpotType.CQ &&
+                isNewGrid(spot.senderLocation?.grid, workedGrids),
         );
 
     //only redraw when one is added, removed, moves or changes

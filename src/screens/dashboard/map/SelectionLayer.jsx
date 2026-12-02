@@ -25,7 +25,10 @@ import { useEffect } from "react";
 import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
 import { useAppState } from "@/contexts/AppStateContext";
 import { useShownRxSpotStatuses } from "@/hooks/useFilteredRxSpotStatuses";
+import { useTypeFilter } from "@/hooks/useTypeFilter";
 import { rxSpotStatusRow } from "@/utils/tableRows";
+import { getQsoId } from "@/utils/selection";
+import { useQsos } from "@/contexts/QsoContext";
 import { fitPath, isInView } from "./mapView";
 import { getSelectionTarget } from "./selectionTarget";
 import { useSelectionMarker } from "./useSelectionMarker";
@@ -40,11 +43,16 @@ export const SelectionLayer = ({ map, ready, location }) => {
     const { appState } = useAppState();
     const { selectedKey, selectedSpot } = useSelectedSpot();
     const rxSpotStatuses = useShownRxSpotStatuses();
+    const { shownQsos } = useTypeFilter();
+    const { workedGrids } = useQsos();
+    const qsoId = getQsoId(selectedKey);
 
     const target = getSelectionTarget(
         selectedKey,
         selectedSpot,
         rxSpotStatuses.find((s) => rxSpotStatusRow(s).key === selectedKey),
+        qsoId === undefined ? undefined : shownQsos.find((q) => q.id === qsoId),
+        workedGrids,
     );
 
     useSelectionMarker(map, ready, target, location);

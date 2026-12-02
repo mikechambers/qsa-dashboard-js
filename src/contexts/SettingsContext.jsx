@@ -38,6 +38,7 @@ import {
     GREYLINE_ENABLED_DEFAULT,
     GRID_OVERLAY_ENABLED_DEFAULT,
     GRID_DEFAULT,
+    IMPORT_KNOWN_MODES_ONLY_DEFAULT,
     TIME_MODE_DEFAULT,
     UNIT_TYPE_DEFAULT,
     WSJTX_ADDRESS_DEFAULT,
@@ -114,6 +115,12 @@ export function SettingsProvider({ children }) {
         DISPLAY_MAX_DISTANCE_DEFAULT,
     );
 
+    //skip QSOs in modes the app doesn't know when importing a log
+    const [importKnownModesOnly, setImportKnownModesOnly] = usePersisted(
+        "importKnownModesOnly",
+        IMPORT_KNOWN_MODES_ONLY_DEFAULT,
+    );
+
     const settings = useMemo(
         () => ({
             timeMode,
@@ -131,6 +138,7 @@ export function SettingsProvider({ children }) {
             demoMode,
             showMaxDistance,
             elevationValues,
+            importKnownModesOnly,
         }),
         [
             timeMode,
@@ -148,6 +156,7 @@ export function SettingsProvider({ children }) {
             demoMode,
             showMaxDistance,
             elevationValues,
+            importKnownModesOnly,
         ],
     );
 
@@ -169,6 +178,7 @@ export function SettingsProvider({ children }) {
             setShowMaxDistance,
             setElevationValues,
             setDemoMode,
+            setImportKnownModesOnly,
         }),
         [
             settings,
@@ -187,6 +197,7 @@ export function SettingsProvider({ children }) {
             setShowMaxDistance,
             setElevationValues,
             setDemoMode,
+            setImportKnownModesOnly,
         ],
     );
 

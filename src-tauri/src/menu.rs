@@ -5,6 +5,7 @@ use tauri::menu::{
   HELP_SUBMENU_ID, Menu, MenuItem, PredefinedMenuItem, Submenu, WINDOW_SUBMENU_ID,
 };
 use tauri::{AppHandle, Emitter, Manager, State, Wry};
+use tauri_plugin_dialog::DialogExt;
 use tauri_plugin_opener::OpenerExt;
 
 // the item ids, also sent to the web app (see utils/menu.js)
@@ -15,6 +16,7 @@ const FULLSCREEN: &str = "fullscreen";
 const QUIT: &str = "quit";
 const HELP: &str = "help";
 const ISSUES: &str = "issues";
+const IMPORT_ADIF: &str = "import_adif";
 
 const APP_NAME: &str = "QSA Dashboard";
 const HELP_URL: &str = "https://github.com/mikechambers/qsa-dashboard-js#readme";
@@ -23,6 +25,10 @@ const ISSUES_URL: &str = "https://github.com/mikechambers/qsa-dashboard-js/issue
 // Name of the event for a menu item that opens a screen
 // (DesktopEvent.MENU_NAVIGATE in src/enums/DesktopEvent.js)
 const NAVIGATE_EVENT: &str = "MENU_NAVIGATE";
+
+// Name of the event with the file picked by Import ADIF
+// (DesktopEvent.ADIF_FILE in src/enums/DesktopEvent.js)
+const ADIF_EVENT: &str = "ADIF_FILE";
 
 pub struct NavItems {
   dashboard: MenuItem<Wry>,
@@ -68,6 +74,8 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
       open_link(app, HELP_URL);
     } else if id == ISSUES {
       open_link(app, ISSUES_URL);
+    } else if id == IMPORT_ADIF {
+      import_adif(app);
     }
   });
 
@@ -79,6 +87,45 @@ fn toggle_fullscreen(app: &AppHandle) -> tauri::Result<()> {
     window.set_fullscreen(!window.is_fullscreen()?)?;
   }
   Ok(())
+}
+
+// asks for an ADIF file, and sends its text to the web app, which reads and
+// keeps the QSOs. Sends { name, text }, or { name, error } if it can't be read
+fn import_adif(app: &AppHandle) {
+  let handle = app.clone();
+
+  app
+    .dialog()
+    .file()
+    .set_title("Import ADIF")
+    .add_filter("ADIF log", &["adi", "adif"])
+    .pick_file(move |file| {
+      // cancelled
+      let Some(file) = file else { return };
+
+      let payload = match file.into_path() {
+        Ok(path) => {
+          let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "log".into());
+
+          match std::fs::read(&path) {
+            // logs should be ASCII. Anything else is replaced, not refused
+            Ok(bytes) => serde_json::json!({
+              "name": name,
+              "text": String::from_utf8_lossy(&bytes),
+            }),
+            Err(error) => serde_json::json!({ "name": name, "error": error.to_string() }),
+          }
+        }
+        Err(error) => serde_json::json!({ "name": "log", "error": error.to_string() }),
+      };
+
+      if let Err(error) = handle.emit(ADIF_EVENT, payload) {
+        log::error!("could not send ADIF file: {error}");
+      }
+    });
 }
 
 // opens in the system browser
@@ -118,7 +165,11 @@ fn mac_menu(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>> {
     app,
     "File",
     true,
-    &[&PredefinedMenuItem::close_window(app, None)?],
+    &[
+      &item(app, IMPORT_ADIF, "Import ADIF…", Some("CmdOrCtrl+I"))?,
+      &PredefinedMenuItem::separator(app)?,
+      &PredefinedMenuItem::close_window(app, None)?,
+    ],
   )?;
 
   // needed for copy and paste to work
@@ -189,6 +240,8 @@ fn window_menu_bar(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>
     "&File",
     true,
     &[
+      &item(app, IMPORT_ADIF, "&Import ADIF…", Some("Ctrl+I"))?,
+      &PredefinedMenuItem::separator(app)?,
       &items.settings,
       &PredefinedMenuItem::separator(app)?,
       &item(app, QUIT, quit_text, quit_keys)?,

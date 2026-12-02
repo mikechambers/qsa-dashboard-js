@@ -58,6 +58,12 @@ const show = (tx, rx, cq) => ({
 });
 
 const spots = [spot(2, "A", 30), spot(1, "A", 10)];
+
+const qso = (call, seconds) => ({
+    id: `${call}|${seconds}`,
+    senderCall: call,
+    date: at(seconds),
+});
 const rxSpotStatuses = [
     rxSpotStatus(SpotType.RX, "B", 20),
     rxSpotStatus(SpotType.CQ, "C", 40),
@@ -150,14 +156,49 @@ describe("getTableRows", () => {
     });
 });
 
+describe("QSO rows", () => {
+    const all = { ...show(true, true, true), [SpotType.QSO]: true };
+
+    it("are listed with the rest, newest first", () => {
+        const rows = getTableRows(spots, [], all, [qso("Q", 20)]);
+        expect(rows.map((r) => r.call)).toEqual(["A", "Q", "A"]);
+        expect(rows[1].type).toBe(SpotType.QSO);
+        expect(rows[1].key).toBe("qso-Q|20");
+    });
+
+    it("follow the type filter", () => {
+        const rows = getTableRows(spots, [], show(true, true, true), [
+            qso("Q", 20),
+        ]);
+        expect(rows.some((r) => r.type === SpotType.QSO)).toBe(false);
+    });
+
+    it("have both reports, when known", () => {
+        const [row] = getTableRows([], [], all, [
+            { ...qso("Q", 20), snr: -10, reportReceived: 2 },
+        ]);
+        expect(row.youHearThem.snr).toBe(-10);
+        expect(row.theyHearYou.snr).toBe(2);
+
+        const [none] = getTableRows([], [], all, [qso("Q", 20)]);
+        expect(none.youHearThem).toBeUndefined();
+        expect(none.theyHearYou).toBeUndefined();
+    });
+});
+
 describe("tabs and the type filter", () => {
     it("counts every tab", () => {
-        expect(getTabCounts(spots, rxSpotStatuses)).toEqual({
-            [TableTab.ALL]: 4,
+        expect(getTabCounts(spots, rxSpotStatuses, [qso("Q", 5)])).toEqual({
+            [TableTab.ALL]: 5,
             [TableTab.TX]: 2,
             [TableTab.RX]: 1,
             [TableTab.CQ]: 1,
+            [TableTab.QSO]: 1,
         });
+    });
+
+    it("counts no QSOs when there are none", () => {
+        expect(getTabCounts(spots, rxSpotStatuses)[TableTab.QSO]).toBe(0);
     });
 
     it.each(Object.values(TableTab))("picking %s selects it", (tab) => {

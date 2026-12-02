@@ -25,9 +25,28 @@ import { SpotType } from "@/enums/SpotType";
 import { SPOT_TYPE_COLORS } from "./config";
 import { getRxSpotIconURL } from "./rxSpotIcons";
 
-//the map symbol for a type, for use in buttons
+//the map symbol for a type, for use in buttons. A QSO is a diamond, in the
+//QSO color rather than a signal color
 export const TypeIcon = ({ type, dx, size = 1 }) =>
-    type === SpotType.TX ? (
+    type === SpotType.QSO ? (
+        <svg
+            width={16 * size}
+            height={16 * size}
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+            style={{ flexShrink: 0 }}
+        >
+            <rect
+                x="3"
+                y="3"
+                width="10"
+                height="10"
+                rx="1.5"
+                transform="rotate(45 8 8)"
+                fill={SPOT_TYPE_COLORS[type]}
+            />
+        </svg>
+    ) : type === SpotType.TX ? (
         <svg
             width={16 * size}
             height={16 * size}

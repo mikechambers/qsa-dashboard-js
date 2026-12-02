@@ -47,6 +47,7 @@ export function useSelectionMarker(map, ready, target, location) {
     const position = target?.coordinates.join();
     const color = target?.color;
     const dx = target?.dx;
+    const newGrid = target?.newGrid;
     const hasLine = target?.line;
 
     //ring with a dot (spot) or a pin (station), so it moves with the map
@@ -64,7 +65,12 @@ export function useSelectionMarker(map, ready, target, location) {
         if (type) {
             center = document.createElement("img");
             center.className = classes.pin;
-            center.src = getRxSpotIconURL(type, target.signal, target.dx);
+            center.src = getRxSpotIconURL(
+                type,
+                target.signal,
+                target.dx,
+                target.newGrid,
+            );
             center.alt = "";
         } else {
             center = document.createElement("div");
@@ -93,7 +99,7 @@ export function useSelectionMarker(map, ready, target, location) {
             el.classList.add(classes.out);
             setTimeout(() => marker.remove(), EXIT_MS);
         };
-    }, [map, ready, key, type, position, color, dx]);
+    }, [map, ready, key, type, position, color, dx, newGrid]);
 
     //line from home, and for a spot a small circle where it ends
     useEffect(() => {

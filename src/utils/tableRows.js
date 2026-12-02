@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-//the rows of the table: TX spots and RX spot statuses
+//the rows of the table: TX spots, RX spot statuses and QSOs
 
 import {
     isCqDx,
@@ -29,7 +29,7 @@ import {
     SPOT_TYPE_LIST,
 } from "@/enums/SpotType";
 import { TableTab } from "@/enums/TableTab";
-import { spotKey, rxSpotKey } from "@/utils/selection";
+import { spotKey, rxSpotKey, qsoKey } from "@/utils/selection";
 
 //a row is the same shape whether it came from the TX spots or the RX
 //spots, so that what shows one doesn't need to know which:
@@ -81,24 +81,52 @@ export const rxSpotStatusRow = ({ type, spot }) => ({
     spot,
 });
 
+//a QSO from the log. Both reports are known: snr is the one we sent
+export const qsoRow = (qso) => ({
+    key: qsoKey(qso.id),
+    type: SpotType.QSO,
+    call: qso.senderCall,
+    date: qso.date,
+    dxcc: qso.senderDXCC,
+    countryCode: qso.senderDXCC?.countryCode,
+    location: qso.senderLocation,
+    distance: qso.distance,
+    band: qso.band,
+    frequency: qso.frequency,
+    mode: qso.mode,
+    snr: qso.snr,
+    youHearThem:
+        qso.snr === undefined ? undefined : { snr: qso.snr, date: qso.date },
+    theyHearYou:
+        qso.reportReceived === undefined
+            ? undefined
+            : { snr: qso.reportReceived, date: qso.date },
+    spot: qso,
+});
+
 //show is the type filter, { [SpotType]: boolean }. The rows of the types
 //it has on, newest first
-export function getTableRows(spots, rxSpotStatuses, show) {
-    return [...spots.map(spotRow), ...rxSpotStatuses.map(rxSpotStatusRow)]
+export function getTableRows(spots, rxSpotStatuses, show, qsos = []) {
+    return [
+        ...spots.map(spotRow),
+        ...rxSpotStatuses.map(rxSpotStatusRow),
+        ...qsos.map(qsoRow),
+    ]
         .filter((row) => show[row.type])
         .sort((a, b) => b.date - a.date);
 }
 
 //how many rows each tab would have, whatever the type filter is set to
-export function getTabCounts(spots, rxSpotStatuses) {
+export function getTabCounts(spots, rxSpotStatuses, qsos = []) {
     const ofType = (type) =>
         rxSpotStatuses.filter((s) => s.type === type).length;
 
     return {
-        [TableTab.ALL]: spots.length + rxSpotStatuses.length,
+        [TableTab.ALL]: spots.length + rxSpotStatuses.length + qsos.length,
         [TableTab.TX]: spots.length,
         [TableTab.RX]: ofType(SpotType.RX),
         [TableTab.CQ]: ofType(SpotType.CQ),
+        [TableTab.QSO]: qsos.length,
     };
 }
 

@@ -23,13 +23,14 @@
 
 import { addDistanceLayers } from "./distanceLayers";
 import { addGreylineLayers } from "./greylineLayers";
-import { addGridLayers } from "./gridLayers";
+import { addGridLayers, addQsoGridLayer } from "./gridLayers";
 import {
     addConnectionLineLayer,
     addConnectionPointLayer,
     addRxSpotLayer,
     addRxSpotLineLayers,
     addSpotLayer,
+    addQsoLayer,
 } from "./spotLayers";
 
 //adds every source and layer the map draws on, empty, once the map has loaded.
@@ -37,9 +38,11 @@ import {
 //The draw order is LAYER_ORDER in config.js, not the order they are added here
 export function addMapLayers(map, displayMode) {
     addGreylineLayers(map, displayMode);
+    addQsoGridLayer(map, displayMode);
     addGridLayers(map, displayMode);
     addRxSpotLineLayers(map);
     addDistanceLayers(map, displayMode);
+    addQsoLayer(map);
     addSpotLayer(map);
     addConnectionLineLayer(map);
     addConnectionPointLayer(map);

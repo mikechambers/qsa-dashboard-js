@@ -50,3 +50,6 @@ export const WSJTX_ADDRESS_DEFAULT = "127.0.0.1";
 export const WSJTX_PORT_DEFAULT = 2237;
 
 export const DEMO_MODE_ENABLED_DEFAULT = false;
+
+//only import QSOs in modes the app knows (see Mode)
+export const IMPORT_KNOWN_MODES_ONLY_DEFAULT = true;

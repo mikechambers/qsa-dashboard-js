@@ -34,6 +34,8 @@ export const EMPTY_FEATURE_COLLECTION = {
 //map layer ids. A layer with a source of its own uses its id for the source
 //too. Sources shared by more than one layer end in _SOURCE
 export const SPOT_LAYER = "SPOT_LAYER";
+//QSO markers
+export const QSO_LAYER = "QSO_LAYER";
 export const RX_SPOT_LAYER = "RX_SPOT_LAYER";
 //line and end point from home to the selected spot
 export const CONNECTION_LINE_LAYER = "CONNECTION_LINE_LAYER";
@@ -52,6 +54,9 @@ export const RX_LABEL_LAYER = "RX_LABEL_LAYER";
 export const DAY_LAYER = "DAY_LAYER";
 export const NIGHT_LAYER = "NIGHT_LAYER";
 export const TWILIGHT_LINES_LAYER = "TWILIGHT_LINES_LAYER";
+//grid squares with a QSO in them
+export const QSO_GRID_LAYER = "QSO_GRID_LAYER";
+export const QSO_GRID_EDGE_LAYER = "QSO_GRID_EDGE_LAYER";
 //Maidenhead grid overlay
 export const GRID_LINE_LAYER = "GRID_LINE_LAYER";
 export const GRID_LABEL_LAYER = "GRID_LABEL_LAYER";
@@ -63,6 +68,9 @@ export const LAYER_ORDER = [
     DAY_LAYER,
     NIGHT_LAYER,
     TWILIGHT_LINES_LAYER,
+    //grid squares with a QSO, under the grid lines
+    QSO_GRID_LAYER,
+    QSO_GRID_EDGE_LAYER,
     //Maidenhead grid
     GRID_LINE_LAYER,
     GRID_LABEL_LAYER,
@@ -75,6 +83,8 @@ export const LAYER_ORDER = [
     DISTANCE_LABEL_LAYER,
     RX_RANGE_LAYER,
     RX_LABEL_LAYER,
+    //QSOs, under the live spots
+    QSO_LAYER,
     //TX spots
     SPOT_LAYER,
     //line and end point to the selected spot
@@ -93,6 +103,7 @@ export const SPOT_TYPE_COLORS = {
     [SpotType.CQ]: "#9c36b5",
     [SpotType.RX]: "#2f63a6",
     [SpotType.TX]: "#495057",
+    [SpotType.QSO]: "#0c8599",
 };
 export const DISTANCE_LABEL_SIZE = 12;
 //the font has to exist in the map style. The offline fonts have no Bold
@@ -118,6 +129,8 @@ export const GRID_LABEL_ZOOM = { 2: 0, 4: 5.5, 6: 10 };
 //most labels drawn at once. Past this only the lines are drawn
 export const GRID_MAX_LABELS = 5000;
 export const GRID_LABEL_SIZE = 11;
+//a QSO marker with no signal report in dB (SSB and CW log RST)
+export const QSO_NO_REPORT_COLOR = "#adb5bd";
 
 export const CIRCLE_RADIUS = 6;
 export const CIRCLE_STROKE = 2;

@@ -36,7 +36,9 @@ import {
     formatFrequency,
     formatTime,
 } from "@/utils/view";
-import { spotRow, rxSpotStatusRow } from "@/utils/tableRows";
+import { spotRow, rxSpotStatusRow, qsoRow } from "@/utils/tableRows";
+import { getQsoId } from "@/utils/selection";
+import { useTypeFilter } from "@/hooks/useTypeFilter";
 import { getShortTimeZoneName, timeAgo } from "@/utils/date";
 
 import { ReplyButton } from "./ReplyButton";
@@ -185,8 +187,27 @@ const TxSpotCard = ({ spot, onUnpin, open, toggle }) => {
     );
 };
 
+//card for a QSO from the log
+const QsoCard = ({ qso, onUnpin, open, toggle }) => {
+    const { settings } = useSettings();
+    const row = qsoRow(qso);
+
+    return (
+        <SpotCard
+            {...cardProps(row, settings.unitType)}
+            theyHearYou={row.theyHearYou}
+            youHearThem={row.youHearThem}
+            time={formatWhen(row.date, settings.timeMode)}
+            note={qso.confirmed ? "Confirmed" : "Not confirmed"}
+            onUnpin={onUnpin}
+            open={open}
+            toggle={toggle}
+        />
+    );
+};
+
 //detail card, always at the top right of the map. Shows the selected TX or
-//RX spot, and can be collapsed to a single line.
+//RX spot or QSO, and can be collapsed to a single line.
 export const SpotPopup = ({
     spot,
     selectedKey,
@@ -197,6 +218,10 @@ export const SpotPopup = ({
     const rxSpotStatus = useShownRxSpotStatuses().find(
         (s) => rxSpotStatusRow(s).key === selectedKey,
     );
+    const { shownQsos } = useTypeFilter();
+    const qsoId = getQsoId(selectedKey);
+    const qso =
+        qsoId === undefined ? undefined : shownQsos.find((q) => q.id === qsoId);
 
     const toggle = (
         <ActionIcon
@@ -211,7 +236,11 @@ export const SpotPopup = ({
     );
 
     let content;
-    if (rxSpotStatus) {
+    if (qso) {
+        content = (
+            <QsoCard qso={qso} onUnpin={onUnpin} open={open} toggle={toggle} />
+        );
+    } else if (rxSpotStatus) {
         content = (
             <RxSpotCard
                 rxSpotStatus={rxSpotStatus}
