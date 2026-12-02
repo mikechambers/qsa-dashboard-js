@@ -8,6 +8,16 @@ use tauri_plugin_prevent_default::Flags;
 pub fn run() {
   let mut builder = tauri::Builder::default();
 
+  // only one copy runs. Starting it again brings the open window to the front
+  // instead, since a second copy would share the saved settings and QSOs, and
+  // couldn't listen on the WSJT-X port. The plugin has to be added first
+  #[cfg(desktop)]
+  {
+    builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+      show_window(app);
+    }));
+  }
+
   // stops the webview acting like a browser: no find, print or reload keys.
   // Left off in dev, where those are useful. It has to be added here, before the
   // window is created, for its script to load
@@ -53,6 +63,24 @@ pub fn run() {
     })
     .run(tauri::generate_context!())
     .expect("error while building tauri application");
+}
+
+// brings the window to the front, for when the app is started a second time
+#[cfg(desktop)]
+fn show_window(app: &AppHandle) {
+  let Some(window) = app.get_webview_window("main") else {
+    return;
+  };
+
+  let show = || -> tauri::Result<()> {
+    window.unminimize()?;
+    window.show()?;
+    window.set_focus()
+  };
+
+  if let Err(error) = show() {
+    log::error!("could not show the window: {error}");
+  }
 }
 
 // maximizes the window if it's bigger than the screen space it's on, so its
