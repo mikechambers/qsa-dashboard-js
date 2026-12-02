@@ -33,6 +33,9 @@ const DesktopEvents = {
     //the file chosen with Import ADIF, as { name, text } or { name, error }
     //(ADIF_EVENT in menu.rs)
     ADIF_FILE: "ADIF_FILE",
+    //a menu item that does something, with its id as a MenuAction
+    //(ACTION_EVENT in menu.rs)
+    MENU_ACTION: "MENU_ACTION",
 };
 
 export const DesktopEvent = Object.freeze({

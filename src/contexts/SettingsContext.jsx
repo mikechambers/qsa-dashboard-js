@@ -43,6 +43,7 @@ import {
     UNIT_TYPE_DEFAULT,
     WSJTX_ADDRESS_DEFAULT,
     WSJTX_ENABLED_DEFAULT,
+    WSJTX_LOG_QSOS_DEFAULT,
     WSJTX_PORT_DEFAULT,
 } from "@/consts/settings";
 import { usePersisted } from "@/hooks/usePersisted";
@@ -68,6 +69,12 @@ export function SettingsProvider({ children }) {
     const [wsjtxPort, setWsjtxPort] = usePersisted(
         "wsjtxPort",
         WSJTX_PORT_DEFAULT,
+    );
+
+    //add contacts logged in WSJT-X to the QSOs. Desktop only
+    const [wsjtxLogQsos, setWsjtxLogQsos] = usePersisted(
+        "wsjtxLogQsos",
+        WSJTX_LOG_QSOS_DEFAULT,
     );
 
     const [unitType, setUnitType] = usePersisted("unitType", UNIT_TYPE_DEFAULT);
@@ -129,6 +136,7 @@ export function SettingsProvider({ children }) {
             wsjtxEnabled,
             wsjtxAddress,
             wsjtxPort,
+            wsjtxLogQsos,
             unitType,
             displayMode,
             showGreyline,
@@ -147,6 +155,7 @@ export function SettingsProvider({ children }) {
             wsjtxEnabled,
             wsjtxAddress,
             wsjtxPort,
+            wsjtxLogQsos,
             unitType,
             displayMode,
             showGreyline,
@@ -168,6 +177,7 @@ export function SettingsProvider({ children }) {
             setWsjtxEnabled,
             setWsjtxAddress,
             setWsjtxPort,
+            setWsjtxLogQsos,
             setUnitType,
             setTimeMode,
             setDisplayMode,
@@ -187,6 +197,7 @@ export function SettingsProvider({ children }) {
             setWsjtxEnabled,
             setWsjtxAddress,
             setWsjtxPort,
+            setWsjtxLogQsos,
             setUnitType,
             setTimeMode,
             setDisplayMode,

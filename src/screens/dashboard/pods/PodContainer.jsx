@@ -36,6 +36,7 @@ import { FurthestRxPod } from "./FurthestRxPod";
 import { BandsPod } from "./BandsPod";
 import { WsjtxPod } from "./WsjtxPod";
 import { WorkingPod } from "./WorkingPod";
+import { SessionQsoPod } from "./SessionQsoPod";
 import { useWsjtx } from "@/contexts/WsjtxContext";
 import { ChartContainer } from "./charts/ChartContainer";
 import { useBreakpoint } from "@/hooks/useBreakpoint";
@@ -98,6 +99,12 @@ export const PodContainer = () => {
                         {wsjtxAvailable && (
                             <>
                                 <WorkingPod />
+                                <Divider orientation="vertical" />
+                            </>
+                        )}
+                        {wsjtxAvailable && settings.wsjtxLogQsos && (
+                            <>
+                                <SessionQsoPod />
                                 <Divider orientation="vertical" />
                             </>
                         )}

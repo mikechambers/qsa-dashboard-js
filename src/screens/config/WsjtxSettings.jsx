@@ -44,8 +44,13 @@ import {
 //the connection to WSJT-X. Desktop only. The switch applies right away, but the
 //address and port only on the button, to not reconnect on every keystroke
 export const WsjtxSettings = () => {
-    const { settings, setWsjtxEnabled, setWsjtxAddress, setWsjtxPort } =
-        useSettings();
+    const {
+        settings,
+        setWsjtxEnabled,
+        setWsjtxAddress,
+        setWsjtxPort,
+        setWsjtxLogQsos,
+    } = useSettings();
     const { connected, error, retry } = useWsjtx();
 
     const { wsjtxEnabled: enabled } = settings;
@@ -161,6 +166,20 @@ export const WsjtxSettings = () => {
                 >
                     {canRetry ? "Retry" : "Update connection"}
                 </Button>
+
+                <Divider />
+
+                <Switch
+                    label="Log contacts"
+                    description="Add contacts logged in WSJT-X to your QSOs."
+                    labelPosition="left"
+                    disabled={!enabled}
+                    checked={settings.wsjtxLogQsos}
+                    onChange={(e) => setWsjtxLogQsos(e.currentTarget.checked)}
+                    styles={{
+                        body: { justifyContent: "space-between" },
+                    }}
+                />
 
                 <Divider />
 

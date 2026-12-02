@@ -45,10 +45,10 @@ import {
     IconInbox,
     IconTrash,
 } from "@tabler/icons-react";
-import { modals } from "@mantine/modals";
 import { useSpotData } from "@/contexts/SpotDataContext";
 import { useQsos } from "@/contexts/QsoContext";
 import { useAdifImport } from "@/hooks/useAdifImport";
+import { useDeleteData } from "@/hooks/useDeleteData";
 import { CallsignCell } from "./CallsignCell";
 import { useTypeFilter } from "@/hooks/useTypeFilter";
 import { useWsjtx } from "@/contexts/WsjtxContext";
@@ -95,9 +95,10 @@ const getEmptyText = (tab, { hidden, filtered, wsjtx }) => {
 };
 
 export const SpotTable = ({ onCollapse }) => {
-    const { txSpots, filteredTxSpots, filter, clearSpots } = useSpotData();
+    const { txSpots, filteredTxSpots, filter } = useSpotData();
     const { types, shownTxSpots, shownQsos, show, setShow } = useTypeFilter();
-    const { qsos, filteredQsos, clearQsos } = useQsos();
+    const { filteredQsos } = useQsos();
+    const { confirmDeleteSpots, confirmDeleteQsos, qsoCount } = useDeleteData();
     const { chooseFile } = useAdifImport();
     //the row under the mouse
     const hoveredKey = useRef(null);
@@ -108,7 +109,7 @@ export const SpotTable = ({ onCollapse }) => {
 
     const { settings } = useSettings();
 
-    const { available, rxSpotLog, status, clearRxSpots } = useWsjtx();
+    const { available, rxSpotLog, status } = useWsjtx();
     const rxSpotStatuses = useFilteredRxSpotStatuses();
 
     //the tabs are the type filter, so they follow the map buttons and the
@@ -121,40 +122,6 @@ export const SpotTable = ({ onCollapse }) => {
         wsjtx: available,
         filtered: filter.hasFilter(),
     });
-
-    const onDeleteSpots = () =>
-        modals.openConfirmModal({
-            title: "Delete All Spots",
-            centered: true,
-            confirmProps: { color: "red" },
-            children: (
-                <Text size="sm">
-                    Are you sure you want to delete all spots? This action
-                    cannot be undone.
-                </Text>
-            ),
-            labels: { confirm: "Delete", cancel: "Cancel" },
-            onConfirm: () => {
-                clearSpots();
-                clearRxSpots();
-            },
-        });
-
-    const onDeleteQsos = () =>
-        modals.openConfirmModal({
-            title: "Delete All QSOs",
-            centered: true,
-            confirmProps: { color: "red" },
-            children: (
-                <Text size="sm">
-                    Are you sure you want to delete all{" "}
-                    {qsos.length.toLocaleString()} imported QSOs? Your log file
-                    isn't changed, and can be imported again.
-                </Text>
-            ),
-            labels: { confirm: "Delete", cancel: "Cancel" },
-            onConfirm: clearQsos,
-        });
 
     const virtualizer = useVirtualizer({
         count: rows.length,
@@ -221,7 +188,7 @@ export const SpotTable = ({ onCollapse }) => {
                         size="xs"
                         color="red"
                         title="Delete all spots."
-                        onClick={onDeleteSpots}
+                        onClick={confirmDeleteSpots}
                     >
                         <IconTrash />
                     </ActionIcon>
@@ -231,8 +198,8 @@ export const SpotTable = ({ onCollapse }) => {
                                 variant="subtle"
                                 size="xs"
                                 color="gray"
-                                title="QSOs"
-                                aria-label="QSO menu"
+                                title="More"
+                                aria-label="Table menu"
                             >
                                 <IconDots />
                             </ActionIcon>
@@ -244,13 +211,21 @@ export const SpotTable = ({ onCollapse }) => {
                             >
                                 Import ADIF…
                             </Menu.Item>
+                            <Menu.Divider />
                             <Menu.Item
                                 color="red"
                                 leftSection={<IconTrash size={14} />}
-                                disabled={!qsos.length}
-                                onClick={onDeleteQsos}
+                                onClick={confirmDeleteSpots}
                             >
-                                Delete QSOs…
+                                Delete Spots…
+                            </Menu.Item>
+                            <Menu.Item
+                                color="red"
+                                leftSection={<IconTrash size={14} />}
+                                disabled={!qsoCount}
+                                onClick={confirmDeleteQsos}
+                            >
+                                Delete QSO History…
                             </Menu.Item>
                         </Menu.Dropdown>
                     </Menu>

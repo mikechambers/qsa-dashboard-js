@@ -48,6 +48,8 @@ export const DISPLAY_MAX_DISTANCE_DEFAULT = true;
 export const WSJTX_ENABLED_DEFAULT = false;
 export const WSJTX_ADDRESS_DEFAULT = "127.0.0.1";
 export const WSJTX_PORT_DEFAULT = 2237;
+//add contacts logged in WSJT-X to the QSOs
+export const WSJTX_LOG_QSOS_DEFAULT = true;
 
 export const DEMO_MODE_ENABLED_DEFAULT = false;
 

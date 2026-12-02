@@ -17,6 +17,10 @@ const QUIT: &str = "quit";
 const HELP: &str = "help";
 const ISSUES: &str = "issues";
 const IMPORT_ADIF: &str = "import_adif";
+// items the web app handles, sent with ACTION_EVENT. The same as MenuAction
+// in src/enums/MenuAction.js
+const DELETE_SPOTS: &str = "DELETE_SPOTS";
+const DELETE_QSOS: &str = "DELETE_QSOS";
 
 const APP_NAME: &str = "QSA Dashboard";
 const HELP_URL: &str = "https://github.com/mikechambers/qsa-dashboard-js#readme";
@@ -29,6 +33,10 @@ const NAVIGATE_EVENT: &str = "MENU_NAVIGATE";
 // Name of the event with the file picked by Import ADIF
 // (DesktopEvent.ADIF_FILE in src/enums/DesktopEvent.js)
 const ADIF_EVENT: &str = "ADIF_FILE";
+
+// Name of the event for a menu item the web app carries out, such as deleting
+// the spots (DesktopEvent.MENU_ACTION in src/enums/DesktopEvent.js)
+const ACTION_EVENT: &str = "MENU_ACTION";
 
 pub struct NavItems {
   dashboard: MenuItem<Wry>,
@@ -76,6 +84,10 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
       open_link(app, ISSUES_URL);
     } else if id == IMPORT_ADIF {
       import_adif(app);
+    } else if [DELETE_SPOTS, DELETE_QSOS].contains(&id) {
+      if let Err(error) = app.emit(ACTION_EVENT, id) {
+        log::error!("could not send menu event: {error}");
+      }
     }
   });
 
@@ -168,6 +180,9 @@ fn mac_menu(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>> {
     &[
       &item(app, IMPORT_ADIF, "Import ADIF…", Some("CmdOrCtrl+I"))?,
       &PredefinedMenuItem::separator(app)?,
+      &item(app, DELETE_SPOTS, "Delete Spots…", None)?,
+      &item(app, DELETE_QSOS, "Delete QSO History…", None)?,
+      &PredefinedMenuItem::separator(app)?,
       &PredefinedMenuItem::close_window(app, None)?,
     ],
   )?;
@@ -241,6 +256,9 @@ fn window_menu_bar(app: &AppHandle, items: &NavItems) -> tauri::Result<Menu<Wry>
     true,
     &[
       &item(app, IMPORT_ADIF, "&Import ADIF…", Some("Ctrl+I"))?,
+      &PredefinedMenuItem::separator(app)?,
+      &item(app, DELETE_SPOTS, "&Delete Spots…", None)?,
+      &item(app, DELETE_QSOS, "Delete &QSO History…", None)?,
       &PredefinedMenuItem::separator(app)?,
       &items.settings,
       &PredefinedMenuItem::separator(app)?,

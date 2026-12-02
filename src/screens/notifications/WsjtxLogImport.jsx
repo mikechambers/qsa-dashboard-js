@@ -44,12 +44,16 @@ const describeQso = (qso) =>
         .join(" · ");
 
 //adds each contact logged in WSJT-X to the QSOs, marked as from this session,
-//and says so. Desktop only, while WSJT-X is turned on. Shows nothing itself
+//and says so. Desktop only, while WSJT-X and Log contacts are turned on. Shows
+//nothing itself
 export const WsjtxLogImport = () => {
     const { settings } = useSettings();
     const { importAdifText } = useQsos();
     const { notify } = useNotifications();
-    const on = PLATFORM === Platform.DESKTOP && settings.wsjtxEnabled;
+    const on =
+        PLATFORM === Platform.DESKTOP &&
+        settings.wsjtxEnabled &&
+        settings.wsjtxLogQsos;
     const knownModesOnly = settings.importKnownModesOnly;
 
     useEffect(() => {

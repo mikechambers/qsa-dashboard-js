@@ -51,6 +51,7 @@ import { GridMismatchNotice } from "./screens/notifications/GridMismatchNotice";
 import { SecondWsjtxNotice } from "./screens/notifications/SecondWsjtxNotice";
 import { AdifMenuImport } from "./screens/notifications/AdifMenuImport";
 import { WsjtxLogImport } from "./screens/notifications/WsjtxLogImport";
+import { MenuActions } from "./screens/notifications/MenuActions";
 import { ErrorBoundary } from "./screens/ErrorBoundary";
 
 export default function App() {
@@ -94,6 +95,7 @@ function ThemedApp() {
                     <SecondWsjtxNotice />
                     <AdifMenuImport />
                     <WsjtxLogImport />
+                    <MenuActions />
                 </NotificationProvider>
             </ModalsProvider>
         </MantineProvider>

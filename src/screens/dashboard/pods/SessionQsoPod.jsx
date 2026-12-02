@@ -1,0 +1,81 @@
+/* MIT License
+ *
+ * Copyright (c) 2026 Mike Chambers
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+import { Tooltip } from "@mantine/core";
+import { useSettings } from "@/contexts/SettingsContext";
+import { useWsjtx } from "@/contexts/WsjtxContext";
+import { useQsos } from "@/contexts/QsoContext";
+import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
+import { SpotType } from "@/enums/SpotType";
+import { useShownTypes } from "@/hooks/useTypeFilter";
+import { qsoKey } from "@/utils/selection";
+import { useTick } from "@/hooks/useTick";
+import { timeAgo } from "@/utils/date";
+import { PodBase } from "./PodBase";
+
+const TOOLTIP =
+    "Contacts logged in WSJT-X since the app started. Click to select the last one";
+
+//how many contacts have been logged in WSJT-X since the app started. Desktop
+//only, while WSJT-X and its Log contacts setting are on. Clicking it selects
+//the last one
+export const SessionQsoPod = ({ compact }) => {
+    const { settings } = useSettings();
+    const { available } = useWsjtx();
+    const { sessionQsos } = useQsos();
+    const { focus } = useSelectedSpot();
+    const { show, setTypeShown } = useShownTypes();
+    //keeps "2m ago" up to date
+    useTick();
+
+    if (!available || !settings.wsjtxLogQsos) return null;
+
+    const last = sessionQsos[0];
+
+    //QSOs have to be shown for it to be selected. Other filters can still
+    //hide it
+    const onClick = last
+        ? () => {
+              if (!show[SpotType.QSO]) setTypeShown(SpotType.QSO, true);
+              focus(qsoKey(last.id), last.senderLocation?.coordinates);
+          }
+        : undefined;
+    const subvalue = last
+        ? `last ${last.senderCall} ${timeAgo(last.date)}`
+        : "this session";
+
+    return (
+        <Tooltip label={TOOLTIP} withArrow>
+            <span>
+                <PodBase
+                    label="QSOs"
+                    value={sessionQsos.length}
+                    subvalue={subvalue}
+                    compactSubvalue="this session"
+                    onClick={onClick}
+                    compact={compact}
+                />
+            </span>
+        </Tooltip>
+    );
+};

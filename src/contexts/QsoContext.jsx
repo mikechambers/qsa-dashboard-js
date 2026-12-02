@@ -159,9 +159,26 @@ export function QsoProvider({ children }) {
     //new just because a filter hides the QSO with it
     const workedGrids = useMemo(() => getWorkedGrids(rawQsos), [rawQsos]);
 
+    //the QSOs logged in WSJT-X since the app started, newest first
+    const sessionQsos = useMemo(() => qsos.filter((q) => q.session), [qsos]);
+
     const value = useMemo(
-        () => ({ qsos, filteredQsos, workedGrids, importAdifText, clearQsos }),
-        [qsos, filteredQsos, workedGrids, importAdifText, clearQsos],
+        () => ({
+            qsos,
+            filteredQsos,
+            sessionQsos,
+            workedGrids,
+            importAdifText,
+            clearQsos,
+        }),
+        [
+            qsos,
+            filteredQsos,
+            sessionQsos,
+            workedGrids,
+            importAdifText,
+            clearQsos,
+        ],
     );
 
     return <QsoContext.Provider value={value}>{children}</QsoContext.Provider>;
