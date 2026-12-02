@@ -16,6 +16,9 @@
         "title": "QSA Dashboard",
         "width": 1340,
         "height": 860,
+        "minWidth": 400,
+        "minHeight": 500,
+        "center": true,
         "resizable": true,
         "fullscreen": false
       }

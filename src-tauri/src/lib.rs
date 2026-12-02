@@ -1,6 +1,7 @@
 mod menu;
 mod wsjtx;
 
+use tauri::{AppHandle, Manager};
 use tauri_plugin_prevent_default::Flags;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -15,6 +16,14 @@ pub fn run() {
     // it on for text fields. Shift+Tab is left alone, to move back a field
     let flags = Flags::all().difference(Flags::CONTEXT_MENU | Flags::FOCUS_MOVE);
     builder = builder.plugin(tauri_plugin_prevent_default::with_flags(flags));
+  }
+
+  // remembers the window's size and position between runs. Like the plugin
+  // above, it has to be added here: it puts the saved state back as the window
+  // is created, which happens before setup below runs
+  #[cfg(desktop)]
+  {
+    builder = builder.plugin(tauri_plugin_window_state::Builder::default().build());
   }
 
   builder
@@ -38,8 +47,39 @@ pub fn run() {
           .build(),
       )?;
       menu::setup(app.handle())?;
+
+      fit_to_screen(app.handle());
       Ok(())
     })
     .run(tauri::generate_context!())
     .expect("error while building tauri application");
+}
+
+// maximizes the window if it's bigger than the screen space it's on, so its
+// bottom isn't cut off. Happens on the first run on a small screen (a 1080p
+// laptop at 150% has 1280 x 720), or after moving to a smaller monitor
+fn fit_to_screen(app: &AppHandle) {
+  let Some(window) = app.get_webview_window("main") else {
+    return;
+  };
+
+  let fit = || -> tauri::Result<()> {
+    if window.is_maximized()? || window.is_fullscreen()? {
+      return Ok(());
+    }
+    let Some(monitor) = window.current_monitor()? else {
+      return Ok(());
+    };
+
+    let area = monitor.work_area().size;
+    let size = window.outer_size()?;
+    if size.width > area.width || size.height > area.height {
+      window.maximize()?;
+    }
+    Ok(())
+  };
+
+  if let Err(error) = fit() {
+    log::error!("could not fit the window to the screen: {error}");
+  }
 }
