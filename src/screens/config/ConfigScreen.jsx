@@ -331,9 +331,6 @@ export default function ConfigScreen() {
                                         label="Grey Line"
                                         description="Display grey line and twilight bands"
                                         labelPosition="left"
-                                        disabled={
-                                            settings.elevationValues.length == 0
-                                        }
                                         checked={settings.showGreyline}
                                         onChange={(e) =>
                                             setShowGreyline(
@@ -418,10 +415,6 @@ export default function ConfigScreen() {
                                         label="Distance rings"
                                         description="Draw distance rings around your station"
                                         labelPosition="left"
-                                        disabled={
-                                            !settings.showDistanceRings &&
-                                            !settings.showMaxDistance
-                                        }
                                         checked={settings.showDistanceOverlay}
                                         onChange={(e) =>
                                             setShowDistanceOverlay(

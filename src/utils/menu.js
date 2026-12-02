@@ -72,11 +72,7 @@ export const getMenuState = ({
         resetSession: Boolean(callsign),
         deleteQsos: qsoCount > 0,
         showSummary: toggle(showSummary),
-        //as on the map, nothing to draw if every band is turned off
-        greyLine: toggle(
-            settings.showGreyline,
-            settings.elevationValues.length > 0,
-        ),
+        greyLine: toggle(settings.showGreyline),
         gridSquares: toggle(settings.showGridOverlay),
         distanceRings: toggle(settings.showDistanceOverlay),
         darkMode: toggle(settings.displayMode === DisplayMode.DARK),

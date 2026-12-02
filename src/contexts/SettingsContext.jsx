@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useCallback, useContext, useMemo } from "react";
 import { UnitType } from "@/enums/UnitType";
 import { TimeMode } from "@/enums/TimeMode";
 import { DisplayMode } from "@/enums/DisplayMode";
@@ -86,7 +86,7 @@ export function SettingsProvider({ children }) {
         DISPLAY_MODE_DEFAULT,
     );
 
-    const [showGreyline, setShowGreyline] = usePersisted(
+    const [showGreyline, setShowGreylineValue] = usePersisted(
         "showGreyline",
         GREYLINE_ENABLED_DEFAULT,
     );
@@ -107,7 +107,7 @@ export function SettingsProvider({ children }) {
     );
 
     //master switch for the distance rings, plus one for each kind of ring
-    const [showDistanceOverlay, setShowDistanceOverlay] = usePersisted(
+    const [showDistanceOverlay, setShowDistanceOverlayValue] = usePersisted(
         "showDistanceOverlay",
         DISTANCE_OVERLAY_ENABLED_DEFAULT,
     );
@@ -120,6 +120,36 @@ export function SettingsProvider({ children }) {
     const [showMaxDistance, setShowMaxDistance] = usePersisted(
         "showMaxDistance",
         DISPLAY_MAX_DISTANCE_DEFAULT,
+    );
+
+    //turning grey line on with every twilight band off would draw nothing, so
+    //it brings back the default bands. The switch is never disabled
+    const setShowGreyline = useCallback(
+        (on) => {
+            setShowGreylineValue(on);
+            if (on && elevationValues.length === 0) {
+                setElevationValues(GREYLINE_ELEVATION_VALUES_DEFAULT);
+            }
+        },
+        [setShowGreylineValue, elevationValues, setElevationValues],
+    );
+
+    //same for the distance rings, with both kinds of ring off
+    const setShowDistanceOverlay = useCallback(
+        (on) => {
+            setShowDistanceOverlayValue(on);
+            if (on && !showDistanceRings && !showMaxDistance) {
+                setShowDistanceRings(DISTANCE_RINGS_ENABLED_DEFAULT);
+                setShowMaxDistance(DISPLAY_MAX_DISTANCE_DEFAULT);
+            }
+        },
+        [
+            setShowDistanceOverlayValue,
+            showDistanceRings,
+            showMaxDistance,
+            setShowDistanceRings,
+            setShowMaxDistance,
+        ],
     );
 
     //skip QSOs in modes the app doesn't know when importing a log

@@ -28,7 +28,6 @@ import { MenuAction } from "@/enums/MenuAction";
 
 const SETTINGS = {
     showGreyline: true,
-    elevationValues: [0, -6],
     showGridOverlay: false,
     showDistanceOverlay: true,
     displayMode: DisplayMode.LIGHT,
@@ -93,11 +92,6 @@ describe("getMenuState", () => {
             settings: { ...SETTINGS, displayMode: DisplayMode.DARK },
         });
         expect(dark.darkMode.checked).toBe(true);
-    });
-
-    it("disables grey line when every band is off", () => {
-        const s = state({ settings: { ...SETTINGS, elevationValues: [] } });
-        expect(s.greyLine.enabled).toBe(false);
     });
 });
 

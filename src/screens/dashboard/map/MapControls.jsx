@@ -67,8 +67,7 @@ export const MapControls = () => {
             icon: IconSunMoon,
             on: settings.showGreyline,
             onChange: setShowGreyline,
-            //nothing to draw if every band is turned off in settings
-            disabled: settings.elevationValues.length === 0,
+            disabled: false,
         },
         {
             label: "Grid squares",
