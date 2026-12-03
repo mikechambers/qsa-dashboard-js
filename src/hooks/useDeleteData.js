@@ -82,7 +82,7 @@ export function useDeleteData() {
 
         confirm({
             title: "Delete QSO history",
-            message: `Are you sure you want to delete all ${qsoCount.toLocaleString()} QSOs, imported and logged? Your log files aren't changed, and can be imported again.`,
+            message: `Are you sure you want to delete all ${qsoCount.toLocaleString()} QSOs, imported and logged?`,
             onConfirm: clearQsos,
         });
     }, [qsoCount, clearQsos, notify]);

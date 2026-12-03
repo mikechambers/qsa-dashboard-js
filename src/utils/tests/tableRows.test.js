@@ -35,9 +35,10 @@ import { LocationSource } from "@/enums/LocationSource";
 
 const at = (seconds) => new Date(seconds * 1000);
 
-const spot = (sequence, call, seconds) => ({
+const spot = (sequence, call, seconds, band = "20M") => ({
     sequence,
     receiverCall: call,
+    band,
     date: at(seconds),
 });
 
@@ -57,7 +58,8 @@ const show = (tx, rx, cq) => ({
     [SpotType.CQ]: cq,
 });
 
-const spots = [spot(2, "A", 30), spot(1, "A", 10)];
+//one spot is kept per receiver and band
+const spots = [spot(2, "A", 30), spot(1, "A", 10, "40M")];
 
 const qso = (call, seconds) => ({
     id: `${call}|${seconds}`,

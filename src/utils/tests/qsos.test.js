@@ -31,7 +31,6 @@ import {
     isNewGrid,
     loadQsos,
     mergeQsos,
-    saveQsos,
 } from "@/utils/qsos";
 import { getGridSquare } from "@/utils/radio";
 
@@ -180,9 +179,18 @@ describe("importing", () => {
         expect(mergeQsos([qso, qso], []).added).toBe(1);
     });
 
+    it("lists the QSOs it adds", () => {
+        const { qsos } = importAdif(text(["K1A"]), []);
+        const again = importAdif(text(["K1A", "K2B"]), qsos);
+
+        expect(again.addedQsos.map((q) => q.senderCall)).toEqual(["K2B"]);
+    });
+
     it("saves and loads", () => {
         const { qsos } = importAdif(text(["K1A", "K2B"]), []);
-        const loaded = loadQsos(JSON.parse(JSON.stringify(saveQsos(qsos))));
+        //as saved, oldest first
+        const saved = qsos.map((qso) => qso.adif).toReversed();
+        const loaded = loadQsos(structuredClone(saved));
 
         expect(loaded.map((q) => q.id)).toEqual(qsos.map((q) => q.id));
         expect(loadQsos(undefined)).toEqual([]);

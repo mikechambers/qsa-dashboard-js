@@ -28,6 +28,7 @@ import { CQ_EXPIRY_MS } from "@/consts/config";
 import { DecodeType } from "@/enums/DecodeType";
 import { LocationSource } from "@/enums/LocationSource";
 import { SpotType } from "@/enums/SpotType";
+import { latestPerStation, stationBandId } from "@/utils/spots";
 
 //messages that end a contact, so aren't calling us
 const SIGN_OFFS = [DecodeType.RR73, DecodeType.SEVENTY_THREE];
@@ -46,24 +47,13 @@ export function getWorkingCall(status) {
 }
 
 //a station is kept once for each band it was heard on
-const rxSpotId = ({ senderCall, band }) => `${senderCall}|${band ?? ""}`;
+const rxSpotId = ({ senderCall, band }) => stationBandId(senderCall, band);
 
 //the latest spot of each station on each band, newest first, from the RX
 //spots. newer and older must be newest first, and everything in newer more
 //recent than older
-export function mergeRx(newer, older, limit) {
-    const latest = new Map();
-
-    for (const spot of [...newer, ...older]) {
-        if (!spot.senderCall) continue;
-
-        const id = rxSpotId(spot);
-        if (!latest.has(id)) latest.set(id, spot);
-        if (latest.size >= limit) break;
-    }
-
-    return [...latest.values()];
-}
+export const mergeRx = (newer, older, limit) =>
+    latestPerStation([...newer, ...older], (spot) => spot.senderCall, limit);
 
 //the same for reports that don't arrive in order, as from PSK Reporter
 export const mergeLateRx = (batch, prev, limit) =>

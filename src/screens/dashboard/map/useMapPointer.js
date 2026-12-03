@@ -22,7 +22,7 @@
  */
 
 import { useEffect, useRef } from "react";
-import { spotKey, rxSpotKey, qsoKey } from "@/utils/selection";
+import { txSpotKey, rxSpotKey, qsoKey } from "@/utils/selection";
 import { SPOT_LAYER, RX_SPOT_LAYER, QSO_LAYER } from "./config";
 
 //the selection key of the marker at a point on the map, or undefined.
@@ -40,7 +40,7 @@ const getKeyAt = (map, point) => {
     }
 
     const spot = hit(SPOT_LAYER);
-    if (spot) return spotKey(spot.properties.spotId);
+    if (spot) return txSpotKey(spot.properties.call, spot.properties.band);
 
     const qso = hit(QSO_LAYER);
     if (qso) return qsoKey(qso.properties.qsoId);

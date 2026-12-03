@@ -26,12 +26,14 @@
 //tableRows) for a TX spot, an RX spot status or a QSO. Hovering previews
 //something, clicking pins it so hovering doesn't replace it
 
-const SPOT_PREFIX = "spot-";
+const TX_SPOT_PREFIX = "tx-";
 const RX_SPOT_PREFIX = "rx-";
 const QSO_PREFIX = "qso-";
 
-export const spotKey = (sequence) => `${SPOT_PREFIX}${sequence}`;
-//an RX spot status has a key for each band its station was heard on
+//TX and RX spots have a key for each station and band, as only the latest
+//report of each is kept
+export const txSpotKey = (call, band) =>
+    `${TX_SPOT_PREFIX}${call}${band ? `|${band}` : ""}`;
 export const rxSpotKey = (call, band) =>
     `${RX_SPOT_PREFIX}${call}${band ? `|${band}` : ""}`;
 
@@ -41,10 +43,10 @@ export const qsoKey = (id) => `${QSO_PREFIX}${id}`;
 export const getQsoId = (key) =>
     key?.startsWith(QSO_PREFIX) ? key.slice(QSO_PREFIX.length) : undefined;
 
-//undefined if key isn't for a spot
-export const getSpotSequence = (key) =>
-    key?.startsWith(SPOT_PREFIX)
-        ? Number(key.slice(SPOT_PREFIX.length))
+//undefined if key isn't for a TX spot
+export const getTxSpotCall = (key) =>
+    key?.startsWith(TX_SPOT_PREFIX)
+        ? key.slice(TX_SPOT_PREFIX.length).split("|")[0]
         : undefined;
 
 //undefined if key isn't for an RX spot status

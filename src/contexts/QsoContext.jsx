@@ -37,29 +37,9 @@ import { useSettings } from "./SettingsContext";
 import { useZonePolygons } from "@/hooks/useZonePolygons";
 import { isZoneType } from "@/screens/dashboard/map/zoneData";
 import { getNewRegions } from "@/utils/newRegions";
-import { getStorageKey } from "@/utils/storage";
-import { getWorkedGrids, importAdif, loadQsos, saveQsos } from "@/utils/qsos";
+import { getWorkedGrids, importAdif, loadQsos } from "@/utils/qsos";
+import { addSavedQsos, clearSavedQsos, readSavedQsos } from "@/utils/qsoStore";
 import { withRxDistance } from "@/utils/spots";
-
-const STORAGE_KEY = getStorageKey("qsos");
-
-const readSaved = () => {
-    try {
-        return loadQsos(JSON.parse(localStorage.getItem(STORAGE_KEY)));
-    } catch (error) {
-        console.error("Could not load the saved QSOs", error);
-        return [];
-    }
-};
-
-//throws if there isn't room
-const writeSaved = (qsos) => {
-    if (qsos.length) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(saveQsos(qsos)));
-    } else {
-        localStorage.removeItem(STORAGE_KEY);
-    }
-};
 
 const QsoContext = createContext(null);
 
@@ -69,10 +49,40 @@ export function QsoProvider({ children }) {
     const { home, filter, ageTick } = useSpotData();
     const { settings } = useSettings();
 
-    //every QSO, newest first, before distances are added
-    const [rawQsos, setRawQsos] = useState(readSaved);
+    //every QSO, newest first, before distances are added. Empty until the
+    //saved ones have loaded
+    const [rawQsos, setRawQsos] = useState([]);
     //the latest, so two imports in a row both count
     const latestRef = useRef(rawQsos);
+
+    const update = useCallback((next) => {
+        latestRef.current = next;
+        setRawQsos(next);
+    }, []);
+
+    //loading the saved QSOs, then each change, one after another, so a change
+    //never starts from QSOs that haven't loaded or finished saving
+    const queueRef = useRef();
+    const enqueue = useCallback(
+        (work) => {
+            queueRef.current ??= readSavedQsos()
+                .then((saved) => update(loadQsos(saved)))
+                .catch((error) =>
+                    console.error("Could not load the saved QSOs", error),
+                );
+
+            const run = queueRef.current.then(work);
+            //a change that fails doesn't stop the ones after it
+            queueRef.current = run.catch(() => {});
+            return run;
+        },
+        [update],
+    );
+
+    //load as soon as the app starts
+    useEffect(() => {
+        enqueue(() => {});
+    }, [enqueue]);
 
     //many logs (WSJT-X's included) don't have the country, so it is worked
     //out from the callsign. The data is large, so only loaded when needed
@@ -143,46 +153,50 @@ export function QsoProvider({ children }) {
         [filter, qsos, ageTick],
     );
 
-    const update = useCallback((next) => {
-        writeSaved(next);
-        latestRef.current = next;
-        setRawQsos(next);
-    }, []);
-
     //adds the QSOs in the text of an ADIF file. options are importAdif's,
-    //plus session: true for QSOs just logged in WSJT-X, to mark them. Returns
-    //{ added, duplicates, skipped, otherModes, kept, otherModeQsos, total }
-    //(see importAdif). Throws if they can't
-    //be saved, leaving the QSOs as they were
+    //plus session: true for QSOs just logged in WSJT-X, to mark them.
+    //Resolves with { added, duplicates, skipped, otherModes, kept,
+    //otherModeQsos, total } (see importAdif). Rejects if they can't be saved,
+    //leaving the QSOs as they were
     const importAdifText = useCallback(
-        (text, { session = false, ...options } = {}) => {
-            const result = importAdif(text, latestRef.current, options);
-            update(result.qsos);
+        (text, { session = false, ...options } = {}) =>
+            enqueue(async () => {
+                const result = importAdif(text, latestRef.current, options);
+                //only the new ones are written
+                await addSavedQsos(result.addedQsos);
+                update(result.qsos);
 
-            if (session && result.kept.length) {
-                setSessionIds(
-                    (prev) =>
-                        new Set([...prev, ...result.kept.map((q) => q.id)]),
-                );
-            }
+                if (session && result.kept.length) {
+                    setSessionIds(
+                        (prev) =>
+                            new Set([...prev, ...result.kept.map((q) => q.id)]),
+                    );
+                }
 
-            return {
-                added: result.added,
-                duplicates: result.duplicates,
-                skipped: result.skipped,
-                otherModes: result.otherModes,
-                kept: result.kept,
-                otherModeQsos: result.otherModeQsos,
-                total: result.qsos.length,
-            };
-        },
-        [update],
+                return {
+                    added: result.added,
+                    duplicates: result.duplicates,
+                    skipped: result.skipped,
+                    otherModes: result.otherModes,
+                    kept: result.kept,
+                    otherModeQsos: result.otherModeQsos,
+                    total: result.qsos.length,
+                };
+            }),
+        [enqueue, update],
     );
 
-    const clearQsos = useCallback(() => {
-        update([]);
-        setSessionIds(new Set());
-    }, [update]);
+    const clearQsos = useCallback(
+        () =>
+            enqueue(async () => {
+                await clearSavedQsos();
+                update([]);
+                setSessionIds(new Set());
+            }).catch((error) =>
+                console.error("Could not delete the QSOs", error),
+            ),
+        [enqueue, update],
+    );
 
     //for a session reset: the QSOs are kept, but are no longer marked as
     //from this session

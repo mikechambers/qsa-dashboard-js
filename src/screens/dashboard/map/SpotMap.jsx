@@ -26,8 +26,12 @@ import { setWorkerUrl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import { IconCurrentLocation } from "@tabler/icons-react";
-import { ActionIcon } from "@mantine/core";
+import { IconCurrentLocation, IconMapOff } from "@tabler/icons-react";
+import { ActionIcon, Button, EmptyState } from "@mantine/core";
+import { useNotifications } from "@/contexts/NotificationContext";
+import { NotificationType } from "@/enums/NotificationType";
+import { Platform } from "@/enums/Platform";
+import { PLATFORM } from "@/utils/platform";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useAppState } from "@/contexts/AppStateContext";
 import { SpotType } from "@/enums/SpotType";
@@ -47,7 +51,7 @@ import { RxRangeLayer } from "./RxRangeLayer";
 import { SelectionLayer } from "./SelectionLayer";
 import { useMapPointer } from "./useMapPointer";
 import { fitPath } from "./mapView";
-import { getSpotSequence } from "@/utils/selection";
+import { getTxSpotCall } from "@/utils/selection";
 import { MapLineKey } from "./MapLineKey";
 
 import { addMapLayers } from "./mapLayers";
@@ -87,11 +91,31 @@ export const SpotMap = ({ spots, location }) => {
     const startCoordinates = location?.coordinates ?? [-122.38, 37.58];
 
     //initialize map. Switching style based on light / dark mode
-    const { map, ready } = useMapInstance(mapContainer, {
-        getStyle: () => getMapStyle(settings.displayMode),
-        center: startCoordinates,
-        zoom: DEFAULT_ZOOM,
-    });
+    const { map, ready, failed, tilesFailed, retry } = useMapInstance(
+        mapContainer,
+        {
+            getStyle: () => getMapStyle(settings.displayMode),
+            center: startCoordinates,
+            zoom: DEFAULT_ZOOM,
+        },
+    );
+
+    //the map still works without its background, so this is only a notice.
+    //Once for each map, as every tile that fails says so
+    const { notify } = useNotifications();
+    useEffect(() => {
+        if (!tilesFailed) return;
+
+        notify({
+            id: "map-tiles",
+            type: NotificationType.WARNING,
+            title: "Map tiles couldn't load",
+            message:
+                PLATFORM === Platform.DESKTOP
+                    ? "The map files may be missing. Try reinstalling the app."
+                    : "Check your internet connection.",
+        });
+    }, [tilesFailed, notify]);
 
     //set once the layers are added. Everything that fills them in waits for
     //this, as child components' effects run before ours
@@ -156,7 +180,7 @@ export const SpotMap = ({ spots, location }) => {
             txShown ? "visible" : "none",
         );
         //don't leave a hidden spot selected
-        if (!txShown && getSpotSequence(selectedKey) !== undefined) {
+        if (!txShown && getTxSpotCall(selectedKey) !== undefined) {
             pin(undefined);
         }
     }, [map, layersReady, txShown, pin]);
@@ -220,6 +244,40 @@ export const SpotMap = ({ spots, location }) => {
             <SelectionLayer map={map} ready={layersReady} location={location} />
 
             <SNRKey selectedSpot={selectedSpot} />
+
+            {failed && (
+                <div
+                    style={{
+                        position: "absolute",
+                        inset: 0,
+                        zIndex: 3,
+                        display: "flex",
+                        justifyContent: "center",
+                        alignItems: "center",
+                        borderRadius: "6px",
+                        background: "var(--mantine-color-body)",
+                    }}
+                >
+                    <EmptyState
+                        icon={<IconMapOff size={40} stroke={1.5} />}
+                        title="The map couldn't load"
+                        description={
+                            PLATFORM === Platform.DESKTOP
+                                ? "Spots are still collected."
+                                : "Check your internet connection. Spots are still collected."
+                        }
+                    >
+                        <Button
+                            variant="default"
+                            size="xs"
+                            mt="sm"
+                            onClick={retry}
+                        >
+                            Try again
+                        </Button>
+                    </EmptyState>
+                </div>
+            )}
         </div>
     );
 };

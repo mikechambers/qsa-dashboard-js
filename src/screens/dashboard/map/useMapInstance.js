@@ -21,23 +21,44 @@
  * SOFTWARE.
  */
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Map } from "maplibre-gl";
+import { MAP_LOAD_TIMEOUT_MS } from "@/consts/config";
 
 //initialize map instance, and set ready property once it has loaded.
 //getStyle can be async, as the desktop style has to look up local file paths.
+//
+//failed is true while the map can't be shown: its style couldn't be made or
+//downloaded, it couldn't be created (no WebGL), it lost its WebGL context, or
+//it didn't load in time. tilesFailed is true once a base map tile couldn't
+//load, which leaves the map drawn without its background. retry makes a new
+//map
 export function useMapInstance(containerRef, { getStyle, center, zoom }) {
     const [map, setMap] = useState(null);
     const [ready, setReady] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [tilesFailed, setTilesFailed] = useState(false);
+    //bumped to make a new map
+    const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let m;
         let cancelled = false;
+        let timer;
+
+        const fail = (reason, error) => {
+            if (cancelled) return;
+            console.error(reason, error);
+            setFailed(true);
+        };
 
         getStyle()
             .then((style) => {
                 //unmounted while we were waiting
                 if (cancelled) return;
+
+                //a map that failed to be created can leave its parts behind
+                containerRef.current.replaceChildren();
 
                 m = new Map({
                     container: containerRef.current,
@@ -45,18 +66,60 @@ export function useMapInstance(containerRef, { getStyle, center, zoom }) {
                     center,
                     zoom,
                 });
-                m.on("load", () => setReady(true));
+
+                //the base map's sources, known once its style has loaded.
+                //Ours are added after that
+                let baseSources;
+                m.on("style.load", () => {
+                    baseSources ??= new Set(Object.keys(m.getStyle().sources));
+                });
+
+                m.on("load", () => {
+                    clearTimeout(timer);
+                    setFailed(false);
+                    setReady(true);
+                });
+
+                //listening for errors stops maplibre logging them, so each is
+                //logged here
+                m.on("error", (event) => {
+                    //before the style has loaded, the style itself failed
+                    if (!baseSources) {
+                        fail("Could not load the map style", event.error);
+                    } else if (baseSources.has(event.sourceId)) {
+                        console.error("Could not load map tiles", event.error);
+                        setTilesFailed(true);
+                    } else {
+                        console.error("Map error", event.error);
+                    }
+                });
+
+                m.on("webglcontextlost", () =>
+                    fail("The map lost its WebGL context"),
+                );
+                m.on("webglcontextrestored", () => setFailed(false));
+
+                timer = setTimeout(
+                    () => fail("The map took too long to load"),
+                    MAP_LOAD_TIMEOUT_MS,
+                );
+
                 setMap(m);
             })
-            .catch((e) => console.error("Error creating map", e));
+            .catch((e) => fail("Error creating map", e));
 
         return () => {
             cancelled = true;
+            clearTimeout(timer);
             m?.remove();
             setMap(null);
             setReady(false);
+            setFailed(false);
+            setTilesFailed(false);
         };
-    }, []);
+    }, [attempt]);
 
-    return { map, ready };
+    const retry = useCallback(() => setAttempt((a) => a + 1), []);
+
+    return { map, ready, failed, tilesFailed, retry };
 }

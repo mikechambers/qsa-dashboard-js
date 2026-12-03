@@ -31,9 +31,10 @@ import {
 import {
     NO_SELECTION,
     getQsoId,
-    getSpotSequence,
+    getTxSpotCall,
     hoverSelection,
     pinSelection,
+    txSpotKey,
     unpinSelection,
 } from "@/utils/selection";
 import { useSpotData } from "./SpotDataContext";
@@ -53,11 +54,14 @@ export function SelectedSpotProvider({ children }) {
 
     const { filteredTxSpots } = useSpotData();
 
-    const sequence = getSpotSequence(selection.key);
-    const selectedSpot =
-        sequence === undefined
-            ? undefined
-            : filteredTxSpots.find((s) => s.sequence === sequence);
+    //kept by receiver and band, so it stays selected when a newer report
+    //from the same receiver replaces it
+    const isTx = getTxSpotCall(selection.key) !== undefined;
+    const selectedSpot = isTx
+        ? filteredTxSpots.find(
+              (s) => txSpotKey(s.receiverCall, s.band) === selection.key,
+          )
+        : undefined;
 
     //the same for a QSO: hidden by a filter or the type filter, or deleted.
     //Kept as a set, as there can be thousands
@@ -71,7 +75,7 @@ export function SelectedSpotProvider({ children }) {
 
     //forget a selected spot or QSO once a filter hides it (or it is cleared),
     //so it doesn't come back selected when the filter is changed or reset
-    if ((sequence !== undefined && !selectedSpot) || qsoGone) {
+    if ((isTx && !selectedSpot) || qsoGone) {
         setSelection(NO_SELECTION);
     }
 

@@ -38,6 +38,9 @@ export const DASHBOARD_PATH = "/dashboard";
 //prefix for everything saved in localStorage
 export const STORAGE_NAMESPACE = "qsa.setting";
 
+//the IndexedDB database the QSOs are saved in
+export const QSO_DB_NAME = "qsa";
+
 //----------------------------------------------------------------------------
 // PSK Reporter
 //----------------------------------------------------------------------------
@@ -63,7 +66,7 @@ export const ADD_SPOT_JITTER = true;
 //grid square (1 = anywhere in the square)
 export const JITTER_SPREAD = 1.0;
 
-//how many TX spots are kept
+//how many TX spots are kept, the latest for each receiver and band
 export const TX_LIMIT = 3000;
 
 //how many RX stations are kept, one for each station and band
@@ -86,6 +89,13 @@ export const CQ_EXPIRY_MS = 75_000;
 export const WSJTX_TIMEOUT_MS = 40_000;
 //how long to give WSJT-X to react to a reply
 export const REPLY_WAIT_MS = 4_000;
+
+//----------------------------------------------------------------------------
+// Map
+//----------------------------------------------------------------------------
+
+//the map is taken to have failed if it hasn't loaded after this long
+export const MAP_LOAD_TIMEOUT_MS = 20_000;
 
 //----------------------------------------------------------------------------
 // Update intervals: how often things repeat

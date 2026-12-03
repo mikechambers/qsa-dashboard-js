@@ -30,7 +30,7 @@ import { getGridSquare } from "@/utils/radio";
 
 //adds QSOs to the ones we have, newest first. One we already have (the same
 //call, band, mode and time) is skipped, so importing a log again only adds
-//what is new. Returns { qsos, added }
+//what is new. Returns { qsos, added, addedQsos }
 export function mergeQsos(incoming, prev) {
     const known = new Set(prev.map((qso) => qso.id));
     const added = incoming.filter((qso) => {
@@ -42,26 +42,28 @@ export function mergeQsos(incoming, prev) {
     return {
         qsos: [...added, ...prev].sort((a, b) => b.date - a.date),
         added: added.length,
+        addedQsos: added,
     };
 }
 
 //reads an ADIF file into the QSOs we have. With knownModesOnly, QSOs in
-//modes the app doesn't know are left out. Returns { qsos, added, duplicates,
-//skipped, otherModes, kept, otherModeQsos }, where skipped is records with no
-//callsign or date, otherModes is how many QSOs were left out for their mode
-//(otherModeQsos, those QSOs), and kept is the QSOs read that weren't (added
-//or already there)
+//modes the app doesn't know are left out. Returns { qsos, added, addedQsos,
+//duplicates, skipped, otherModes, kept, otherModeQsos }, where skipped is
+//records with no callsign or date, otherModes is how many QSOs were left out
+//for their mode (otherModeQsos, those QSOs), and kept is the QSOs read that
+//weren't (added or already there)
 export function importAdif(text, prev, { knownModesOnly = false } = {}) {
     const records = parseAdif(text);
     const read = records.map(Qso.fromAdif).filter(Boolean);
     const kept = knownModesOnly
         ? read.filter((qso) => qso.mode !== Mode.UNKNOWN)
         : read;
-    const { qsos, added } = mergeQsos(kept, prev);
+    const { qsos, added, addedQsos } = mergeQsos(kept, prev);
 
     return {
         qsos,
         added,
+        addedQsos,
         duplicates: kept.length - added,
         skipped: records.length - read.length,
         otherModes: read.length - kept.length,
@@ -72,9 +74,8 @@ export function importAdif(text, prev, { knownModesOnly = false } = {}) {
     };
 }
 
-//what is saved: the ADIF fields of each, which load rebuilds them from
-export const saveQsos = (qsos) => qsos.map((qso) => qso.adif);
-
+//the QSOs from what was saved: the ADIF fields of each (see qsoStore), in
+//any order. Newest first, without duplicates
 export const loadQsos = (saved) =>
     Array.isArray(saved)
         ? mergeQsos(saved.map(Qso.fromAdif).filter(Boolean), []).qsos

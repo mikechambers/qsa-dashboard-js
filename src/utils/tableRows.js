@@ -29,7 +29,7 @@ import {
     SPOT_TYPE_LIST,
 } from "@/enums/SpotType";
 import { TableTab } from "@/enums/TableTab";
-import { spotKey, rxSpotKey, qsoKey } from "@/utils/selection";
+import { txSpotKey, rxSpotKey, qsoKey } from "@/utils/selection";
 
 //a row is the same shape whether it came from the TX spots or the RX
 //spots, so that what shows one doesn't need to know which:
@@ -45,7 +45,7 @@ import { spotKey, rxSpotKey, qsoKey } from "@/utils/selection";
 //is from
 
 export const spotRow = (spot) => ({
-    key: spotKey(spot.sequence),
+    key: txSpotKey(spot.receiverCall, spot.band),
     type: SpotType.TX,
     call: spot.receiverCall,
     date: spot.date,
