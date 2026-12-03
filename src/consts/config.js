@@ -38,6 +38,9 @@ export const DASHBOARD_PATH = "/dashboard";
 //prefix for everything saved in localStorage
 export const STORAGE_NAMESPACE = "qsa.setting";
 
+//the IndexedDB database the QSOs are saved in
+export const QSO_DB_NAME = "qsa";
+
 //----------------------------------------------------------------------------
 // PSK Reporter
 //----------------------------------------------------------------------------

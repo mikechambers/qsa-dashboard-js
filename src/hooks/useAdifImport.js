@@ -51,13 +51,13 @@ export function useAdifImport() {
 
     //name is the file's, for the notification. adif is its text or bytes
     const importText = useCallback(
-        (name, adif) => {
+        async (name, adif) => {
             try {
                 notify({
                     id: "adif-import",
                     title: `Imported ${name}`,
                     message: describeImport(
-                        importAdifText(adif, {
+                        await importAdifText(adif, {
                             knownModesOnly: settings.importKnownModesOnly,
                         }),
                     ),
@@ -68,8 +68,7 @@ export function useAdifImport() {
                     id: "adif-import",
                     type: NotificationType.ERROR,
                     title: `Could not import ${name}`,
-                    message:
-                        "There wasn't room to save the QSOs. Nothing was added.",
+                    message: "The QSOs couldn't be saved. Nothing was added.",
                 });
             }
         },
@@ -87,7 +86,10 @@ export function useAdifImport() {
 
             try {
                 //as bytes, as ADIF lengths count bytes (see parseAdif)
-                importText(file.name, new Uint8Array(await file.arrayBuffer()));
+                await importText(
+                    file.name,
+                    new Uint8Array(await file.arrayBuffer()),
+                );
             } catch (error) {
                 console.error("Could not read", file.name, error);
                 notify({

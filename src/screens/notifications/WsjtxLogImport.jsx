@@ -58,12 +58,12 @@ export const WsjtxLogImport = () => {
     useEffect(() => {
         if (!on) return;
 
-        return listenToWsjtx((message) => {
+        return listenToWsjtx(async (message) => {
             if (message.type !== WsjtxMessageType.LOGGED_ADIF) return;
 
             let result;
             try {
-                result = importAdifText(message.adif, {
+                result = await importAdifText(message.adif, {
                     knownModesOnly,
                     session: true,
                 });
@@ -72,7 +72,7 @@ export const WsjtxLogImport = () => {
                 notify({
                     type: NotificationType.ERROR,
                     title: "Could not save a logged QSO",
-                    message: "There wasn't room to save it with your QSOs.",
+                    message: "It couldn't be saved with your QSOs.",
                 });
                 return;
             }
