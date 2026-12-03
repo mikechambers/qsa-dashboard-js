@@ -63,7 +63,7 @@ export const ADD_SPOT_JITTER = true;
 //grid square (1 = anywhere in the square)
 export const JITTER_SPREAD = 1.0;
 
-//how many TX spots are kept
+//how many TX spots are kept, the latest for each receiver and band
 export const TX_LIMIT = 3000;
 
 //how many RX stations are kept, one for each station and band

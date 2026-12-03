@@ -47,7 +47,7 @@ import { RxRangeLayer } from "./RxRangeLayer";
 import { SelectionLayer } from "./SelectionLayer";
 import { useMapPointer } from "./useMapPointer";
 import { fitPath } from "./mapView";
-import { getSpotSequence } from "@/utils/selection";
+import { getTxSpotCall } from "@/utils/selection";
 import { MapLineKey } from "./MapLineKey";
 
 import { addMapLayers } from "./mapLayers";
@@ -156,7 +156,7 @@ export const SpotMap = ({ spots, location }) => {
             txShown ? "visible" : "none",
         );
         //don't leave a hidden spot selected
-        if (!txShown && getSpotSequence(selectedKey) !== undefined) {
+        if (!txShown && getTxSpotCall(selectedKey) !== undefined) {
             pin(undefined);
         }
     }, [map, layersReady, txShown, pin]);

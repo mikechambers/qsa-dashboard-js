@@ -65,8 +65,13 @@ describe("distance", () => {
 });
 
 describe("addTxSpots", () => {
-    const report = (sequence, seconds) =>
-        new Spot({ sequence, receptionDate: new Date(seconds * 1000) });
+    const report = (sequence, seconds, receiverCall = `R${sequence}`, band) =>
+        new Spot({
+            sequence,
+            receiverCall,
+            band: band ?? "20M",
+            receptionDate: new Date(seconds * 1000),
+        });
     const ids = (spots) => spots.map((s) => s.sequence);
 
     it("puts the newest first, up to the limit", () => {
@@ -81,5 +86,19 @@ describe("addTxSpots", () => {
         const batch = [report(1, 10), report(2, 20), report(2, 20)];
 
         expect(ids(addTxSpots(batch, [report(1, 10)], 10))).toEqual([2, 1]);
+    });
+
+    it("keeps the latest from each receiver on each band", () => {
+        const prev = [report(1, 10, "K1ABC"), report(2, 15, "K1ABC", "40M")];
+        //arrives out of order, as from PSK Reporter
+        const batch = [report(3, 5, "K1ABC"), report(4, 30, "K1ABC")];
+
+        expect(ids(addTxSpots(batch, prev, 10))).toEqual([4, 2]);
+    });
+
+    it("skips a report with no receiver", () => {
+        const batch = [new Spot({ sequence: 1, receptionDate: new Date() })];
+
+        expect(addTxSpots(batch, [], 10)).toEqual([]);
     });
 });

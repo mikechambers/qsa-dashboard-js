@@ -45,6 +45,8 @@ export function useSpotLayer(map, ready, spots) {
                 properties: {
                     color: getCSSColorForSNR(s.snr),
                     spotId: s.id,
+                    call: s.receiverCall,
+                    band: s.band,
                     time: s.date.getTime(),
                 },
             };

@@ -38,17 +38,34 @@ export const withTxDistance = (spot, home) =>
 export const withRxDistance = (spot, home) =>
     measure(spot, home ?? spot.receiverLocation, spot.senderLocation);
 
-//adds a batch to the spots we have, newest first, up to limit. A report we
-//already have is skipped, as one can be delivered twice if it matches both
-//subscriptions
-export function addTxSpots(batch, prev, limit) {
-    const known = new Set(prev.map((spot) => spot.sequence));
-    const added = batch.filter((spot) => {
-        if (known.has(spot.sequence)) return false;
-        known.add(spot.sequence);
-        return true;
-    });
+//TX and RX spots are both kept once for each station and band
+export const stationBandId = (call, band) => `${call}|${band ?? ""}`;
 
-    //this will fail if a date is ever null
-    return [...added, ...prev].sort((a, b) => b.date - a.date).slice(0, limit);
+//the newest spot of each station on each band, up to limit. spots must be
+//newest first. getCall gives a spot's station; one without a call is skipped
+export function latestPerStation(spots, getCall, limit) {
+    const latest = new Map();
+
+    for (const spot of spots) {
+        const call = getCall(spot);
+        if (!call) continue;
+
+        const id = stationBandId(call, spot.band);
+        if (!latest.has(id)) latest.set(id, spot);
+        if (latest.size >= limit) break;
+    }
+
+    return [...latest.values()];
 }
+
+//adds a batch to the spots we have, keeping the latest report from each
+//receiver on each band, newest first, up to limit. Reports from PSK Reporter
+//don't arrive in order, and one can be delivered twice if it matches both
+//subscriptions
+export const addTxSpots = (batch, prev, limit) =>
+    latestPerStation(
+        //this will fail if a date is ever null
+        [...batch, ...prev].sort((a, b) => b.date - a.date),
+        (spot) => spot.receiverCall,
+        limit,
+    );

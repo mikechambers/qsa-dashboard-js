@@ -182,7 +182,7 @@ Spots are shown from your point of view:
 
 In web mode, both kinds of spots come from PSKReporter. RX spots only appear if the app you receive with reports to PSKReporter.
 
-Data is retained per session, with a maximum of 3,000 TX spots and 3,000 RX stations (older ones drop off).
+Data is retained per session. For each station and band, only the latest report is kept, up to 3,000 TX and 3,000 RX (the least recently heard drop off).
 
 You can hover over a spot in the table or on the map to select it, and its details will be displayed. Click it to pin the selection, so it stays selected when you move away.
 

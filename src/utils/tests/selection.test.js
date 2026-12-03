@@ -24,33 +24,33 @@
 import { describe, expect, it } from "vitest";
 import {
     NO_SELECTION,
-    getSpotSequence,
+    getTxSpotCall,
     getRxSpotCall,
     hoverSelection,
     pinSelection,
-    spotKey,
+    txSpotKey,
     rxSpotKey,
     unpinSelection,
 } from "@/utils/selection";
 
 describe("selection keys", () => {
     it("tells TX and RX spots apart", () => {
-        expect(getSpotSequence(spotKey(12))).toBe(12);
-        expect(getRxSpotCall(spotKey(12))).toBeUndefined();
+        expect(getTxSpotCall(txSpotKey("N2DEF", "20M"))).toBe("N2DEF");
+        expect(getRxSpotCall(txSpotKey("N2DEF", "20M"))).toBeUndefined();
         expect(getRxSpotCall(rxSpotKey("VE3ABC/P"))).toBe("VE3ABC/P");
-        expect(getSpotSequence(rxSpotKey("K1ABC"))).toBeUndefined();
+        expect(getTxSpotCall(rxSpotKey("K1ABC"))).toBeUndefined();
     });
 
     it("handles nothing selected", () => {
-        expect(getSpotSequence(undefined)).toBeUndefined();
+        expect(getTxSpotCall(undefined)).toBeUndefined();
         expect(getRxSpotCall(undefined)).toBeUndefined();
     });
 });
 
 describe("selection", () => {
     it("previews what is hovered", () => {
-        const first = hoverSelection(NO_SELECTION, spotKey(1));
-        expect(first).toEqual({ key: "spot-1", pinned: false });
+        const first = hoverSelection(NO_SELECTION, txSpotKey("N2DEF"));
+        expect(first).toEqual({ key: "tx-N2DEF", pinned: false });
         expect(hoverSelection(first, rxSpotKey("K1ABC"))).toEqual({
             key: "rx-K1ABC",
             pinned: false,
@@ -58,19 +58,19 @@ describe("selection", () => {
     });
 
     it("doesn't change when there is nothing new to preview", () => {
-        const selection = hoverSelection(NO_SELECTION, spotKey(1));
-        expect(hoverSelection(selection, spotKey(1))).toBe(selection);
+        const selection = hoverSelection(NO_SELECTION, txSpotKey("N2DEF"));
+        expect(hoverSelection(selection, txSpotKey("N2DEF"))).toBe(selection);
         expect(hoverSelection(selection, undefined)).toBe(selection);
     });
 
     it("keeps what is pinned when something else is hovered", () => {
         const pinned = pinSelection(rxSpotKey("K1ABC"));
-        expect(hoverSelection(pinned, spotKey(1))).toBe(pinned);
+        expect(hoverSelection(pinned, txSpotKey("N2DEF"))).toBe(pinned);
     });
 
     it("replaces what is pinned when something else is clicked", () => {
-        expect(pinSelection(spotKey(2))).toEqual({
-            key: "spot-2",
+        expect(pinSelection(txSpotKey("W3GHI"))).toEqual({
+            key: "tx-W3GHI",
             pinned: true,
         });
     });
@@ -80,8 +80,10 @@ describe("selection", () => {
     });
 
     it("stays selected when unpinned, until something else is hovered", () => {
-        const unpinned = unpinSelection(pinSelection(spotKey(1)));
-        expect(unpinned).toEqual({ key: "spot-1", pinned: false });
-        expect(hoverSelection(unpinned, spotKey(2)).key).toBe("spot-2");
+        const unpinned = unpinSelection(pinSelection(txSpotKey("N2DEF")));
+        expect(unpinned).toEqual({ key: "tx-N2DEF", pinned: false });
+        expect(hoverSelection(unpinned, txSpotKey("W3GHI")).key).toBe(
+            "tx-W3GHI",
+        );
     });
 });
