@@ -91,6 +91,13 @@ export const WSJTX_TIMEOUT_MS = 40_000;
 export const REPLY_WAIT_MS = 4_000;
 
 //----------------------------------------------------------------------------
+// Map
+//----------------------------------------------------------------------------
+
+//the map is taken to have failed if it hasn't loaded after this long
+export const MAP_LOAD_TIMEOUT_MS = 20_000;
+
+//----------------------------------------------------------------------------
 // Update intervals: how often things repeat
 //----------------------------------------------------------------------------
 
