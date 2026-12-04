@@ -116,6 +116,7 @@ export const SpotCard = ({
             aria-label="Unpin"
             title="Unpin"
             onClick={onUnpin}
+            data-share-hide
         >
             <IconPinFilled size={14} />
         </ActionIcon>

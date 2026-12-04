@@ -21,7 +21,14 @@
  * SOFTWARE.
  */
 
-import { useEffect, useRef, useState } from "react";
+import {
+    useCallback,
+    useEffect,
+    useLayoutEffect,
+    useRef,
+    useState,
+} from "react";
+import { flushSync } from "react-dom";
 import { setWorkerUrl } from "maplibre-gl";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -65,6 +72,10 @@ import { useQsoLayer } from "./useQsoLayer";
 import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
 import { useDistanceBands } from "./useDistanceBands";
 import { useSpotData } from "@/contexts/SpotDataContext";
+import { useRegisterMapCapture } from "@/contexts/MapCaptureContext";
+import { captureMap, getMapAttribution } from "./captureMap";
+import { ShareBanner } from "./ShareBanner";
+import { useShareCaption } from "./useShareCaption";
 import { SPOT_LAYER } from "./config";
 
 //setup work for map library to do stuff on another threads
@@ -87,6 +98,8 @@ export const SpotMap = ({ spots, location }) => {
     const { shownQsos } = useTypeFilter();
 
     const mapContainer = useRef(null);
+    //the map and everything over it, which is what a picture of it shows
+    const shareArea = useRef(null);
 
     const startCoordinates = location?.coordinates ?? [-122.38, 37.58];
 
@@ -194,6 +207,61 @@ export const SpotMap = ({ spots, location }) => {
         fitPath(map, location.coordinates, to);
     }, [focusRequest]);
 
+    //let the rest of the app take a picture of the map, once it is drawn.
+    //The caption is only made while a picture is being taken
+    const getCaption = useShareCaption(location?.grid);
+    const [share, setShare] = useState();
+
+    //the selection, read when a picture of one spot is taken, so it can be put
+    //back afterwards
+    const selectionRef = useRef();
+    useLayoutEffect(() => {
+        selectionRef.current = { key: selectedKey, pinned };
+    });
+
+    //with a key, a picture of that spot or QSO: it is selected and the path to
+    //it (at coordinates) fitted, then the selection and view are put back
+    const capture = useCallback(
+        async ({ key, coordinates } = {}) => {
+            let restore;
+            if (key) {
+                const before = selectionRef.current;
+                const camera = {
+                    center: map.getCenter(),
+                    zoom: map.getZoom(),
+                    bearing: map.getBearing(),
+                    pitch: map.getPitch(),
+                };
+
+                flushSync(() => pin(key));
+                if (coordinates && location) {
+                    fitPath(map, location.coordinates, coordinates, {
+                        animate: false,
+                    });
+                }
+
+                restore = () => {
+                    map.jumpTo(camera);
+                    pin(before.pinned ? before.key : undefined);
+                };
+            }
+
+            const caption = getCaption();
+            flushSync(() =>
+                setShare({ caption, attribution: getMapAttribution(map) }),
+            );
+            try {
+                const blob = await captureMap(map, shareArea.current);
+                return { blob, caption };
+            } finally {
+                setShare(undefined);
+                restore?.();
+            }
+        },
+        [map, getCaption, pin, location],
+    );
+    useRegisterMapCapture(layersReady && !failed ? capture : undefined);
+
     //center and zoom on home location
     const centerOnLocation = () => {
         if (!map || !location) {
@@ -207,7 +275,10 @@ export const SpotMap = ({ spots, location }) => {
     };
 
     return (
-        <div style={{ position: "relative", width: "100%", height: "100%" }}>
+        <div
+            ref={shareArea}
+            style={{ position: "relative", width: "100%", height: "100%" }}
+        >
             <div
                 ref={mapContainer}
                 style={{ width: "100%", height: "100%", borderRadius: "6px" }}
@@ -219,6 +290,7 @@ export const SpotMap = ({ spots, location }) => {
                 aria-label="Center on my location"
                 disabled={!location}
                 onClick={centerOnLocation}
+                data-share-hide
                 style={{
                     position: "absolute",
                     bottom: 10,
@@ -244,6 +316,11 @@ export const SpotMap = ({ spots, location }) => {
             <SelectionLayer map={map} ready={layersReady} location={location} />
 
             <SNRKey selectedSpot={selectedSpot} />
+
+            <ShareBanner
+                caption={share?.caption}
+                attribution={share?.attribution}
+            />
 
             {failed && (
                 <div

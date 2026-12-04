@@ -62,6 +62,8 @@ export const MapLineKey = () => {
             left={52}
             bottom={10}
             style={{ zIndex: 1 }}
+            //a picture of the map has its caption here
+            data-share-hide
         >
             <Group gap={10} wrap="nowrap">
                 <LineKey

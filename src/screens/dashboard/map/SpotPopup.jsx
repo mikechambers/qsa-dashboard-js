@@ -230,6 +230,7 @@ export const SpotPopup = ({
             aria-label={open ? "Collapse spot details" : "Expand spot details"}
             title={open ? "Collapse" : "Expand"}
             onClick={() => onOpenChange(!open)}
+            data-share-hide
         >
             {open ? <IconChevronUp size={16} /> : <IconChevronDown size={16} />}
         </ActionIcon>

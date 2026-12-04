@@ -30,6 +30,7 @@ import { useBreakpoint } from "@/hooks/useBreakpoint";
 
 import { ClockContainer } from "./ClockContainer";
 import { ControlContainer } from "./ControlContainer";
+import { ShareMenu } from "./ShareMenu";
 import { WsjtxStatus } from "./WsjtxStatus";
 import { Breakpoint } from "@/enums/Breakpoint";
 import { Platform } from "@/enums/Platform";
@@ -62,7 +63,10 @@ export const HeaderContainer = ({ callsign, grid }) => {
                     <ConnectionStatusBadge />
                     {/* the desktop app has these in its menu */}
                     {PLATFORM !== Platform.DESKTOP && (
-                        <ControlContainer compact={compact} />
+                        <>
+                            <ShareMenu compact={compact} />
+                            <ControlContainer compact={compact} />
+                        </>
                     )}
                 </Group>
             </Group>

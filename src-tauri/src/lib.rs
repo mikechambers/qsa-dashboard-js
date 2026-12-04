@@ -1,4 +1,5 @@
 mod menu;
+mod share;
 mod wsjtx;
 
 use tauri::{AppHandle, Manager};
@@ -40,11 +41,16 @@ pub fn run() {
     .manage(wsjtx::Connection::default())
     // opens links to other sites in the system browser
     .plugin(tauri_plugin_opener::init())
-    // the open file dialog for File > Import ADIF
+    // the open file dialog for File > Import ADIF, and saving map images
     .plugin(tauri_plugin_dialog::init())
+    // copying map images
+    .plugin(tauri_plugin_clipboard_manager::init())
     .invoke_handler(tauri::generate_handler![
       menu::set_menu_state,
       menu::exit_fullscreen,
+      share::share_image,
+      share::save_image,
+      share::copy_image,
       wsjtx::listener::wsjtx_reply,
       wsjtx::listener::wsjtx_configure
     ])
@@ -57,6 +63,7 @@ pub fn run() {
           .build(),
       )?;
       menu::setup(app.handle())?;
+      share::clear_shared_images(app.handle());
 
       fit_to_screen(app.handle());
       Ok(())

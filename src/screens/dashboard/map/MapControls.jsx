@@ -96,7 +96,14 @@ export const MapControls = () => {
     }));
 
     return (
-        <Stack gap={6} pos="absolute" left={20} top={80} style={{ zIndex: 1 }}>
+        <Stack
+            gap={6}
+            pos="absolute"
+            left={20}
+            top={80}
+            style={{ zIndex: 1 }}
+            data-share-hide
+        >
             {toggles.map(({ label, icon: Icon, on, onChange, disabled }) => (
                 <MapToggle
                     key={label}

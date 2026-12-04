@@ -27,6 +27,7 @@ import { invoke } from "@tauri-apps/api/core";
 
 import { useAppState } from "@/contexts/AppStateContext";
 import { useQsos } from "@/contexts/QsoContext";
+import { useMapCapture } from "@/contexts/MapCaptureContext";
 import { useSettings } from "@/contexts/SettingsContext";
 import { Platform } from "@/enums/Platform";
 import { getMenuState, MENU_PATHS } from "@/utils/menu";
@@ -42,6 +43,7 @@ export const useDesktopMenu = () => {
     const { settings } = useSettings();
     const { appState } = useAppState();
     const { qsos } = useQsos();
+    const { canCapture } = useMapCapture();
 
     //navigate changes with the location, and we only want to listen once
     const navigate = useNavigate();
@@ -78,6 +80,7 @@ export const useDesktopMenu = () => {
         pathname,
         callsign: settings.callsign,
         qsoCount: qsos.length,
+        canCapture,
         settings,
         showSummary: appState.showPods,
     });

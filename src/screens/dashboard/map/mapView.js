@@ -49,8 +49,14 @@ export const isInView = (map, [lng, lat], detailOpen) => {
     return x > margin && x < w - margin && y > margin && y < h - margin;
 };
 
-//zoom the map to show the path from home to somewhere
-export const fitPath = (map, [fromLng, fromLat], [toLng, toLat]) => {
+//zoom the map to show the path from home to somewhere. animate false jumps
+//straight there
+export const fitPath = (
+    map,
+    [fromLng, fromLat],
+    [toLng, toLat],
+    { animate = true } = {},
+) => {
     //take the short way around the world
     if (toLng - fromLng > 180) toLng -= 360;
     else if (toLng - fromLng < -180) toLng += 360;
@@ -67,6 +73,6 @@ export const fitPath = (map, [fromLng, fromLat], [toLng, toLat]) => {
     map.fitBounds(bounds, {
         padding: FIT_PADDING,
         maxZoom: FIT_MAX_ZOOM,
-        duration: reduceMotion ? 0 : FIT_DURATION_MS,
+        duration: reduceMotion || !animate ? 0 : FIT_DURATION_MS,
     });
 };

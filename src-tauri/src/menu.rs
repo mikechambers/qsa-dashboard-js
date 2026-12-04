@@ -25,6 +25,9 @@ const IMPORT_ADIF: &str = "import_adif";
 // src/utils/menu.js)
 const RESET_SESSION: &str = "reset_session";
 const DELETE_QSOS: &str = "delete_qsos";
+const SHARE_MAP_IMAGE: &str = "share_map_image";
+const COPY_MAP_IMAGE: &str = "copy_map_image";
+const SAVE_MAP_IMAGE: &str = "save_map_image";
 // on / off items. The web app owns the settings, so it flips them and sends
 // back the new state
 const SHOW_SUMMARY: &str = "show_summary";
@@ -74,6 +77,9 @@ pub struct MenuState {
   import_adif: bool,
   reset_session: bool,
   delete_qsos: bool,
+  share_map_image: bool,
+  copy_map_image: bool,
+  save_map_image: bool,
   show_summary: Toggle,
   grey_line: Toggle,
   grid_overlay: Toggle,
@@ -101,6 +107,10 @@ pub struct MenuItems {
   import_adif: MenuItem<Wry>,
   reset_session: MenuItem<Wry>,
   delete_qsos: MenuItem<Wry>,
+  // mac and windows only. Linux has no share sheet
+  share_map_image: MenuItem<Wry>,
+  copy_map_image: MenuItem<Wry>,
+  save_map_image: MenuItem<Wry>,
   show_summary: CheckMenuItem<Wry>,
   grey_line: CheckMenuItem<Wry>,
   grid_overlay: CheckMenuItem<Wry>,
@@ -174,6 +184,10 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     reset_session: item(app, RESET_SESSION, "&Reset Session…", None)?,
     // D is taken by Quit on linux
     delete_qsos: item(app, DELETE_QSOS, "&Delete QSO History…", None)?,
+    share_map_image: item(app, SHARE_MAP_IMAGE, "S&hare Map Image…", None)?,
+    copy_map_image: item(app, COPY_MAP_IMAGE, "&Copy Map Image", Some("CmdOrCtrl+Shift+C"))?,
+    // S is taken by Settings on windows and linux
+    save_map_image: item(app, SAVE_MAP_IMAGE, "Save &Map Image…", Some("CmdOrCtrl+Shift+S"))?,
     show_summary: check_item(app, SHOW_SUMMARY, "Show &Summary")?,
     grey_line: check_item(app, GREY_LINE, "&Grey Line")?,
     grid_overlay: check_item(app, GRID_OVERLAY, "G&rid Overlay")?,
@@ -222,7 +236,15 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
       open_link(app, ISSUES_URL);
     } else if id == IMPORT_ADIF {
       import_adif(app);
-    } else if [RESET_SESSION, DELETE_QSOS].contains(&id) {
+    } else if [
+      RESET_SESSION,
+      DELETE_QSOS,
+      SHARE_MAP_IMAGE,
+      COPY_MAP_IMAGE,
+      SAVE_MAP_IMAGE,
+    ]
+    .contains(&id)
+    {
       if let Err(error) = app.emit(ACTION_EVENT, id) {
         log::error!("could not send menu event: {error}");
       }
@@ -381,6 +403,10 @@ fn mac_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry>> {
     &[
       &items.import_adif,
       &PredefinedMenuItem::separator(app)?,
+      &items.share_map_image,
+      &items.copy_map_image,
+      &items.save_map_image,
+      &PredefinedMenuItem::separator(app)?,
       &PredefinedMenuItem::close_window(app, None)?,
     ],
   )?;
@@ -451,18 +477,22 @@ fn window_menu_bar(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry
     ("&Quit", Some("Ctrl+Q"))
   };
 
-  let file = Submenu::with_items(
-    app,
-    "&File",
-    true,
-    &[
-      &items.import_adif,
-      &PredefinedMenuItem::separator(app)?,
-      &items.settings,
-      &PredefinedMenuItem::separator(app)?,
-      &item(app, QUIT, quit_text, quit_keys)?,
-    ],
-  )?;
+  let file_separator = PredefinedMenuItem::separator(app)?;
+  let quit = item(app, QUIT, quit_text, quit_keys)?;
+  let mut file_items: Vec<&dyn IsMenuItem<Wry>> = vec![&items.import_adif, &file_separator];
+  // linux has no share sheet
+  if cfg!(windows) {
+    file_items.push(&items.share_map_image);
+  }
+  file_items.extend([
+    &items.copy_map_image as &dyn IsMenuItem<Wry>,
+    &items.save_map_image,
+    &file_separator,
+    &items.settings,
+    &file_separator,
+    &quit,
+  ]);
+  let file = Submenu::with_items(app, "&File", true, &file_items)?;
 
   let toggles = view_toggles(app, items)?;
   let separator = PredefinedMenuItem::separator(app)?;
@@ -510,6 +540,9 @@ pub fn set_menu_state(items: State<MenuItems>, state: MenuState) -> tauri::Resul
   items.import_adif.set_enabled(state.import_adif)?;
   items.reset_session.set_enabled(state.reset_session)?;
   items.delete_qsos.set_enabled(state.delete_qsos)?;
+  items.share_map_image.set_enabled(state.share_map_image)?;
+  items.copy_map_image.set_enabled(state.copy_map_image)?;
+  items.save_map_image.set_enabled(state.save_map_image)?;
 
   for id in TOGGLES {
     if let (Some(item), Some(toggle)) = (items.check_item(id), state.toggle(id)) {

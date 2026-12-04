@@ -51,11 +51,14 @@ import {
 //      showSettings, //true to have an Open Settings button
 //      showReload,   //true to have a Reload button
 //      persistent,   //true to have no close button
+//      keepOpen,     //true for info that stays until closed
+//      actions,      //[{ label, onClick }] buttons. A running one shows as
+//                    //busy while the promise onClick returns is pending
 //  }); //returns the id
 //
 //  dismiss(id); //for when it no longer applies
 //
-//Info closes itself. Warnings and errors stay until closed. One that the user
+//Info closes itself, unless keepOpen. Warnings and errors stay until closed. One that the user
 //closes isn't shown again with the same id until the app restarts
 const NotificationContext = createContext(null);
 

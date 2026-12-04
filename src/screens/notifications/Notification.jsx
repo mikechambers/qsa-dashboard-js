@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import {
     Button,
@@ -58,6 +58,9 @@ export const Notification = ({
     showSettings,
     showReload,
     persistent, //no close button
+    keepOpen, //info that stays until closed
+    actions = [], //[{ label, onClick(event) }] buttons. onClick can return a
+    //promise
     closing,
     onClose, //closed by the user
     onExpire, //closed itself
@@ -73,11 +76,22 @@ export const Notification = ({
     });
 
     useEffect(() => {
-        if (type !== NotificationType.INFO) return;
+        if (type !== NotificationType.INFO || keepOpen) return;
 
         const timer = setTimeout(() => expireRef.current(), INFO_MS);
         return () => clearTimeout(timer);
-    }, [type]);
+    }, [type, keepOpen]);
+
+    //the action that is running, if one returned a promise
+    const [running, setRunning] = useState();
+    const runAction = async (action, event) => {
+        setRunning(action.label);
+        try {
+            await action.onClick(event);
+        } finally {
+            setRunning(undefined);
+        }
+    };
 
     return (
         <Paper
@@ -104,7 +118,7 @@ export const Notification = ({
                         {message}
                     </Text>
                 </div>
-                {(showSettings || showReload) && (
+                {(showSettings || showReload || actions.length > 0) && (
                     <Group gap="sm" wrap="nowrap" flex="none" ml="auto">
                         {showSettings && (
                             <Button
@@ -119,6 +133,18 @@ export const Notification = ({
                                 Open settings
                             </Button>
                         )}
+                        {actions.map((action) => (
+                            <Button
+                                key={action.label}
+                                variant="default"
+                                size="xs"
+                                loading={running === action.label}
+                                disabled={running && running !== action.label}
+                                onClick={(event) => runAction(action, event)}
+                            >
+                                {action.label}
+                            </Button>
+                        ))}
                         {showReload && (
                             <Button
                                 color={color}

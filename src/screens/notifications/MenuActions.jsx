@@ -28,11 +28,13 @@ import { DesktopEvent } from "@/enums/DesktopEvent";
 import { DisplayMode } from "@/enums/DisplayMode";
 import { MenuAction } from "@/enums/MenuAction";
 import { useDeleteData } from "@/hooks/useDeleteData";
+import { useMapShare } from "@/hooks/useMapShare";
 import { listenToDesktopEvent } from "@/utils/platform";
 import { MENU_ACTIONS } from "@/utils/menu";
 
 //does what the desktop menu's action items ask, like resetting the session or
 //turning the grey line on. Shows nothing itself. Must be inside ModalsProvider
+//and NotificationProvider
 export const MenuActions = () => {
     const { confirmResetSession, confirmDeleteQsos } = useDeleteData();
     const {
@@ -43,6 +45,7 @@ export const MenuActions = () => {
         setDisplayMode,
     } = useSettings();
     const { appState, setShowPods } = useAppState();
+    const { shareMap, copyMap, saveMap } = useMapShare();
 
     //what each action does, kept in a ref so we only listen once and still
     //flip the current values
@@ -51,6 +54,10 @@ export const MenuActions = () => {
         actionsRef.current = {
             [MenuAction.RESET_SESSION]: confirmResetSession,
             [MenuAction.DELETE_QSOS]: confirmDeleteQsos,
+            //no position, so the mac share sheet opens in the middle
+            [MenuAction.SHARE_MAP_IMAGE]: () => shareMap(),
+            [MenuAction.COPY_MAP_IMAGE]: () => copyMap(),
+            [MenuAction.SAVE_MAP_IMAGE]: () => saveMap(),
             [MenuAction.TOGGLE_SUMMARY]: () => setShowPods(!appState.showPods),
             [MenuAction.TOGGLE_GREY_LINE]: () =>
                 setShowGreyline(!settings.showGreyline),

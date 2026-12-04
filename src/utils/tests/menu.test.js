@@ -80,6 +80,15 @@ describe("getMenuState", () => {
         expect(state({ qsoCount: 3 }).deleteQsos).toBe(true);
     });
 
+    it("disables the map image items when there is no map", () => {
+        expect(state().shareMapImage).toBe(false);
+        expect(state({ canCapture: true }).shareMapImage).toBe(true);
+        expect(state().copyMapImage).toBe(false);
+        expect(state().saveMapImage).toBe(false);
+        expect(state({ canCapture: true }).copyMapImage).toBe(true);
+        expect(state({ canCapture: true }).saveMapImage).toBe(true);
+    });
+
     it("checks the on / off items from the settings", () => {
         const s = state();
         expect(s.showSummary).toEqual({ checked: true, enabled: true });
@@ -99,6 +108,9 @@ describe("MENU_ACTIONS", () => {
     it("maps the Rust item ids to actions", () => {
         expect(MENU_ACTIONS.reset_session).toBe(MenuAction.RESET_SESSION);
         expect(MENU_ACTIONS.delete_qsos).toBe(MenuAction.DELETE_QSOS);
+        expect(MENU_ACTIONS.share_map_image).toBe(MenuAction.SHARE_MAP_IMAGE);
+        expect(MENU_ACTIONS.copy_map_image).toBe(MenuAction.COPY_MAP_IMAGE);
+        expect(MENU_ACTIONS.save_map_image).toBe(MenuAction.SAVE_MAP_IMAGE);
         expect(MENU_ACTIONS.grey_line).toBe(MenuAction.TOGGLE_GREY_LINE);
         expect(MENU_ACTIONS.dark_mode).toBe(MenuAction.TOGGLE_DARK_MODE);
         expect(MENU_ACTIONS.dashboard).toBeUndefined();

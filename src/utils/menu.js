@@ -37,6 +37,9 @@ export const MENU_PATHS = {
 export const MENU_ACTIONS = {
     reset_session: MenuAction.RESET_SESSION,
     delete_qsos: MenuAction.DELETE_QSOS,
+    share_map_image: MenuAction.SHARE_MAP_IMAGE,
+    copy_map_image: MenuAction.COPY_MAP_IMAGE,
+    save_map_image: MenuAction.SAVE_MAP_IMAGE,
     show_summary: MenuAction.TOGGLE_SUMMARY,
     grey_line: MenuAction.TOGGLE_GREY_LINE,
     grid_overlay: MenuAction.TOGGLE_GRID_OVERLAY,
@@ -50,11 +53,13 @@ export const MENU_ACTIONS = {
 //
 //The current screen is disabled, and as in the nav bar, so is the dashboard on
 //the settings screen until there is a callsign. Import and Reset Session need
-//a callsign, and Delete QSO History needs QSOs
+//a callsign, Delete QSO History needs QSOs, and the map image items need the
+//map (canCapture)
 export const getMenuState = ({
     pathname,
     callsign,
     qsoCount,
+    canCapture,
     settings,
     showSummary,
 }) => {
@@ -71,6 +76,9 @@ export const getMenuState = ({
         importAdif: Boolean(callsign),
         resetSession: Boolean(callsign),
         deleteQsos: qsoCount > 0,
+        shareMapImage: Boolean(canCapture),
+        copyMapImage: Boolean(canCapture),
+        saveMapImage: Boolean(canCapture),
         showSummary: toggle(showSummary),
         greyLine: toggle(settings.showGreyline),
         gridOverlay: toggle(settings.showGridOverlay),

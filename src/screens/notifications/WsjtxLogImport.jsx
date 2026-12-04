@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useQsos } from "@/contexts/QsoContext";
 import { useNotifications } from "@/contexts/NotificationContext";
@@ -31,6 +31,10 @@ import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
 import { listenToWsjtx } from "@/utils/wsjtx";
 import { getGridSquare } from "@/utils/radio";
+import { qsoKey } from "@/utils/selection";
+import { QSO_NOTIFICATION_LIMIT } from "@/consts/config";
+import { useMapShare } from "@/hooks/useMapShare";
+import { getAnchor } from "@/utils/shareImage";
 
 //"K1ABC · FN42 · 20m FT8", from what is known
 const describeQso = (qso) =>
@@ -43,17 +47,29 @@ const describeQso = (qso) =>
         .join(" · ");
 
 //adds each contact logged in WSJT-X to the QSOs, marked as from this session,
-//and says so. Desktop only, while WSJT-X and Log contacts are turned on. Shows
-//nothing itself
+//and says so. A contact that was added gets a notification that stays open,
+//with buttons to share a picture of it on the map. Only the newest
+//QSO_NOTIFICATION_LIMIT stay. Desktop only, while WSJT-X and Log contacts are
+//turned on. Shows nothing itself
 export const WsjtxLogImport = () => {
     const { settings } = useSettings();
     const { importAdifText } = useQsos();
-    const { notify } = useNotifications();
+    const { notify, dismiss } = useNotifications();
+    const { canShare, shareMap, copyMap, saveMap } = useMapShare();
     const on =
         PLATFORM === Platform.DESKTOP &&
         settings.wsjtxEnabled &&
         settings.wsjtxLogQsos;
     const knownModesOnly = settings.importKnownModesOnly;
+
+    //the ids of the open notifications for added contacts, oldest first
+    const openIds = useRef([]);
+
+    //the share buttons, kept in a ref so a change doesn't restart listening
+    const shareRef = useRef();
+    useEffect(() => {
+        shareRef.current = { canShare, shareMap, copyMap, saveMap };
+    });
 
     useEffect(() => {
         if (!on) return;
@@ -90,14 +106,50 @@ export const WsjtxLogImport = () => {
                 note = `Not added: ${mode} isn't a known mode (see Settings, Log).`;
             } else note = "Not added: it has no callsign or date.";
 
-            notify({
+            const text = [qso && describeQso(qso), note]
+                .filter(Boolean)
+                .join(". ");
+
+            if (!result.added) {
+                notify({ title, message: text });
+                return;
+            }
+
+            //a picture of the contact, selected on the map with the path to it
+            const options = {
+                key: qsoKey(qso.id),
+                coordinates: qso.senderLocation?.coordinates,
+            };
+            const share = shareRef.current;
+            const actions = share.canShare
+                ? [
+                      {
+                          label: "Share",
+                          onClick: (event) =>
+                              share.shareMap({
+                                  ...options,
+                                  anchor: getAnchor(event),
+                              }),
+                      },
+                  ]
+                : [
+                      { label: "Copy", onClick: () => share.copyMap(options) },
+                      { label: "Save", onClick: () => share.saveMap(options) },
+                  ];
+
+            const id = notify({
                 title,
-                message: [qso && describeQso(qso), note]
-                    .filter(Boolean)
-                    .join(". "),
+                message: text,
+                keepOpen: true,
+                actions,
             });
+
+            openIds.current = [...openIds.current, id];
+            while (openIds.current.length > QSO_NOTIFICATION_LIMIT) {
+                dismiss(openIds.current.shift());
+            }
         });
-    }, [on, knownModesOnly, importAdifText, notify]);
+    }, [on, knownModesOnly, importAdifText, notify, dismiss]);
 
     return null;
 };

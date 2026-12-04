@@ -47,6 +47,7 @@ import { WsjtxProvider } from "./contexts/WsjtxContext";
 import { RxSpotStatusProvider } from "./contexts/RxSpotStatusContext";
 import { useDesktopMenu } from "./hooks/useDesktopMenu";
 import { NotificationProvider } from "./contexts/NotificationContext";
+import { MapCaptureProvider } from "./contexts/MapCaptureContext";
 import { GridMismatchNotice } from "./screens/notifications/GridMismatchNotice";
 import { SecondWsjtxNotice } from "./screens/notifications/SecondWsjtxNotice";
 import { AdifMenuImport } from "./screens/notifications/AdifMenuImport";
@@ -62,7 +63,11 @@ export default function App() {
                     <QsoProvider>
                         <WsjtxProvider>
                             <RxSpotStatusProvider>
-                                <ThemedApp />
+                                {/* outside ThemedApp, so the desktop menu
+                                    knows when there is a map */}
+                                <MapCaptureProvider>
+                                    <ThemedApp />
+                                </MapCaptureProvider>
                             </RxSpotStatusProvider>
                         </WsjtxProvider>
                     </QsoProvider>
