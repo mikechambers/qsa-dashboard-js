@@ -42,7 +42,7 @@ import { useSettings } from "@/contexts/SettingsContext";
 
 import { isValidCallsign, isValidMaidenheadGrid } from "@/utils/radio";
 
-import { useNavigate, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import NavBar from "@/screens/nav/NavBar";
 import { WsjtxSettings } from "./WsjtxSettings";
 import { Platform } from "@/enums/Platform";
@@ -56,7 +56,6 @@ import { GRID_TYPE_INFO, GridType } from "@/enums/GridType";
 import { Mode } from "@/enums/Mode";
 import { ElevationValue } from "@/lib/twilight";
 
-import { DASHBOARD_PATH } from "@/consts/config";
 
 //the sections in the side list. The open one is in the url (?section=), so a
 //plain link to settings, like the one in a notification, opens the first
@@ -116,7 +115,6 @@ const SwatchLabel = ({ text, color }) => (
 );
 
 export default function ConfigScreen() {
-    const navigate = useNavigate();
 
     const [searchParams, setSearchParams] = useSearchParams();
     const requested = searchParams.get("section");
@@ -174,8 +172,6 @@ export default function ConfigScreen() {
 
         setCallsign(c);
         setGrid(g);
-
-        //navigate(DASHBOARD_PATH);
     };
 
     const hasCallsign =

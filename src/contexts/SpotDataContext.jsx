@@ -46,7 +46,6 @@ import {
 import { ALL_CASES } from "@/consts";
 import { useSettings } from "./SettingsContext";
 import { MOCK_RX_SPOTS, MOCK_TX_SPOTS } from "@/demo";
-import { Mode } from "@/enums/Mode";
 import { gridStore } from "@/utils/gridStore";
 import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
@@ -210,10 +209,6 @@ export function SpotDataProvider({ children }) {
             try {
                 const json = message.toString();
                 spot = Spot.fromData(JSON.parse(json));
-
-                if (spot.mode === Mode.UNKNOWN) {
-                    console.log("UNKNOWN MODE", json);
-                }
             } catch (e) {
                 console.error("Error parsing Spot JSON. Skipping.", e);
                 return;
@@ -300,11 +295,7 @@ export function SpotDataProvider({ children }) {
         let topic = `pskr/filter/v2/+/+/${c}/+/+/+/+/+`;
         const subscribe = () => {
             client.subscribe(topic, (err) => {
-                if (!err) {
-                    console.log("subscribed");
-                } else {
-                    console.log(err);
-                }
+                if (err) console.error("MQTT subscribe error:", err);
             });
         };
 
@@ -336,7 +327,7 @@ export function SpotDataProvider({ children }) {
         const topic = `pskr/filter/v2/+/+/+/${c}/+/+/+/+`;
         const subscribe = () => {
             client.subscribe(topic, (err) => {
-                if (err) console.log(err);
+                if (err) console.error("MQTT subscribe error:", err);
             });
         };
 

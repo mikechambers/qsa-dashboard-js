@@ -61,10 +61,6 @@ export function useGridOverlay(map, ready, show) {
         const draw = () => {
             const zoom = map.getZoom();
             const length = getGridLength(zoom);
-            //TODO: tmp, for tuning the grid zoom levels. Remove
-            console.log(
-                `grid zoom: ${zoom.toFixed(2)}, length: ${length}, labels: ${zoom >= GRID_LABEL_ZOOM[length]}`,
-            );
             const b = map.getBounds();
             //half a screen extra on each side, so panning doesn't show an
             //empty edge before the redraw

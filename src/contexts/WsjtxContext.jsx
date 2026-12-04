@@ -46,7 +46,6 @@ import {
     WSJTX_TIMEOUT_MS,
 } from "@/consts/config";
 import { mergeRx } from "@/utils/rxSpotStatus";
-import { IS_DEV } from "@/consts";
 import { WsjtxMessageType } from "@/enums/WsjtxMessageType";
 import { ListenErrorKind } from "@/enums/ListenErrorKind";
 
@@ -106,12 +105,6 @@ export function WsjtxProvider({ children }) {
         if (!desktop || !wsjtxEnabled) return;
 
         const stopListening = listenToWsjtxSpots((message, spot) => {
-            //not in release builds, as a busy band is a steady stream
-            if (IS_DEV) {
-                if (spot) console.log("spot", spot.text, spot);
-                else console.log("wsjtx", message);
-            }
-
             if (message.type === WsjtxMessageType.CLOSE) {
                 setConnected(false);
                 setStatus(null);

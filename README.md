@@ -6,7 +6,7 @@ It provides insight into how your signal is propagating, as well as antenna perf
 
 You can install it locally (web or desktop) as well as use it at [https://w6msh.mikechambers.com/](https://w6msh.mikechambers.com/).
 
-Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.info/), as well as directly from [WJST-X](https://wsjtx.github.io/wsjtx/index.html) on desktop.
+Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.info/), as well as directly from [WSJT-X](https://wsjtx.github.io/wsjtx/index.html) on desktop.
 
 [![Expanded screenshot](images/screenshot-expanded.png)](images/screenshot-expanded.png?raw=true)
 
@@ -28,7 +28,6 @@ Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.in
 - Maidenhead grid squares, CQ zones or ITU zones on the map, with the ones you have worked filled in
 - Filter data
 - Light / dark modes
-- Charts and data analysis
 
 **_ Desktop _**
 All of the above and:
@@ -105,7 +104,7 @@ $ npm run preview
 
 Download the installer for your system from the [releases page](https://github.com/mikechambers/qsa-dashboard-js/releases).
 
-Maps are included with the app, but you still need an online connection to receive spots from the MQTT feed from PSKReport.
+Maps are included with the app, but you still need an online connection to receive spots from the MQTT feed from PSKReporter.
 
 To use the WSJT-X features, open **Settings**, select **WSJT-X** and turn on **Connect to WSJT-X**. The port must match the UDP server port in WSJT-X. Both direct connection and multicast are supported.
 
@@ -188,7 +187,7 @@ You can hover over a spot in the table or on the map to select it, and its detai
 
 ### Reset the session
 
-A session starts when the app opens, and the **Session** timer shows how long it has been running. To start a new one, click the timer, or choose **Reset Session…** (from the table's **…** menu, or the **Spots** menu on desktop). This deletes all TX and RX spots and restarts the timer, so the summaries and charts start fresh. Your QSOs are kept.
+A session starts when the app opens, and the **Session** timer shows how long it has been running. To start a new one, click the timer, or choose **Reset Session…** (from the table's **…** menu, or the **Spots** menu on desktop). This deletes all TX and RX spots and restarts the timer, so the summaries start fresh. Your QSOs are kept.
 
 The table has a tab for each type: All, TX, RX, CQ and QSO. CQ needs the desktop app with WSJT-X.
 
@@ -288,7 +287,7 @@ This is on by default. Turn off **Log contacts** under **Settings** > **WSJT-X**
 
 ### Filters
 
-Use the filter bar to narrow what is shown across summaries, the map and table. Filters apply right away, to everything on the dashboard: the table, map, summary and charts.
+Use the filter bar to narrow what is shown across summaries, the map and table. Filters apply right away, to everything on the dashboard: the table, map and summary.
 
 |       **FILTER** | **DESCRIPTION**                                                                                         |
 | ---------------: | ------------------------------------------------------------------------------------------------------- |
@@ -301,24 +300,6 @@ Use the filter bar to narrow what is shown across summaries, the map and table. 
 | **Min Distance** | Hide stations closer than this.                                                                         |
 
 **Clear filters** clears all of the filters. Apart from Type, filters are not saved, so they also reset when you reload or restart the app.
-
-## Charts
-
-There are currently two charts in web view:
-
-### Max / Median Distance
-
-This creates a floating bar chart displaying the max and median distance for each of the previous 30 minutes.
-
-It is color coded based on the average signal strength (SNR).
-
-### Spots (TX) / Minute
-
-This displays the TX spots per minute, for each of the previous 30 minutes, color coding the line based on the average signal strength.
-
-Note, due to the way that PSKReporter and apps handle duplicate / repeat spots, the initial minute will often be much higher than subsequent minutes, which omit repeated spots.
-
-PSKReporter will resend duplicates, resetting every 5 minutes.
 
 ## Settings
 
@@ -383,30 +364,58 @@ Settings and imported QSOs are saved on your computer, in the browser's local st
 
 ## Notes
 
-- The first minute in the charts is often much higher than the minutes after it (see the note under Spots (TX) / Minute)
 - Distance rings (especially large ones) can look distorted on the map due to how the map is projected
 - The desktop app supports only one WSJT-X instance at a time. It uses the first one it hears and ignores any other, with a notice. To switch, close the one in use.
 - Lines to stations across the antimeridian (for example, California to Japan) show a small gap at the 180° line
 
 ## Development
 
-There are a couple of tests included (mostly for callsign and grid validation), which you can run with:
+The tests use [Vitest](https://vitest.dev). Run them with:
 
 ```
 $ npm test
 ```
 
-### Version number
+### Release
 
 The version is set in one place, `version` in `package.json`. The desktop app reads it from there (`tauri.conf.json` points to `package.json`), so don't set it anywhere else. The `version` in `src-tauri/Cargo.toml` is a placeholder that Cargo requires, and isn't used.
 
-To release a new version, update it with:
+To make a release:
+
+1. Commit or stash any changes.
+
+2. Check the dependencies for security issues:
+
+```
+$ npm audit
+```
+
+3. If it finds any, fix the ones that can be fixed without breaking changes:
+
+```
+$ npm audit fix
+```
+
+This updates `package-lock.json` (and `package.json` if needed). Run the tests and the build to make sure nothing broke, then commit the changes.
+
+```
+$ npm test -- --run
+$ npm run build
+```
+
+4. Set the new version:
 
 ```
 $ npm version 0.86.0
 ```
 
-This updates `package.json` and `package-lock.json`, then makes a commit and a `v0.86.0` git tag. Commit any other changes first, as it stops if there are uncommitted changes.
+This updates `package.json` and `package-lock.json`, then makes a commit and a `v0.86.0` git tag. It stops if there are uncommitted changes.
+
+5. Push the commit and the tag:
+
+```
+$ git push --follow-tags
+```
 
 The About page shows the version along with the git build it came from (from `git describe`), for example `0.86.0 (v0.86.0-3-gabc1234)`. The build is the latest tag, the number of commits since it and the commit, with `-dirty` added if there were uncommitted changes.
 
