@@ -122,9 +122,10 @@ export const SpotCard = ({
         </ActionIcon>
     );
 
-    //a pinned station card needs the room for the pin button. A spot keeps its
-    //badges, as the mode isn't shown anywhere else
-    const showBadges = !onUnpin || type === SpotType.TX;
+    //a pinned station card needs the room for the pin button. A TX spot or QSO
+    //keeps its badges, as its band and mode aren't shown anywhere else
+    const showBadges =
+        !onUnpin || type === SpotType.TX || type === SpotType.QSO;
 
     //collapsed: the essentials on one line
     if (!open) {

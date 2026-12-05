@@ -59,7 +59,7 @@ export const SPOT_TYPE_INFO = Object.freeze({
         name: "QSO",
         plural: "QSOs",
         description: "QSOs: contacts in your log",
-        phrase: "In your log",
+        // phrase: "In your log",
     },
 });
 
