@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { ActionIcon, Stack, Tooltip } from "@mantine/core";
+import { ActionIcon, EmptyState, Stack, Tooltip } from "@mantine/core";
 import {
     IconBell,
     IconBellOff,
@@ -144,6 +144,8 @@ export const MapControls = () => {
                     <Icon size={18} />
                 </MapToggle>
             ))}
+
+            <div />
 
             {markers.map(({ label, icon: Icon, on, onChange }, i) => (
                 <MapToggle
