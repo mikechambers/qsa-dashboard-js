@@ -367,6 +367,7 @@ Settings and imported QSOs are saved on your computer, in the browser's local st
 - Distance rings (especially large ones) can look distorted on the map due to how the map is projected
 - The desktop app supports only one WSJT-X instance at a time. It uses the first one it hears and ignores any other, with a notice. To switch, close the one in use.
 - Lines to stations across the antimeridian (for example, California to Japan) show a small gap at the 180° line
+- Sharing the map image on the web needs a browser that can share files, such as Safari, Chrome or Edge. Firefox on desktop doesn't support this yet, so it offers only Copy and Download
 
 ## Development
 
