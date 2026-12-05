@@ -22,6 +22,7 @@
  */
 
 import { describe, expect, it } from "vitest";
+import { APP_URL } from "@/consts/config";
 import { SpotType } from "@/enums/SpotType";
 import { TimeMode } from "@/enums/TimeMode";
 import { UnitType } from "@/enums/UnitType";
@@ -192,13 +193,10 @@ describe("getShareCaption for the whole map", () => {
 });
 
 describe("getShareText", () => {
-    it("joins the caption into one line", () => {
-        expect(
-            getShareText({
-                title: "W6MSH worked 3D2USU",
-                details: ["Fiji", "20m FT8"],
-            }),
-        ).toBe("W6MSH worked 3D2USU · Fiji · 20m FT8");
+    it("says who shared it, with the app link", () => {
+        expect(getShareText("W6MSH")).toBe(
+            `Shared by W6MSH from QSA Dashboard (${APP_URL})`,
+        );
     });
 });
 

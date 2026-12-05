@@ -21,11 +21,11 @@
  * SOFTWARE.
  */
 
-import { Group, Text } from "@mantine/core";
+import { Group, Stack, Text } from "@mantine/core";
 import { APP_URL } from "@/consts/config";
 
-//the app's credit, at the right
-const CREDIT = `QSA Dashboard · ${new URL(APP_URL).host}`;
+//the app's site, under its name at the right
+const HOST = new URL(APP_URL).host;
 
 //the slim caption along the bottom of a shared map picture (see
 //shareCaption), beside the detail card. It is never seen on screen:
@@ -75,16 +75,15 @@ export const ShareBanner = ({ banner, attribution }) => {
                         {banner.text}
                     </Text>
                 )}
-                <Group gap="md" ml="auto" wrap="nowrap">
-                    <Text size="xs" fw={600} c="dimmed">
-                        {CREDIT}
+                {/* the app's name, with its site and the map credit under it */}
+                <Stack gap={2} ml="auto" align="flex-end">
+                    <Text size="sm" fw={700}>
+                        QSA Dashboard
                     </Text>
-                    {attribution && (
-                        <Text fz={10} c="dimmed">
-                            {attribution}
-                        </Text>
-                    )}
-                </Group>
+                    <Text fz={10} c="dimmed">
+                        {[HOST, attribution].filter(Boolean).join(" · ")}
+                    </Text>
+                </Stack>
             </Group>
         </div>
     );

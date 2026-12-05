@@ -225,11 +225,13 @@ export const SpotCard = ({
                         {time}
                     </Text>
                 </Group>
+                {/* 
                 {note && (
                     <Text size="xs" c="dimmed">
                         {note}
                     </Text>
                 )}
+                    */}
             </Stack>
 
             {action}

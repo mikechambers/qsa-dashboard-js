@@ -81,7 +81,7 @@ export function useMapShare() {
             const share = () =>
                 shareImage(picture.blob, {
                     fileName: getImageFileName(activeCallsign),
-                    text: getShareText(picture.caption),
+                    text: getShareText(activeCallsign),
                     title: picture.caption.title,
                     anchor,
                 });

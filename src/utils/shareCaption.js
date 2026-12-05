@@ -23,8 +23,9 @@
 
 //the caption along the bottom of a shared map picture: what the picture
 //shows, beside the detail card. It is shown as a slim banner (see
-//ShareBanner), and also given as one line of text, sent with a shared picture
+//ShareBanner)
 
+import { APP_URL } from "@/consts/config";
 import { SpotType } from "@/enums/SpotType";
 import { TimeMode } from "@/enums/TimeMode";
 import { getShortTimeZoneName } from "@/utils/date";
@@ -218,6 +219,6 @@ export function getShareCaption({
     };
 }
 
-//the caption as one line of text, sent with a shared picture
-export const getShareText = ({ title, details }) =>
-    [title, ...details].join(" · ");
+//the line of text sent with a shared picture
+export const getShareText = (myCall) =>
+    `Shared by ${myCall} from QSA Dashboard (${APP_URL})`;
