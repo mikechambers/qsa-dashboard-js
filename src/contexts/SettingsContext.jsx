@@ -30,6 +30,7 @@ import { ElevationValue } from "@/lib/twilight";
 
 import {
     CALLSIGN_DEFAULT,
+    CQ_ALERT_ENABLED_DEFAULT,
     DEMO_MODE_ENABLED_DEFAULT,
     DISPLAY_MAX_DISTANCE_DEFAULT,
     DISPLAY_MODE_DEFAULT,
@@ -178,6 +179,12 @@ export function SettingsProvider({ children }) {
         OFFLINE_MAP_ENABLED_DEFAULT,
     );
 
+    //desktop only: a sound for a CQ from a new grid (see CqAlertLayer)
+    const [cqAlert, setCqAlert] = usePersisted(
+        "cqAlert",
+        CQ_ALERT_ENABLED_DEFAULT,
+    );
+
     //skip QSOs in modes the app doesn't know when importing a log
     const [importKnownModesOnly, setImportKnownModesOnly] = usePersisted(
         "importKnownModesOnly",
@@ -206,6 +213,7 @@ export function SettingsProvider({ children }) {
             elevationValues,
             importKnownModesOnly,
             offlineMap,
+            cqAlert,
         }),
         [
             timeMode,
@@ -228,6 +236,7 @@ export function SettingsProvider({ children }) {
             elevationValues,
             importKnownModesOnly,
             offlineMap,
+            cqAlert,
         ],
     );
 
@@ -254,6 +263,7 @@ export function SettingsProvider({ children }) {
             setDemoMode,
             setImportKnownModesOnly,
             setOfflineMap,
+            setCqAlert,
         }),
         [
             settings,
@@ -277,6 +287,7 @@ export function SettingsProvider({ children }) {
             setDemoMode,
             setImportKnownModesOnly,
             setOfflineMap,
+            setCqAlert,
         ],
     );
 

@@ -35,16 +35,18 @@ const SHOW_SUMMARY: &str = "show_summary";
 const GREY_LINE: &str = "grey_line";
 const GRID_OVERLAY: &str = "grid_overlay";
 const DISTANCE_RINGS: &str = "distance_rings";
+const CQ_ALERT: &str = "cq_alert";
 const DARK_MODE: &str = "dark_mode";
 const SHOW_TX: &str = "show_tx";
 const SHOW_RX: &str = "show_rx";
 const SHOW_CQ: &str = "show_cq";
 const SHOW_QSOS: &str = "show_qsos";
-const TOGGLES: [&str; 9] = [
+const TOGGLES: [&str; 10] = [
   SHOW_SUMMARY,
   GREY_LINE,
   GRID_OVERLAY,
   DISTANCE_RINGS,
+  CQ_ALERT,
   DARK_MODE,
   SHOW_TX,
   SHOW_RX,
@@ -94,6 +96,7 @@ pub struct MenuState {
   grey_line: Toggle,
   grid_overlay: Toggle,
   distance_rings: Toggle,
+  cq_alert: Toggle,
   dark_mode: Toggle,
   show_tx: Toggle,
   show_rx: Toggle,
@@ -108,6 +111,7 @@ impl MenuState {
       GREY_LINE => Some(self.grey_line),
       GRID_OVERLAY => Some(self.grid_overlay),
       DISTANCE_RINGS => Some(self.distance_rings),
+      CQ_ALERT => Some(self.cq_alert),
       DARK_MODE => Some(self.dark_mode),
       SHOW_TX => Some(self.show_tx),
       SHOW_RX => Some(self.show_rx),
@@ -134,6 +138,7 @@ pub struct MenuItems {
   grey_line: CheckMenuItem<Wry>,
   grid_overlay: CheckMenuItem<Wry>,
   distance_rings: CheckMenuItem<Wry>,
+  cq_alert: CheckMenuItem<Wry>,
   dark_mode: CheckMenuItem<Wry>,
   show_tx: CheckMenuItem<Wry>,
   show_rx: CheckMenuItem<Wry>,
@@ -152,6 +157,7 @@ impl MenuItems {
       GREY_LINE => Some(&self.grey_line),
       GRID_OVERLAY => Some(&self.grid_overlay),
       DISTANCE_RINGS => Some(&self.distance_rings),
+      CQ_ALERT => Some(&self.cq_alert),
       DARK_MODE => Some(&self.dark_mode),
       SHOW_TX => Some(&self.show_tx),
       SHOW_RX => Some(&self.show_rx),
@@ -219,6 +225,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     grey_line: check_item(app, GREY_LINE, "&Grey Line")?,
     grid_overlay: check_item(app, GRID_OVERLAY, "G&rid Overlay")?,
     distance_rings: check_item(app, DISTANCE_RINGS, "Distance R&ings")?,
+    cq_alert: check_item(app, CQ_ALERT, "New CQ &Alert")?,
     dark_mode: check_item(app, DARK_MODE, "Dar&k Mode")?,
     // named as in the type filter (SPOT_TYPE_INFO in src/enums/SpotType.js)
     show_tx: check_item(app, SHOW_TX, "Spots (&TX)")?,
@@ -413,6 +420,8 @@ fn map_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Submenu<Wry>> {
     &items.grey_line,
     &items.grid_overlay,
     &items.distance_rings,
+    &separator,
+    &items.cq_alert,
     &separator,
   ];
   if cfg!(any(target_os = "macos", windows)) {

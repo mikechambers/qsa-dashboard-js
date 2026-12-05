@@ -46,6 +46,7 @@ export const MENU_ACTIONS = {
     grey_line: MenuAction.TOGGLE_GREY_LINE,
     grid_overlay: MenuAction.TOGGLE_GRID_OVERLAY,
     distance_rings: MenuAction.TOGGLE_DISTANCE_RINGS,
+    cq_alert: MenuAction.TOGGLE_CQ_ALERT,
     dark_mode: MenuAction.TOGGLE_DARK_MODE,
     show_tx: MenuAction.TOGGLE_TX,
     show_rx: MenuAction.TOGGLE_RX,
@@ -68,7 +69,8 @@ export const MENU_SPOT_TYPES = {
 //The current screen is disabled, and as in the nav bar, so is the dashboard on
 //the settings screen until there is a callsign. Import and Reset Session need
 //a callsign, Delete QSO History needs QSOs, and the Map menu's items need the
-//map (canCapture). The marker items follow the map's buttons: shown is
+//map (canCapture). New CQ Alert needs CQs and a log (cqAlertAvailable, see
+//useCqAlertAvailable). The marker items follow the map's buttons: shown is
 //{ [SpotType]: boolean }, and a type not in types (CQ without WSJT-X) is
 //disabled
 export const getMenuState = ({
@@ -76,6 +78,7 @@ export const getMenuState = ({
     callsign,
     qsoCount,
     canCapture,
+    cqAlertAvailable = false,
     settings,
     showSummary,
     shown = {},
@@ -104,6 +107,7 @@ export const getMenuState = ({
         greyLine: toggle(settings.showGreyline),
         gridOverlay: toggle(settings.showGridOverlay),
         distanceRings: toggle(settings.showDistanceOverlay),
+        cqAlert: toggle(settings.cqAlert, cqAlertAvailable),
         darkMode: toggle(settings.displayMode === DisplayMode.DARK),
         showTx: marker(SpotType.TX),
         showRx: marker(SpotType.RX),

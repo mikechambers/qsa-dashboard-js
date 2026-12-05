@@ -55,6 +55,7 @@ import { SpotPopup } from "./SpotPopup";
 import { RxSpotLayer } from "./RxSpotLayer";
 import { RxRangeLayer } from "./RxRangeLayer";
 import { SelectionLayer } from "./SelectionLayer";
+import { CqAlertLayer } from "./CqAlertLayer";
 import { useMapPointer } from "./useMapPointer";
 import { fitPath } from "./mapView";
 import { getTxSpotCall } from "@/utils/selection";
@@ -338,6 +339,7 @@ export const SpotMap = ({ spots, location }) => {
             <RxSpotLayer map={map} ready={layersReady} location={location} />
             <RxRangeLayer map={map} ready={layersReady} location={location} />
             <SelectionLayer map={map} ready={layersReady} location={location} />
+            <CqAlertLayer map={map} ready={layersReady} />
 
             <SNRKey selectedSpot={selectedSpot} />
 

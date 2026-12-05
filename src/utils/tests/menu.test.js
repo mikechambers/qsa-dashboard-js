@@ -32,6 +32,7 @@ const SETTINGS = {
     showGridOverlay: false,
     showDistanceOverlay: true,
     displayMode: DisplayMode.LIGHT,
+    cqAlert: true,
 };
 
 const state = (overrides = {}) =>
@@ -108,6 +109,14 @@ describe("getMenuState", () => {
         expect(state({ canCapture: true }).saveMapImage).toBe(true);
     });
 
+    it("disables New CQ Alert without CQs and a log", () => {
+        expect(state().cqAlert).toEqual({ checked: true, enabled: false });
+        expect(state({ cqAlertAvailable: true }).cqAlert).toEqual({
+            checked: true,
+            enabled: true,
+        });
+    });
+
     it("checks the on / off items from the settings", () => {
         const s = state();
         expect(s.showSummary).toEqual({ checked: true, enabled: true });
@@ -137,6 +146,7 @@ describe("MENU_ACTIONS", () => {
         expect(MENU_ACTIONS.save_map_image).toBe(MenuAction.SAVE_MAP_IMAGE);
         expect(MENU_ACTIONS.grey_line).toBe(MenuAction.TOGGLE_GREY_LINE);
         expect(MENU_ACTIONS.dark_mode).toBe(MenuAction.TOGGLE_DARK_MODE);
+        expect(MENU_ACTIONS.cq_alert).toBe(MenuAction.TOGGLE_CQ_ALERT);
         expect(MENU_ACTIONS.dashboard).toBeUndefined();
     });
 });
