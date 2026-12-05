@@ -109,9 +109,6 @@ export const SHARE_IMAGE_SCALE = 2;
 export const SHARE_WAIT_TIMEOUT_MS = 3000;
 //the app's address, shown on shared map pictures (without the https://)
 export const APP_URL = "https://w6msh.mikechambers.com";
-//a shared picture of the whole map names its bands under the callsign when
-//there are at most this many, otherwise just the grid
-export const SHARE_MAX_BANDS = 2;
 //most "Logged" notifications (with their Share button) open at once. Older
 //ones close as new contacts are logged
 export const QSO_NOTIFICATION_LIMIT = 3;

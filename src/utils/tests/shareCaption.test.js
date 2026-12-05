@@ -203,80 +203,31 @@ describe("getShareText", () => {
 });
 
 describe("getShareCaption banner", () => {
-    it("lays out a QSO", () => {
-        const { banner } = getShareCaption({
-            ...base,
-            row: row(SpotType.QSO, {
-                youHearThem: { snr: -4 },
-                theyHearYou: { snr: 14 },
-            }),
-        });
-
-        expect(banner).toEqual({
-            type: SpotType.QSO,
-            tag: "QSO",
-            call: "3D2USU",
-            subtitle: "Fiji · RH82 · worked by W6MSH",
-            stats: [
-                { label: "Distance", value: "8,808", unit: "km" },
-                {
-                    label: "Band",
-                    band: "20M",
-                    mode: "FT8",
-                    frequency: "",
-                },
-                { label: "Sent", value: "-4", unit: "dB", snr: -4 },
-                { label: "Rcvd", value: "+14", unit: "dB", snr: 14 },
-            ],
-            date: "Dec 4, 2026",
-            time: "18:22 UTC",
-        });
-    });
-
-    it("adds the zones and frequency when they are known", () => {
-        const { banner } = getShareCaption({
-            ...base,
-            row: row(SpotType.QSO, {
-                dxcc: { shortName: "USA", ituZone: 8, cqZone: 5 },
-                location: { grid: "EN54" },
-                frequency: 7_075_000,
-            }),
-        });
-
-        expect(banner.subtitle).toBe(
-            "USA · EN54 · ITU 8 · CQ 5 · worked by W6MSH",
-        );
-        expect(banner.stats.find((s) => s.label === "Band").frequency).toBe(
-            "7.075",
-        );
-    });
-
-    it("names a spot's reports TX and RX", () => {
-        const { banner } = getShareCaption({
-            ...base,
-            row: row(SpotType.TX, {
-                theyHearYou: { snr: -3 },
-                youHearThem: { snr: -10 },
-            }),
-        });
-
-        expect(banner.subtitle).toBe("Fiji · RH82 · heard W6MSH");
-        expect(banner.stats.map((s) => s.label)).toEqual([
-            "Distance",
-            "Band",
-            "TX",
-            "RX",
+    it("marks the other station's callsign in the title", () => {
+        const qso = getShareCaption({ ...base, row: row(SpotType.QSO) });
+        expect(qso.banner.title).toEqual([
+            { text: "W6MSH worked " },
+            { text: "3D2USU", call: true },
         ]);
-    });
 
-    it("tags a CQ DX", () => {
-        const { banner } = getShareCaption({
+        const tx = getShareCaption({ ...base, row: row(SpotType.TX) });
+        expect(tx.banner.title).toEqual([
+            { text: "3D2USU", call: true },
+            { text: " heard W6MSH" },
+        ]);
+
+        const cq = getShareCaption({
             ...base,
             row: row(SpotType.CQ, { dx: true }),
         });
+        expect(cq.banner.title.map((p) => p.text).join("")).toBe(
+            "W6MSH heard 3D2USU calling CQ DX",
+        );
+    });
 
-        expect(banner.tag).toBe("CQ DX");
-        expect(banner.subtitle).toBe("Fiji · RH82 · heard by W6MSH");
+    it("adds only the date and time for a row", () => {
+        const { banner } = getShareCaption({ ...base, row: row(SpotType.QSO) });
+        expect(banner.text).toBe("Dec 4, 2026 · 18:22 UTC");
     });
 
     it("sums up the whole map", () => {
@@ -291,48 +242,18 @@ describe("getShareCaption banner", () => {
                 row(SpotType.TX, {
                     call: "K6ABC",
                     distance: 100,
-                    band: "40M",
                     date: new Date("2026-12-04T18:00:00Z"),
                 }),
             ],
         });
 
-        expect(banner).toEqual({
-            call: "W6MSH",
-            subtitle: "CM87 · 40m · 20m",
-            stats: [
-                { label: "TX spots", value: "2" },
-                {
-                    label: "Furthest TX",
-                    value: "12,598",
-                    unit: "km",
-                    call: "VK3DEF",
-                },
-            ],
-            date: "Dec 4, 2026",
-            time: "18:00–18:44 UTC",
-        });
-    });
-
-    it("names the bands only when there are few", () => {
-        const bands = ["40M", "10M", "20M"];
-        const { banner } = getShareCaption({
-            ...base,
-            rows: bands.map((band) => row(SpotType.TX, { band })),
-        });
-        expect(banner.subtitle).toBe("CM87");
-
-        const two = getShareCaption({
-            ...base,
-            rows: ["20M", "40M"].map((band) => row(SpotType.TX, { band })),
-        });
-        expect(two.banner.subtitle).toBe("CM87 · 40m · 20m");
+        expect(banner.title).toEqual([{ text: "W6MSH · CM87" }]);
+        expect(banner.text).toBe(
+            "2 TX spots · furthest TX 12,598 km VK3DEF · Dec 4, 2026 18:00–18:44 UTC",
+        );
     });
 
     it("says when there is nothing yet", () => {
-        const { banner } = getShareCaption({ ...base });
-
-        expect(banner.stats).toEqual([{ label: "Spots", value: "None yet" }]);
-        expect(banner.date).toBeUndefined();
+        expect(getShareCaption({ ...base }).banner.text).toBe("No spots yet");
     });
 });

@@ -207,8 +207,7 @@ const QsoCard = ({ qso, onUnpin, open, toggle }) => {
 };
 
 //detail card, always at the top right of the map. Shows the selected TX or
-//RX spot or QSO, and can be collapsed to a single line. Left out of shared
-//map pictures, as their caption shows the same
+//RX spot or QSO, and can be collapsed to a single line.
 export const SpotPopup = ({
     spot,
     selectedKey,
@@ -276,9 +275,5 @@ export const SpotPopup = ({
         );
     }
 
-    return (
-        <div className={classes.popup} data-share-hide>
-            {content}
-        </div>
-    );
+    return <div className={classes.popup}>{content}</div>;
 };
