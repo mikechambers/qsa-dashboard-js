@@ -21,7 +21,7 @@
  * SOFTWARE.
  */
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Map } from "maplibre-gl";
 import { MAP_LOAD_TIMEOUT_MS } from "@/consts/config";
 
@@ -33,13 +33,34 @@ import { MAP_LOAD_TIMEOUT_MS } from "@/consts/config";
 //it didn't load in time. tilesFailed is true once a base map tile couldn't
 //load, which leaves the map drawn without its background. retry makes a new
 //map
-export function useMapInstance(containerRef, { getStyle, center, zoom }) {
+//
+//styleKey names the style getStyle returns (such as the theme). When it
+//changes, the new style is loaded into the same map, keeping its view and
+//markers. Loading a style removes every layer, source and image added to the
+//map, so styleId says which style is loaded: a new number each time one
+//finishes loading, and 0 while one is on its way. Add your layers again for
+//each new styleId, and leave them alone while it's 0
+export function useMapInstance(
+    containerRef,
+    { getStyle, styleKey, center, zoom },
+) {
     const [map, setMap] = useState(null);
     const [ready, setReady] = useState(false);
     const [failed, setFailed] = useState(false);
     const [tilesFailed, setTilesFailed] = useState(false);
+    const [styleId, setStyleId] = useState(0);
     //bumped to make a new map
     const [attempt, setAttempt] = useState(0);
+
+    //the styleKey of the style loaded (or loading) in the map
+    const loadedKey = useRef(styleKey);
+    //counts loaded styles, across maps, so each gets its own styleId
+    const styleCount = useRef(0);
+    //the base map's sources, known once its style has loaded. Ours are added
+    //after that. Unset while a style is on its way
+    const baseSources = useRef(undefined);
+    //shows that the map can't be used. Set by the map's effect
+    const failRef = useRef(() => {});
 
     useEffect(() => {
         let m;
@@ -51,6 +72,10 @@ export function useMapInstance(containerRef, { getStyle, center, zoom }) {
             console.error(reason, error);
             setFailed(true);
         };
+        failRef.current = fail;
+
+        loadedKey.current = styleKey;
+        baseSources.current = undefined;
 
         getStyle()
             .then((style) => {
@@ -67,11 +92,13 @@ export function useMapInstance(containerRef, { getStyle, center, zoom }) {
                     zoom,
                 });
 
-                //the base map's sources, known once its style has loaded.
-                //Ours are added after that
-                let baseSources;
+                //also after each style swap
                 m.on("style.load", () => {
-                    baseSources ??= new Set(Object.keys(m.getStyle().sources));
+                    baseSources.current = new Set(
+                        Object.keys(m.getStyle().sources),
+                    );
+                    styleCount.current += 1;
+                    setStyleId(styleCount.current);
                 });
 
                 m.on("load", () => {
@@ -84,9 +111,9 @@ export function useMapInstance(containerRef, { getStyle, center, zoom }) {
                 //logged here
                 m.on("error", (event) => {
                     //before the style has loaded, the style itself failed
-                    if (!baseSources) {
+                    if (!baseSources.current) {
                         fail("Could not load the map style", event.error);
-                    } else if (baseSources.has(event.sourceId)) {
+                    } else if (baseSources.current.has(event.sourceId)) {
                         console.error("Could not load map tiles", event.error);
                         setTilesFailed(true);
                     } else {
@@ -116,10 +143,43 @@ export function useMapInstance(containerRef, { getStyle, center, zoom }) {
             setReady(false);
             setFailed(false);
             setTilesFailed(false);
+            setStyleId(0);
         };
     }, [attempt]);
 
+    //load the new style into the map when styleKey changes. styleId goes to
+    //0 first, so nothing touches the layers while they're gone
+    useEffect(() => {
+        if (!map || !ready || loadedKey.current === styleKey) return;
+
+        if (styleId !== 0) {
+            setStyleId(0);
+            return;
+        }
+
+        loadedKey.current = styleKey;
+        let cancelled = false;
+
+        getStyle()
+            .then((style) => {
+                //changed again, or the map was removed, while we waited
+                if (cancelled) return;
+
+                //a style that fails to load now shows as a failed map
+                baseSources.current = undefined;
+                setTilesFailed(false);
+                //diff: false replaces the whole style, so our layers and
+                //images are always gone and added back the same way
+                map.setStyle(style, { diff: false });
+            })
+            .catch((e) => failRef.current("Error loading the map style", e));
+
+        return () => {
+            cancelled = true;
+        };
+    }, [map, ready, styleKey, styleId]);
+
     const retry = useCallback(() => setAttempt((a) => a + 1), []);
 
-    return { map, ready, failed, tilesFailed, retry };
+    return { map, ready, styleId, failed, tilesFailed, retry };
 }

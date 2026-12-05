@@ -8,12 +8,16 @@ You can install it locally (web or desktop) as well as use it at [https://w6msh.
 
 Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.info/), as well as directly from [WSJT-X](https://wsjtx.github.io/wsjtx/index.html) on desktop.
 
-[![Expanded screenshot](images/screenshot-expanded.png)](images/screenshot-expanded.png?raw=true)
+[![Overview screenshot](images/overview.png)](images/overview.png?raw=true)
 
-<a href="images/screenshot-collapsed.png"><img src="images/screenshot-collapsed.png" width="200" alt="Collapsed screenshot"></a>
-<a href="images/screenshot-filters.png"><img src="images/screenshot-filters.png" width="200" alt="Filters screenshot"></a>
-<a href="images/screenshot-settings.png"><img src="images/screenshot-settings.png" width="200" alt="Settings screenshot"></a>
-<a href="images/screenshot-dark.png"><img src="images/screenshot-dark.png" width="200" alt="Dark screenshot"></a>
+<a href="images/wsjt-x.png"><img src="images/wsjt-x.png" height="120" alt="WSJT-X screenshot"></a>
+<a href="images/grid.png"><img src="images/grid.png" height="120" alt="Grid overlay screenshot"></a>
+<a href="images/filters.png"><img src="images/filters.png" height="120" alt="Filters screenshot"></a>
+<a href="images/collapsed.png"><img src="images/collapsed.png" height="120" alt="Collapsed screenshot"></a>
+<a href="images/darkmode.png"><img src="images/darkmode.png" height="120" alt="Dark mode screenshot"></a>
+<a href="images/share.png"><img src="images/share.png" height="120" alt="Share image screenshot"></a>
+<a href="images/settings.png"><img src="images/settings.png" height="120" alt="Settings screenshot"></a>
+<a href="images/mobile.png"><img src="images/mobile.png" height="120" alt="Mobile screenshot"></a>
 
 [Screenshots](images/)
 

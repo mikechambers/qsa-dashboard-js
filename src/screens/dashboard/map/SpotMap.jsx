@@ -108,10 +108,12 @@ export const SpotMap = ({ spots, location }) => {
     const offlineMap = isOfflineMap(settings);
 
     //initialize map. Switching style based on light / dark mode
-    const { map, ready, failed, tilesFailed, retry } = useMapInstance(
+    const { map, ready, styleId, failed, tilesFailed, retry } = useMapInstance(
         mapContainer,
         {
             getStyle: () => getMapStyle(settings.displayMode, offlineMap),
+            //a change loads the new style into the map
+            styleKey: `${settings.displayMode}|${offlineMap}`,
             center: startCoordinates,
             zoom: DEFAULT_ZOOM,
         },
@@ -133,22 +135,26 @@ export const SpotMap = ({ spots, location }) => {
         });
     }, [tilesFailed, notify, offlineMap]);
 
-    //set once the layers are added. Everything that fills them in waits for
-    //this, as child components' effects run before ours
-    const [layersReady, setLayersReady] = useState(false);
+    //the styleId our layers were added to (see useMapInstance)
+    const [layersStyleId, setLayersStyleId] = useState(0);
+    //the styleId once our layers are in the loaded style, else 0. Everything
+    //that fills them in waits for this, as child components' effects run
+    //before ours. It's a new number after each style swap, so they all fill
+    //the new layers in
+    const layersReady =
+        styleId !== 0 && layersStyleId === styleId ? styleId : 0;
 
     //setup home marker
     useHomeMarker(map, location);
 
-    //add all the layers once the map has loaded
+    //add all the layers once the map has loaded, and again after each style
+    //swap (such as light / dark mode), which removes them
     useEffect(() => {
-        if (!ready) return;
+        if (!ready || !styleId) return;
 
         addMapLayers(map, settings.displayMode, getLabelFont(offlineMap));
-        setLayersReady(true);
-
-        return () => setLayersReady(false);
-    }, [ready]);
+        setLayersStyleId(styleId);
+    }, [ready, styleId]);
 
     useDistanceBands(
         map,
@@ -281,7 +287,7 @@ export const SpotMap = ({ spots, location }) => {
 
     //what the rest of the app can ask the map to do, such as the desktop
     //menu's Center on Home
-    const canAct = layersReady && !failed;
+    const canAct = layersReady !== 0 && !failed;
     const mapActions = useMemo(
         () =>
             canAct ? { capture, centerOnHome: centerOnLocation } : undefined,
