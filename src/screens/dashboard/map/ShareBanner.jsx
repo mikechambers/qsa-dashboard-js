@@ -21,22 +21,35 @@
  * SOFTWARE.
  */
 
-import { Group, Stack, Text } from "@mantine/core";
+import { Stack, Text } from "@mantine/core";
 import { APP_URL } from "@/consts/config";
+import { SignalColor } from "@/enums/SignalColor";
 
 //the app's site, under its name at the right
 const HOST = new URL(APP_URL).host;
 
-//the slim caption along the bottom of a shared map picture (see
-//shareCaption), beside the detail card. It is never seen on screen:
-//data-share-only keeps it hidden, and captureMap shows it in the picture.
-//banner is { title, text } from the caption, or undefined when no picture is
-//being taken. attribution is the map's credit line, shown small in place of
-//the map's own
+//the look of the caption's pod
+const POD_STYLE = {
+    display: "flex",
+    alignItems: "center",
+    background: "var(--mantine-color-body)",
+    border: "1px solid var(--mantine-color-default-border)",
+    borderRadius: 8,
+    boxShadow: "0 6px 18px rgba(0, 0, 0, 0.12)",
+};
+
+//the caption at the bottom right of a shared map picture (see shareCaption):
+//the app's name and site in a pod that is only as wide as it needs. It is never
+//seen on screen: data-share-only keeps it hidden, and captureMap shows it in
+//the picture. banner is the caption's banner, or undefined when no picture is
+//being taken; only whether it is set is used now. attribution is the map's credit line, shown small
+//under the app's pod in place of the map's own
 export const ShareBanner = ({ banner, attribution }) => {
     if (!banner) return null;
 
     return (
+        //captureMap shows this with display: block, so the layout is in the
+        //div inside it
         <div
             data-share-only
             style={{
@@ -46,45 +59,61 @@ export const ShareBanner = ({ banner, attribution }) => {
                 right: 16,
                 bottom: 16,
                 zIndex: 2,
-                background: "var(--mantine-color-body)",
-                border: "1px solid var(--mantine-color-default-border)",
-                borderRadius: 8,
-                boxShadow: "0 6px 18px rgba(0, 0, 0, 0.12)",
             }}
         >
-            <Group gap="md" px="md" py={9} wrap="wrap" rowGap={4}>
-                <Text size="sm" fw={700}>
-                    {banner.title.map((part, i) => (
-                        <Text
-                            key={i}
-                            span
-                            inherit
-                            //the same color as the callsign on the detail card
-                            c={
-                                part.call
-                                    ? "var(--mantine-color-anchor)"
-                                    : undefined
-                            }
-                        >
-                            {part.text}
+            <div
+                style={{
+                    display: "flex",
+                    alignItems: "stretch",
+                    justifyContent: "flex-end",
+                }}
+            >
+                {/* the app's name and site, with a green bar like the strong
+                    signal color, and the map credit under the pod */}
+                <div
+                    style={{
+                        ...POD_STYLE,
+                        position: "relative",
+                        gap: 12,
+                        padding: "8px 16px 8px 12px",
+                    }}
+                >
+                    <div
+                        style={{
+                            alignSelf: "stretch",
+                            width: 4,
+                            minHeight: 28,
+                            borderRadius: 2,
+                            background: SignalColor.getColor(
+                                SignalColor.STRONG,
+                            ),
+                        }}
+                    />
+                    <Stack gap={2} align="flex-end">
+                        <Text fz={12} fw={600} lh={1.2}>
+                            QSA Dashboard
                         </Text>
-                    ))}
-                </Text>
-                {banner.text && (
-                    <Text size="sm" c="dimmed">
-                        {banner.text}
-                    </Text>
-                )}
-                {/* the app's name, with its site and the map credit under it */}
-                <Stack gap={2} ml="auto" align="flex-end">
-                    <Text size="sm" fw={700}>
-                        QSA Dashboard
-                    </Text>
-                    <Text fz={10} c="dimmed">
-                        {[HOST, attribution].filter(Boolean).join(" · ")}
-                    </Text>
-                </Stack>
-            </Group>
+                        <Text fz={10} c="dimmed" lh={1.2}>
+                            {HOST}
+                        </Text>
+                    </Stack>
+                    {attribution && (
+                        <Text
+                            fz={9}
+                            c="dimmed"
+                            style={{
+                                position: "absolute",
+                                top: "100%",
+                                right: 4,
+                                marginTop: 2,
+                                whiteSpace: "nowrap",
+                            }}
+                        >
+                            {attribution}
+                        </Text>
+                    )}
+                </div>
+            </div>
         </div>
     );
 };
