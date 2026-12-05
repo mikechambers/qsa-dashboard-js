@@ -22,7 +22,8 @@
  */
 
 import Spot from "@/models/Spot";
-import { ADD_SPOT_JITTER, MIN_SNR } from "@/consts/config";
+import { ADD_SPOT_JITTER, MIN_SNR, TX_LIMIT } from "@/consts/config";
+import { addTxSpots } from "@/utils/spots";
 
 // Mock spots for the dashboard.
 //
@@ -682,10 +683,16 @@ const WSJTX_TEST_SPOTS = [
     }),
 );
 
-//newest first, the same as live spots
-export const MOCK_TX_SPOTS = [...OLDER, ...HAND_SPOTS, ...WSJTX_TEST_SPOTS]
-    .map((data) => Spot.fromData(data, ADD_SPOT_JITTER))
-    .sort((a, b) => b.date - a.date);
+//newest first, the same as live spots. Run through addTxSpots like live
+//ones, so only the latest from each receiver on each band is kept (table rows
+//and selection are keyed on receiver and band)
+export const MOCK_TX_SPOTS = addTxSpots(
+    [...OLDER, ...HAND_SPOTS, ...WSJTX_TEST_SPOTS].map((data) =>
+        Spot.fromData(data, ADD_SPOT_JITTER),
+    ),
+    [],
+    TX_LIMIT,
+);
 
 // ---- RX spots: stations we have heard ---------------------------------------
 // The other way round from the spots above: they are the sender and we are the
