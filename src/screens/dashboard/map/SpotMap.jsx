@@ -25,6 +25,7 @@ import {
     useCallback,
     useEffect,
     useLayoutEffect,
+    useMemo,
     useRef,
     useState,
 } from "react";
@@ -34,7 +35,7 @@ import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { IconCurrentLocation, IconMapOff } from "@tabler/icons-react";
-import { ActionIcon, Button, EmptyState } from "@mantine/core";
+import { ActionIcon, Button, EmptyState, Stack } from "@mantine/core";
 import { useNotifications } from "@/contexts/NotificationContext";
 import { NotificationType } from "@/enums/NotificationType";
 import { Platform } from "@/enums/Platform";
@@ -72,9 +73,10 @@ import { useQsoLayer } from "./useQsoLayer";
 import { useSelectedSpot } from "@/contexts/SelectedSpotContext";
 import { useDistanceBands } from "./useDistanceBands";
 import { useSpotData } from "@/contexts/SpotDataContext";
-import { useRegisterMapCapture } from "@/contexts/MapCaptureContext";
+import { useRegisterMap } from "@/contexts/MapCaptureContext";
 import { captureMap, getMapAttribution } from "./captureMap";
 import { ShareBanner } from "./ShareBanner";
+import { ShareMenu } from "./ShareMenu";
 import { useShareCaption } from "./useShareCaption";
 import { SPOT_LAYER } from "./config";
 
@@ -248,7 +250,10 @@ export const SpotMap = ({ spots, location }) => {
 
             const caption = getCaption();
             flushSync(() =>
-                setShare({ caption, attribution: getMapAttribution(map) }),
+                setShare({
+                    banner: caption.banner,
+                    attribution: getMapAttribution(map),
+                }),
             );
             try {
                 const blob = await captureMap(map, shareArea.current);
@@ -260,10 +265,9 @@ export const SpotMap = ({ spots, location }) => {
         },
         [map, getCaption, pin, location],
     );
-    useRegisterMapCapture(layersReady && !failed ? capture : undefined);
 
     //center and zoom on home location
-    const centerOnLocation = () => {
+    const centerOnLocation = useCallback(() => {
         if (!map || !location) {
             return;
         }
@@ -272,7 +276,17 @@ export const SpotMap = ({ spots, location }) => {
             center: location.coordinates,
             zoom: HOME_ZOOM,
         });
-    };
+    }, [map, location]);
+
+    //what the rest of the app can ask the map to do, such as the desktop
+    //menu's Center on Home
+    const canAct = layersReady && !failed;
+    const mapActions = useMemo(
+        () =>
+            canAct ? { capture, centerOnHome: centerOnLocation } : undefined,
+        [canAct, capture, centerOnLocation],
+    );
+    useRegisterMap(mapActions);
 
     return (
         <div
@@ -284,22 +298,25 @@ export const SpotMap = ({ spots, location }) => {
                 style={{ width: "100%", height: "100%", borderRadius: "6px" }}
             />
 
-            <ActionIcon
-                variant="default"
-                size="lg"
-                aria-label="Center on my location"
-                disabled={!location}
-                onClick={centerOnLocation}
+            <Stack
+                gap={6}
+                pos="absolute"
+                bottom={10}
+                left={10}
+                style={{ zIndex: 1 }}
                 data-share-hide
-                style={{
-                    position: "absolute",
-                    bottom: 10,
-                    left: 10,
-                    zIndex: 1,
-                }}
             >
-                <IconCurrentLocation size={18} />
-            </ActionIcon>
+                <ShareMenu />
+                <ActionIcon
+                    variant="default"
+                    size="lg"
+                    aria-label="Center on my location"
+                    disabled={!location}
+                    onClick={centerOnLocation}
+                >
+                    <IconCurrentLocation size={18} />
+                </ActionIcon>
+            </Stack>
             <SpotPopup
                 spot={selectedSpot}
                 selectedKey={selectedKey}
@@ -318,7 +335,7 @@ export const SpotMap = ({ spots, location }) => {
             <SNRKey selectedSpot={selectedSpot} />
 
             <ShareBanner
-                caption={share?.caption}
+                banner={share?.banner}
                 attribution={share?.attribution}
             />
 

@@ -29,6 +29,7 @@ import { useAppState } from "@/contexts/AppStateContext";
 import { useQsos } from "@/contexts/QsoContext";
 import { useMapCapture } from "@/contexts/MapCaptureContext";
 import { useSettings } from "@/contexts/SettingsContext";
+import { useShownTypes, useSpotTypes } from "@/hooks/useTypeFilter";
 import { Platform } from "@/enums/Platform";
 import { getMenuState, MENU_PATHS } from "@/utils/menu";
 import { listenToDesktopEvent, PLATFORM } from "@/utils/platform";
@@ -44,6 +45,8 @@ export const useDesktopMenu = () => {
     const { appState } = useAppState();
     const { qsos } = useQsos();
     const { canCapture } = useMapCapture();
+    const { show } = useShownTypes();
+    const types = useSpotTypes();
 
     //navigate changes with the location, and we only want to listen once
     const navigate = useNavigate();
@@ -81,6 +84,8 @@ export const useDesktopMenu = () => {
         callsign: settings.callsign,
         qsoCount: qsos.length,
         canCapture,
+        shown: show,
+        types,
         settings,
         showSummary: appState.showPods,
     });

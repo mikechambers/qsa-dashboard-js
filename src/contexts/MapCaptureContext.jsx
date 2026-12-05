@@ -31,39 +31,44 @@ import {
     useState,
 } from "react";
 
-//lets anything in the app take a picture of the map, though the map is only
-//on the dashboard. The map registers how to take one while it is shown. To
-//share, copy or save one, use useMapShare, which says how it went.
+//lets anything in the app take a picture of the map, or center it on home,
+//though the map is only on the dashboard. The map registers how while it is
+//shown (see useRegisterMap). To share, copy or save a picture, use
+//useMapShare, which says how it went.
 //
-//  const { canCapture, captureMap } = useMapCapture();
+//  const { canCapture, captureMap, centerOnHome } = useMapCapture();
 //  const { blob, caption } = await captureMap(); //PNG, and what it shows
 //
 //  //a picture of one spot or QSO: it is selected and the map fits the path
 //  //to it, then both go back to how they were
 //  await captureMap({ key, coordinates });
 //
-//canCapture is false while there is no map (another screen, or it failed)
+//canCapture is false while there is no map (another screen, or it failed),
+//and then centerOnHome does nothing
 const MapCaptureContext = createContext(null);
 
 export function MapCaptureProvider({ children }) {
-    const captureRef = useRef(null);
+    //{ capture, centerOnHome } from the map, while it is shown
+    const mapRef = useRef(null);
     const [canCapture, setCanCapture] = useState(false);
 
-    const register = useCallback((capture) => {
-        captureRef.current = capture;
-        setCanCapture(!!capture);
+    const register = useCallback((map) => {
+        mapRef.current = map;
+        setCanCapture(!!map);
     }, []);
 
     const captureMap = useCallback(async (options) => {
-        if (!captureRef.current) {
+        if (!mapRef.current) {
             throw new Error("The map isn't shown");
         }
-        return captureRef.current(options);
+        return mapRef.current.capture(options);
     }, []);
 
+    const centerOnHome = useCallback(() => mapRef.current?.centerOnHome(), []);
+
     const value = useMemo(
-        () => ({ canCapture, captureMap, register }),
-        [canCapture, captureMap, register],
+        () => ({ canCapture, captureMap, centerOnHome, register }),
+        [canCapture, captureMap, centerOnHome, register],
     );
 
     return (
@@ -77,13 +82,13 @@ export function useMapCapture() {
     return useContext(MapCaptureContext);
 }
 
-//used by the map to say how to take a picture of it. capture is undefined
-//while it can't
-export function useRegisterMapCapture(capture) {
+//used by the map to say what it can do: { capture, centerOnHome }, or
+//undefined while it can't. Keep the object the same between renders
+export function useRegisterMap(map) {
     const { register } = useMapCapture();
 
     useEffect(() => {
-        register(capture);
+        register(map);
         return () => register(undefined);
-    }, [capture, register]);
+    }, [map, register]);
 }

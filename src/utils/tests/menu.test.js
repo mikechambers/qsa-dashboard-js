@@ -25,6 +25,7 @@ import { describe, expect, it } from "vitest";
 import { getMenuState, MENU_ACTIONS } from "@/utils/menu";
 import { DisplayMode } from "@/enums/DisplayMode";
 import { MenuAction } from "@/enums/MenuAction";
+import { SpotType } from "@/enums/SpotType";
 
 const SETTINGS = {
     showGreyline: true,
@@ -80,6 +81,24 @@ describe("getMenuState", () => {
         expect(state({ qsoCount: 3 }).deleteQsos).toBe(true);
     });
 
+    it("disables Center on Home when there is no map", () => {
+        expect(state().centerHome).toBe(false);
+        expect(state({ canCapture: true }).centerHome).toBe(true);
+    });
+
+    it("checks the marker items like the map's buttons", () => {
+        const s = state({
+            shown: { [SpotType.TX]: true, [SpotType.RX]: false },
+            types: [SpotType.TX, SpotType.RX, SpotType.QSO],
+        });
+
+        expect(s.showTx).toEqual({ checked: true, enabled: true });
+        expect(s.showRx).toEqual({ checked: false, enabled: true });
+        //no CQ without WSJT-X
+        expect(s.showCq).toEqual({ checked: false, enabled: false });
+        expect(s.showQsos).toEqual({ checked: false, enabled: true });
+    });
+
     it("disables the map image items when there is no map", () => {
         expect(state().shareMapImage).toBe(false);
         expect(state({ canCapture: true }).shareMapImage).toBe(true);
@@ -108,6 +127,11 @@ describe("MENU_ACTIONS", () => {
     it("maps the Rust item ids to actions", () => {
         expect(MENU_ACTIONS.reset_session).toBe(MenuAction.RESET_SESSION);
         expect(MENU_ACTIONS.delete_qsos).toBe(MenuAction.DELETE_QSOS);
+        expect(MENU_ACTIONS.center_home).toBe(MenuAction.CENTER_HOME);
+        expect(MENU_ACTIONS.show_tx).toBe(MenuAction.TOGGLE_TX);
+        expect(MENU_ACTIONS.show_rx).toBe(MenuAction.TOGGLE_RX);
+        expect(MENU_ACTIONS.show_cq).toBe(MenuAction.TOGGLE_CQ);
+        expect(MENU_ACTIONS.show_qsos).toBe(MenuAction.TOGGLE_QSOS);
         expect(MENU_ACTIONS.share_map_image).toBe(MenuAction.SHARE_MAP_IMAGE);
         expect(MENU_ACTIONS.copy_map_image).toBe(MenuAction.COPY_MAP_IMAGE);
         expect(MENU_ACTIONS.save_map_image).toBe(MenuAction.SAVE_MAP_IMAGE);

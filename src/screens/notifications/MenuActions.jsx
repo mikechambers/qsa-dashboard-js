@@ -23,14 +23,16 @@
 
 import { useEffect, useRef } from "react";
 import { useAppState } from "@/contexts/AppStateContext";
+import { useMapCapture } from "@/contexts/MapCaptureContext";
 import { useSettings } from "@/contexts/SettingsContext";
 import { DesktopEvent } from "@/enums/DesktopEvent";
 import { DisplayMode } from "@/enums/DisplayMode";
 import { MenuAction } from "@/enums/MenuAction";
 import { useDeleteData } from "@/hooks/useDeleteData";
 import { useMapShare } from "@/hooks/useMapShare";
+import { useShownTypes } from "@/hooks/useTypeFilter";
 import { listenToDesktopEvent } from "@/utils/platform";
-import { MENU_ACTIONS } from "@/utils/menu";
+import { MENU_ACTIONS, MENU_SPOT_TYPES } from "@/utils/menu";
 
 //does what the desktop menu's action items ask, like resetting the session or
 //turning the grey line on. Shows nothing itself. Must be inside ModalsProvider
@@ -46,12 +48,24 @@ export const MenuActions = () => {
     } = useSettings();
     const { appState, setShowPods } = useAppState();
     const { shareMap, copyMap, saveMap } = useMapShare();
+    const { centerOnHome } = useMapCapture();
+    const { show, setTypeShown } = useShownTypes();
 
     //what each action does, kept in a ref so we only listen once and still
     //flip the current values
     const actionsRef = useRef({});
     useEffect(() => {
+        //each marker item flips its type, like the map's buttons
+        const markerToggles = Object.fromEntries(
+            Object.entries(MENU_SPOT_TYPES).map(([action, type]) => [
+                action,
+                () => setTypeShown(type, !show[type]),
+            ]),
+        );
+
         actionsRef.current = {
+            ...markerToggles,
+            [MenuAction.CENTER_HOME]: centerOnHome,
             [MenuAction.RESET_SESSION]: confirmResetSession,
             [MenuAction.DELETE_QSOS]: confirmDeleteQsos,
             //no position, so the mac share sheet opens in the middle

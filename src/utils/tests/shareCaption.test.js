@@ -201,3 +201,138 @@ describe("getShareText", () => {
         ).toBe("W6MSH worked 3D2USU · Fiji · 20m FT8");
     });
 });
+
+describe("getShareCaption banner", () => {
+    it("lays out a QSO", () => {
+        const { banner } = getShareCaption({
+            ...base,
+            row: row(SpotType.QSO, {
+                youHearThem: { snr: -4 },
+                theyHearYou: { snr: 14 },
+            }),
+        });
+
+        expect(banner).toEqual({
+            type: SpotType.QSO,
+            tag: "QSO",
+            call: "3D2USU",
+            subtitle: "Fiji · RH82 · worked by W6MSH",
+            stats: [
+                { label: "Distance", value: "8,808", unit: "km" },
+                {
+                    label: "Band",
+                    band: "20M",
+                    mode: "FT8",
+                    frequency: "",
+                },
+                { label: "Sent", value: "-4", unit: "dB", snr: -4 },
+                { label: "Rcvd", value: "+14", unit: "dB", snr: 14 },
+            ],
+            date: "Dec 4, 2026",
+            time: "18:22 UTC",
+        });
+    });
+
+    it("adds the zones and frequency when they are known", () => {
+        const { banner } = getShareCaption({
+            ...base,
+            row: row(SpotType.QSO, {
+                dxcc: { shortName: "USA", ituZone: 8, cqZone: 5 },
+                location: { grid: "EN54" },
+                frequency: 7_075_000,
+            }),
+        });
+
+        expect(banner.subtitle).toBe(
+            "USA · EN54 · ITU 8 · CQ 5 · worked by W6MSH",
+        );
+        expect(banner.stats.find((s) => s.label === "Band").frequency).toBe(
+            "7.075",
+        );
+    });
+
+    it("names a spot's reports TX and RX", () => {
+        const { banner } = getShareCaption({
+            ...base,
+            row: row(SpotType.TX, {
+                theyHearYou: { snr: -3 },
+                youHearThem: { snr: -10 },
+            }),
+        });
+
+        expect(banner.subtitle).toBe("Fiji · RH82 · heard W6MSH");
+        expect(banner.stats.map((s) => s.label)).toEqual([
+            "Distance",
+            "Band",
+            "TX",
+            "RX",
+        ]);
+    });
+
+    it("tags a CQ DX", () => {
+        const { banner } = getShareCaption({
+            ...base,
+            row: row(SpotType.CQ, { dx: true }),
+        });
+
+        expect(banner.tag).toBe("CQ DX");
+        expect(banner.subtitle).toBe("Fiji · RH82 · heard by W6MSH");
+    });
+
+    it("sums up the whole map", () => {
+        const { banner } = getShareCaption({
+            ...base,
+            rows: [
+                row(SpotType.TX, {
+                    call: "VK3DEF",
+                    distance: 12598,
+                    date: new Date("2026-12-04T18:44:00Z"),
+                }),
+                row(SpotType.TX, {
+                    call: "K6ABC",
+                    distance: 100,
+                    band: "40M",
+                    date: new Date("2026-12-04T18:00:00Z"),
+                }),
+            ],
+        });
+
+        expect(banner).toEqual({
+            call: "W6MSH",
+            subtitle: "CM87 · 40m · 20m",
+            stats: [
+                { label: "TX spots", value: "2" },
+                {
+                    label: "Furthest TX",
+                    value: "12,598",
+                    unit: "km",
+                    call: "VK3DEF",
+                },
+            ],
+            date: "Dec 4, 2026",
+            time: "18:00–18:44 UTC",
+        });
+    });
+
+    it("names the bands only when there are few", () => {
+        const bands = ["40M", "10M", "20M"];
+        const { banner } = getShareCaption({
+            ...base,
+            rows: bands.map((band) => row(SpotType.TX, { band })),
+        });
+        expect(banner.subtitle).toBe("CM87");
+
+        const two = getShareCaption({
+            ...base,
+            rows: ["20M", "40M"].map((band) => row(SpotType.TX, { band })),
+        });
+        expect(two.banner.subtitle).toBe("CM87 · 40m · 20m");
+    });
+
+    it("says when there is nothing yet", () => {
+        const { banner } = getShareCaption({ ...base });
+
+        expect(banner.stats).toEqual([{ label: "Spots", value: "None yet" }]);
+        expect(banner.date).toBeUndefined();
+    });
+});

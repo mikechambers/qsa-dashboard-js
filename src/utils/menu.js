@@ -24,6 +24,7 @@
 import { ABOUT_PATH, DASHBOARD_PATH, SETTINGS_PATH } from "@/consts/config";
 import { DisplayMode } from "@/enums/DisplayMode";
 import { MenuAction } from "@/enums/MenuAction";
+import { SpotType } from "@/enums/SpotType";
 
 //where each native menu item goes. The ids come from src-tauri/src/menu.rs
 export const MENU_PATHS = {
@@ -40,11 +41,24 @@ export const MENU_ACTIONS = {
     share_map_image: MenuAction.SHARE_MAP_IMAGE,
     copy_map_image: MenuAction.COPY_MAP_IMAGE,
     save_map_image: MenuAction.SAVE_MAP_IMAGE,
+    center_home: MenuAction.CENTER_HOME,
     show_summary: MenuAction.TOGGLE_SUMMARY,
     grey_line: MenuAction.TOGGLE_GREY_LINE,
     grid_overlay: MenuAction.TOGGLE_GRID_OVERLAY,
     distance_rings: MenuAction.TOGGLE_DISTANCE_RINGS,
     dark_mode: MenuAction.TOGGLE_DARK_MODE,
+    show_tx: MenuAction.TOGGLE_TX,
+    show_rx: MenuAction.TOGGLE_RX,
+    show_cq: MenuAction.TOGGLE_CQ,
+    show_qsos: MenuAction.TOGGLE_QSOS,
+};
+
+//the spot type each marker item turns on and off
+export const MENU_SPOT_TYPES = {
+    [MenuAction.TOGGLE_TX]: SpotType.TX,
+    [MenuAction.TOGGLE_RX]: SpotType.RX,
+    [MenuAction.TOGGLE_CQ]: SpotType.CQ,
+    [MenuAction.TOGGLE_QSOS]: SpotType.QSO,
 };
 
 //which menu items are enabled, and which on / off items are checked. Sent to
@@ -53,8 +67,10 @@ export const MENU_ACTIONS = {
 //
 //The current screen is disabled, and as in the nav bar, so is the dashboard on
 //the settings screen until there is a callsign. Import and Reset Session need
-//a callsign, Delete QSO History needs QSOs, and the map image items need the
-//map (canCapture)
+//a callsign, Delete QSO History needs QSOs, and the Map menu's items need the
+//map (canCapture). The marker items follow the map's buttons: shown is
+//{ [SpotType]: boolean }, and a type not in types (CQ without WSJT-X) is
+//disabled
 export const getMenuState = ({
     pathname,
     callsign,
@@ -62,12 +78,16 @@ export const getMenuState = ({
     canCapture,
     settings,
     showSummary,
+    shown = {},
+    types = [],
 }) => {
     const on = (path) => pathname.startsWith(path);
     const toggle = (checked, enabled = true) => ({
         checked: Boolean(checked),
         enabled,
     });
+
+    const marker = (type) => toggle(shown[type], types.includes(type));
 
     return {
         dashboard: !on(DASHBOARD_PATH) && !(on(SETTINGS_PATH) && !callsign),
@@ -79,10 +99,15 @@ export const getMenuState = ({
         shareMapImage: Boolean(canCapture),
         copyMapImage: Boolean(canCapture),
         saveMapImage: Boolean(canCapture),
+        centerHome: Boolean(canCapture),
         showSummary: toggle(showSummary),
         greyLine: toggle(settings.showGreyline),
         gridOverlay: toggle(settings.showGridOverlay),
         distanceRings: toggle(settings.showDistanceOverlay),
         darkMode: toggle(settings.displayMode === DisplayMode.DARK),
+        showTx: marker(SpotType.TX),
+        showRx: marker(SpotType.RX),
+        showCq: marker(SpotType.CQ),
+        showQsos: marker(SpotType.QSO),
     };
 };

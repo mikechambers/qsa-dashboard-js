@@ -28,6 +28,7 @@ const DELETE_QSOS: &str = "delete_qsos";
 const SHARE_MAP_IMAGE: &str = "share_map_image";
 const COPY_MAP_IMAGE: &str = "copy_map_image";
 const SAVE_MAP_IMAGE: &str = "save_map_image";
+const CENTER_HOME: &str = "center_home";
 // on / off items. The web app owns the settings, so it flips them and sends
 // back the new state
 const SHOW_SUMMARY: &str = "show_summary";
@@ -35,12 +36,20 @@ const GREY_LINE: &str = "grey_line";
 const GRID_OVERLAY: &str = "grid_overlay";
 const DISTANCE_RINGS: &str = "distance_rings";
 const DARK_MODE: &str = "dark_mode";
-const TOGGLES: [&str; 5] = [
+const SHOW_TX: &str = "show_tx";
+const SHOW_RX: &str = "show_rx";
+const SHOW_CQ: &str = "show_cq";
+const SHOW_QSOS: &str = "show_qsos";
+const TOGGLES: [&str; 9] = [
   SHOW_SUMMARY,
   GREY_LINE,
   GRID_OVERLAY,
   DISTANCE_RINGS,
   DARK_MODE,
+  SHOW_TX,
+  SHOW_RX,
+  SHOW_CQ,
+  SHOW_QSOS,
 ];
 
 const APP_NAME: &str = "QSA Dashboard";
@@ -80,11 +89,16 @@ pub struct MenuState {
   share_map_image: bool,
   copy_map_image: bool,
   save_map_image: bool,
+  center_home: bool,
   show_summary: Toggle,
   grey_line: Toggle,
   grid_overlay: Toggle,
   distance_rings: Toggle,
   dark_mode: Toggle,
+  show_tx: Toggle,
+  show_rx: Toggle,
+  show_cq: Toggle,
+  show_qsos: Toggle,
 }
 
 impl MenuState {
@@ -95,6 +109,10 @@ impl MenuState {
       GRID_OVERLAY => Some(self.grid_overlay),
       DISTANCE_RINGS => Some(self.distance_rings),
       DARK_MODE => Some(self.dark_mode),
+      SHOW_TX => Some(self.show_tx),
+      SHOW_RX => Some(self.show_rx),
+      SHOW_CQ => Some(self.show_cq),
+      SHOW_QSOS => Some(self.show_qsos),
       _ => None,
     }
   }
@@ -111,11 +129,16 @@ pub struct MenuItems {
   share_map_image: MenuItem<Wry>,
   copy_map_image: MenuItem<Wry>,
   save_map_image: MenuItem<Wry>,
+  center_home: MenuItem<Wry>,
   show_summary: CheckMenuItem<Wry>,
   grey_line: CheckMenuItem<Wry>,
   grid_overlay: CheckMenuItem<Wry>,
   distance_rings: CheckMenuItem<Wry>,
   dark_mode: CheckMenuItem<Wry>,
+  show_tx: CheckMenuItem<Wry>,
+  show_rx: CheckMenuItem<Wry>,
+  show_cq: CheckMenuItem<Wry>,
+  show_qsos: CheckMenuItem<Wry>,
   // windows and linux only. Mac uses its own full screen item
   fullscreen: Option<CheckMenuItem<Wry>>,
   // the last state the web app sent
@@ -130,6 +153,10 @@ impl MenuItems {
       GRID_OVERLAY => Some(&self.grid_overlay),
       DISTANCE_RINGS => Some(&self.distance_rings),
       DARK_MODE => Some(&self.dark_mode),
+      SHOW_TX => Some(&self.show_tx),
+      SHOW_RX => Some(&self.show_rx),
+      SHOW_CQ => Some(&self.show_cq),
+      SHOW_QSOS => Some(&self.show_qsos),
       _ => None,
     }
   }
@@ -184,15 +211,20 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     reset_session: item(app, RESET_SESSION, "&Reset Session…", None)?,
     // D is taken by Quit on linux
     delete_qsos: item(app, DELETE_QSOS, "&Delete QSO History…", None)?,
-    share_map_image: item(app, SHARE_MAP_IMAGE, "S&hare Map Image…", None)?,
+    share_map_image: item(app, SHARE_MAP_IMAGE, "&Share Map Image…", None)?,
     copy_map_image: item(app, COPY_MAP_IMAGE, "&Copy Map Image", Some("CmdOrCtrl+Shift+C"))?,
-    // S is taken by Settings on windows and linux
     save_map_image: item(app, SAVE_MAP_IMAGE, "Save &Map Image…", Some("CmdOrCtrl+Shift+S"))?,
+    center_home: item(app, CENTER_HOME, "Center on &Home", None)?,
     show_summary: check_item(app, SHOW_SUMMARY, "Show &Summary")?,
     grey_line: check_item(app, GREY_LINE, "&Grey Line")?,
     grid_overlay: check_item(app, GRID_OVERLAY, "G&rid Overlay")?,
     distance_rings: check_item(app, DISTANCE_RINGS, "Distance R&ings")?,
     dark_mode: check_item(app, DARK_MODE, "Dar&k Mode")?,
+    // named as in the type filter (SPOT_TYPE_INFO in src/enums/SpotType.js)
+    show_tx: check_item(app, SHOW_TX, "Spots (&TX)")?,
+    show_rx: check_item(app, SHOW_RX, "Spots (R&X)")?,
+    show_cq: check_item(app, SHOW_CQ, "C&Q")?,
+    show_qsos: check_item(app, SHOW_QSOS, "QS&Os")?,
     // the standard full screen item only exists on mac
     fullscreen: if mac {
       None
@@ -242,6 +274,7 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
       SHARE_MAP_IMAGE,
       COPY_MAP_IMAGE,
       SAVE_MAP_IMAGE,
+      CENTER_HOME,
     ]
     .contains(&id)
     {
@@ -358,7 +391,7 @@ fn check_item(app: &AppHandle, id: &str, text: &str) -> tauri::Result<CheckMenuI
   CheckMenuItem::with_id(app, id, text, true, false, None::<&str>)
 }
 
-// the on / off items, in the View menu on every platform
+// the on / off items in the View menu, on every platform
 fn view_toggles(
   app: &AppHandle,
   items: &MenuItems,
@@ -366,12 +399,27 @@ fn view_toggles(
   Ok(vec![
     Box::new(items.show_summary.clone()),
     Box::new(PredefinedMenuItem::separator(app)?),
-    Box::new(items.grey_line.clone()),
-    Box::new(items.grid_overlay.clone()),
-    Box::new(items.distance_rings.clone()),
-    Box::new(PredefinedMenuItem::separator(app)?),
     Box::new(items.dark_mode.clone()),
   ])
+}
+
+// everything that acts on the map, the same on every platform except Share,
+// as linux has no share sheet. The & is removed on mac
+fn map_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Submenu<Wry>> {
+  let separator = PredefinedMenuItem::separator(app)?;
+  let mut map_items: Vec<&dyn IsMenuItem<Wry>> = vec![
+    &items.center_home,
+    &separator,
+    &items.grey_line,
+    &items.grid_overlay,
+    &items.distance_rings,
+    &separator,
+  ];
+  if cfg!(any(target_os = "macos", windows)) {
+    map_items.push(&items.share_map_image);
+  }
+  map_items.extend([&items.copy_map_image as &dyn IsMenuItem<Wry>, &items.save_map_image]);
+  Submenu::with_items(app, "&Map", true, &map_items)
 }
 
 // built in full, rather than from Menu::default, which names Hide and Quit
@@ -403,10 +451,6 @@ fn mac_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry>> {
     &[
       &items.import_adif,
       &PredefinedMenuItem::separator(app)?,
-      &items.share_map_image,
-      &items.copy_map_image,
-      &items.save_map_image,
-      &PredefinedMenuItem::separator(app)?,
       &PredefinedMenuItem::close_window(app, None)?,
     ],
   )?;
@@ -435,6 +479,7 @@ fn mac_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry>> {
   view_items.extend([&separator as &dyn IsMenuItem<Wry>, &fullscreen]);
   let view = Submenu::with_items(app, "View", true, &view_items)?;
 
+  let map = map_menu(app, items)?;
   let spots = spots_menu(app, items)?;
 
   // the ids let mac add its own items to these two
@@ -463,7 +508,7 @@ fn mac_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry>> {
   // mac puts the app's own menus between View and Window
   Menu::with_items(
     app,
-    &[&app_menu, &file, &edit, &view, &spots, &window, &help],
+    &[&app_menu, &file, &edit, &view, &map, &spots, &window, &help],
   )
 }
 
@@ -477,22 +522,18 @@ fn window_menu_bar(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry
     ("&Quit", Some("Ctrl+Q"))
   };
 
-  let file_separator = PredefinedMenuItem::separator(app)?;
-  let quit = item(app, QUIT, quit_text, quit_keys)?;
-  let mut file_items: Vec<&dyn IsMenuItem<Wry>> = vec![&items.import_adif, &file_separator];
-  // linux has no share sheet
-  if cfg!(windows) {
-    file_items.push(&items.share_map_image);
-  }
-  file_items.extend([
-    &items.copy_map_image as &dyn IsMenuItem<Wry>,
-    &items.save_map_image,
-    &file_separator,
-    &items.settings,
-    &file_separator,
-    &quit,
-  ]);
-  let file = Submenu::with_items(app, "&File", true, &file_items)?;
+  let file = Submenu::with_items(
+    app,
+    "&File",
+    true,
+    &[
+      &items.import_adif,
+      &PredefinedMenuItem::separator(app)?,
+      &items.settings,
+      &PredefinedMenuItem::separator(app)?,
+      &item(app, QUIT, quit_text, quit_keys)?,
+    ],
+  )?;
 
   let toggles = view_toggles(app, items)?;
   let separator = PredefinedMenuItem::separator(app)?;
@@ -503,6 +544,7 @@ fn window_menu_bar(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry
   }
   let view = Submenu::with_items(app, "&View", true, &view_items)?;
 
+  let map = map_menu(app, items)?;
   let spots = spots_menu(app, items)?;
 
   let help = Submenu::with_items(
@@ -518,16 +560,25 @@ fn window_menu_bar(app: &AppHandle, items: &MenuItems) -> tauri::Result<Menu<Wry
   )?;
 
   // the app's own menus go between View and Help
-  Menu::with_items(app, &[&file, &view, &spots, &help])
+  Menu::with_items(app, &[&file, &view, &map, &spots, &help])
 }
 
-// the app's own data, the same on every platform. The & is removed on mac
+// the app's own data, the same on every platform: which kinds of spot are
+// shown, then clearing them. The & is removed on mac
 fn spots_menu(app: &AppHandle, items: &MenuItems) -> tauri::Result<Submenu<Wry>> {
   Submenu::with_items(
     app,
     "&Spots",
     true,
-    &[&items.reset_session, &items.delete_qsos],
+    &[
+      &items.show_tx,
+      &items.show_rx,
+      &items.show_cq,
+      &items.show_qsos,
+      &PredefinedMenuItem::separator(app)?,
+      &items.reset_session,
+      &items.delete_qsos,
+    ],
   )
 }
 
@@ -543,6 +594,7 @@ pub fn set_menu_state(items: State<MenuItems>, state: MenuState) -> tauri::Resul
   items.share_map_image.set_enabled(state.share_map_image)?;
   items.copy_map_image.set_enabled(state.copy_map_image)?;
   items.save_map_image.set_enabled(state.save_map_image)?;
+  items.center_home.set_enabled(state.center_home)?;
 
   for id in TOGGLES {
     if let (Some(item), Some(toggle)) = (items.check_item(id), state.toggle(id)) {

@@ -26,8 +26,8 @@ import { IconCopy, IconDownload, IconShare } from "@tabler/icons-react";
 import { useMapShare } from "@/hooks/useMapShare";
 import { getAnchor } from "@/utils/shareImage";
 
-//button with a menu to share, copy or save a picture of the map. Web only:
-//the desktop app has these in its File menu
+//button with a menu to share, copy or save a picture of the map, in the
+//header on web and desktop. The desktop app also has these in its Map menu
 export const ShareMenu = ({ compact = false }) => {
     const { canCapture, canShare, shareMap, copyMap, saveMap } = useMapShare();
 
