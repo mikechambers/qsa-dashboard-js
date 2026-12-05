@@ -21,9 +21,7 @@
  * SOFTWARE.
  */
 
-import { Platform } from "@/enums/Platform";
 import { SpotType } from "@/enums/SpotType";
-import { PLATFORM } from "@/utils/platform";
 
 //empty featurecollection to use to clear layers
 export const EMPTY_FEATURE_COLLECTION = {
@@ -114,8 +112,8 @@ export const SPOT_TYPE_COLORS = {
 };
 export const DISTANCE_LABEL_SIZE = 12;
 //the font has to exist in the map style. The offline fonts have no Bold
-export const DISTANCE_LABEL_FONT =
-    PLATFORM === Platform.DESKTOP ? "Noto Sans Medium" : "Noto Sans Bold";
+export const getLabelFont = (offline) =>
+    offline ? "Noto Sans Medium" : "Noto Sans Bold";
 
 //Maidenhead grid overlay. Zoomed out further than GRID_SQUARE_ZOOM the 4
 //character squares are too small to see, so it shows 2 character fields.

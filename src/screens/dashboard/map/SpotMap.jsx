@@ -38,8 +38,6 @@ import { IconCurrentLocation, IconMapOff } from "@tabler/icons-react";
 import { ActionIcon, Button, EmptyState, Stack } from "@mantine/core";
 import { useNotifications } from "@/contexts/NotificationContext";
 import { NotificationType } from "@/enums/NotificationType";
-import { Platform } from "@/enums/Platform";
-import { PLATFORM } from "@/utils/platform";
 import { useSettings } from "@/contexts/SettingsContext";
 import { useAppState } from "@/contexts/AppStateContext";
 import { SpotType } from "@/enums/SpotType";
@@ -47,8 +45,8 @@ import { useShownTypes, useTypeFilter } from "@/hooks/useTypeFilter";
 import { SNRKey } from "./SNRKey";
 import { MapControls } from "./MapControls";
 
-import { DEFAULT_ZOOM, HOME_ZOOM } from "./config";
-import { getMapStyle } from "./mapStyle";
+import { DEFAULT_ZOOM, HOME_ZOOM, getLabelFont } from "./config";
+import { getMapStyle, isOfflineMap } from "./mapStyle";
 
 import { useMapInstance } from "./useMapInstance";
 import { useHomeMarker } from "./useHomeMarker";
@@ -105,11 +103,15 @@ export const SpotMap = ({ spots, location }) => {
 
     const startCoordinates = location?.coordinates ?? [-122.38, 37.58];
 
+    //desktop can use the bundled offline map (a setting). It's only read when
+    //the map is made, which happens again when you come back from Settings
+    const offlineMap = isOfflineMap(settings);
+
     //initialize map. Switching style based on light / dark mode
     const { map, ready, failed, tilesFailed, retry } = useMapInstance(
         mapContainer,
         {
-            getStyle: () => getMapStyle(settings.displayMode),
+            getStyle: () => getMapStyle(settings.displayMode, offlineMap),
             center: startCoordinates,
             zoom: DEFAULT_ZOOM,
         },
@@ -125,12 +127,11 @@ export const SpotMap = ({ spots, location }) => {
             id: "map-tiles",
             type: NotificationType.WARNING,
             title: "Map tiles couldn't load",
-            message:
-                PLATFORM === Platform.DESKTOP
-                    ? "The map files may be missing. Try reinstalling the app."
-                    : "Check your internet connection.",
+            message: offlineMap
+                ? "The map files may be missing. Try reinstalling the app."
+                : "Check your internet connection.",
         });
-    }, [tilesFailed, notify]);
+    }, [tilesFailed, notify, offlineMap]);
 
     //set once the layers are added. Everything that fills them in waits for
     //this, as child components' effects run before ours
@@ -143,7 +144,7 @@ export const SpotMap = ({ spots, location }) => {
     useEffect(() => {
         if (!ready) return;
 
-        addMapLayers(map, settings.displayMode);
+        addMapLayers(map, settings.displayMode, getLabelFont(offlineMap));
         setLayersReady(true);
 
         return () => setLayersReady(false);
@@ -356,7 +357,7 @@ export const SpotMap = ({ spots, location }) => {
                         icon={<IconMapOff size={40} stroke={1.5} />}
                         title="The map couldn't load"
                         description={
-                            PLATFORM === Platform.DESKTOP
+                            offlineMap
                                 ? "Spots are still collected."
                                 : "Check your internet connection. Spots are still collected."
                         }

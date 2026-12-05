@@ -42,6 +42,7 @@ import {
     GRID_FILL_ENABLED_DEFAULT,
     GRID_DEFAULT,
     IMPORT_KNOWN_MODES_ONLY_DEFAULT,
+    OFFLINE_MAP_ENABLED_DEFAULT,
     TIME_MODE_DEFAULT,
     UNIT_TYPE_DEFAULT,
     WSJTX_ADDRESS_DEFAULT,
@@ -171,6 +172,12 @@ export function SettingsProvider({ children }) {
         ],
     );
 
+    //desktop only: use the bundled offline map instead of the hosted one
+    const [offlineMap, setOfflineMap] = usePersisted(
+        "offlineMap",
+        OFFLINE_MAP_ENABLED_DEFAULT,
+    );
+
     //skip QSOs in modes the app doesn't know when importing a log
     const [importKnownModesOnly, setImportKnownModesOnly] = usePersisted(
         "importKnownModesOnly",
@@ -198,6 +205,7 @@ export function SettingsProvider({ children }) {
             showMaxDistance,
             elevationValues,
             importKnownModesOnly,
+            offlineMap,
         }),
         [
             timeMode,
@@ -219,6 +227,7 @@ export function SettingsProvider({ children }) {
             showMaxDistance,
             elevationValues,
             importKnownModesOnly,
+            offlineMap,
         ],
     );
 
@@ -244,6 +253,7 @@ export function SettingsProvider({ children }) {
             setElevationValues,
             setDemoMode,
             setImportKnownModesOnly,
+            setOfflineMap,
         }),
         [
             settings,
@@ -266,6 +276,7 @@ export function SettingsProvider({ children }) {
             setElevationValues,
             setDemoMode,
             setImportKnownModesOnly,
+            setOfflineMap,
         ],
     );
 

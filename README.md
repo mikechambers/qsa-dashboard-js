@@ -61,7 +61,7 @@ Spots in any other mode are still shown, with the mode listed as UNKNOWN.
 
 ## Installation
 
-There are two versions. The web version runs in your browser. The desktop version runs on Mac, Windows and Linux, and adds WSJT-X integration and offline maps.
+There are two versions. The web version runs in your browser. The desktop version runs on Mac, Windows and Linux, and adds WSJT-X integration and an optional offline map.
 
 ### Web
 
@@ -337,6 +337,7 @@ Click **Update connection** to save a new address or port.
 
 |                                  SETTING | DESCRIPTION                                                                                                                  |
 | ---------------------------------------: | ---------------------------------------------------------------------------------------------------------------------------- |
+|      **Use offline map** _(desktop app)_ | Use the map bundled with the app, which works without an internet connection. Off by default.                                |
 |                            **Grey line** | Show the transition between day and night. Can be useful for timing band openings.                                           |
 |                   **Horizon / twilight** | Which lines the grey line draws: Horizon, Civil, Nautical and Astronomical twilight. All but Astronomical are on by default. |
 |                                 **Grid** | Show a grid on the map, with labels. Off by default.                                                                         |
@@ -422,7 +423,7 @@ The About page shows the version along with the git build it came from (from `gi
 
 ### Offline maps (desktop app)
 
-The web version loads its map from [Maptoolkit](https://maptoolkit.org). The desktop app uses map files bundled with it, from [Protomaps](https://protomaps.com), so the map works offline. These files are not checked into git, so you need to sync them locally before you build the desktop app.
+The web version loads its map from [Maptoolkit](https://maptoolkit.org), and so does the desktop app by default. The desktop app also bundles map files from [Protomaps](https://protomaps.com), used when **Use offline map** is on in Settings > Map, so the map works without an internet connection. These files are not checked into git, so you need to sync them locally before you build the desktop app.
 
 #### Requirements
 
@@ -477,7 +478,7 @@ If you have any questions, feature requests, issues or need help please post on 
 
 Data is obtained from a live feed of propagation submissions to [mqtt.pskreporter.info](https://www.mqtt.pskreporter.info/), from data submitted to [PSKReporter](https://pskreporter.info).
 
-Built with [React](https://react.dev), [Mantine](https://mantine.dev), [MapLibre GL JS](https://maplibre.org), [Turf.js](https://turfjs.org) for the distance rings and path lines, and the [ham2k](https://github.com/ham2k) libraries for DXCC and grid / distance calculations. Callsign country data is from [Amateur Radio Country Files](https://www.country-files.com) by Jim Reisert (AD1C), via the Ham2K library. CQ and ITU zone borders are from [hamradio-zones-geojson](https://github.com/HB9HIL/hamradio-zones-geojson) by HB9HIL. Map styles in the web version are from [maptoolkit](https://www.maptoolkit.com), using [OpenStreetMap](https://www.openstreetmap.org/copyright) data.
+Built with [React](https://react.dev), [Mantine](https://mantine.dev), [MapLibre GL JS](https://maplibre.org), [Turf.js](https://turfjs.org) for the distance rings and path lines, and the [ham2k](https://github.com/ham2k) libraries for DXCC and grid / distance calculations. Callsign country data is from [Amateur Radio Country Files](https://www.country-files.com) by Jim Reisert (AD1C), via the Ham2K library. CQ and ITU zone borders are from [hamradio-zones-geojson](https://github.com/HB9HIL/hamradio-zones-geojson) by HB9HIL. Online map styles (the web version, and the desktop app by default) are from [maptoolkit](https://www.maptoolkit.com), using [OpenStreetMap](https://www.openstreetmap.org/copyright) data.
 
 Also uses [MQTT.js](https://github.com/mqttjs/MQTT.js), [Vite](https://vite.dev), [React Router](https://reactrouter.com), [Recharts](https://recharts.org), [TanStack Virtual](https://tanstack.com/virtual), [Embla Carousel](https://www.embla-carousel.com), [Tabler Icons](https://tabler.io/icons) and the [Roboto Mono](https://github.com/googlefonts/RobotoMono) font.
 

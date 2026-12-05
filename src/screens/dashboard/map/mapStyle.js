@@ -25,12 +25,18 @@ import { DisplayMode } from "@/enums/DisplayMode";
 import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
 
-//returns the map style for the platform and light / dark mode.
-//Web: a hosted style URL. Desktop: a style object that only uses local files.
-export async function getMapStyle(displayMode) {
+//whether the map uses the offline map files bundled with the desktop app.
+//Only on desktop, and only if turned on in settings
+export const isOfflineMap = (settings) =>
+    PLATFORM === Platform.DESKTOP && settings.offlineMap;
+
+//returns the map style for light / dark mode.
+//Online: a hosted style URL. Offline (desktop only): a style object that only
+//uses local files.
+export async function getMapStyle(displayMode, offline) {
     const theme = displayMode === DisplayMode.DARK ? "dark" : "light";
 
-    if (PLATFORM !== Platform.DESKTOP) {
+    if (!offline) {
         return `https://styles.maptoolkit.org/${theme}.json`;
     }
 

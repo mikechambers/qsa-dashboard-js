@@ -139,6 +139,7 @@ export default function ConfigScreen() {
         setElevationValues,
         setDemoMode,
         setImportKnownModesOnly,
+        setOfflineMap,
     } = useSettings();
 
     const form = useForm({
@@ -324,6 +325,27 @@ export default function ConfigScreen() {
                         </Tabs.Panel>
 
                         <Tabs.Panel value={Section.MAP}>
+                            {PLATFORM === Platform.DESKTOP && (
+                                <Fieldset legend="Map" mb="md">
+                                    <Switch
+                                        label="Use offline map"
+                                        description="Use the map bundled with the app, which works without an internet connection"
+                                        labelPosition="left"
+                                        checked={settings.offlineMap}
+                                        onChange={(e) =>
+                                            setOfflineMap(
+                                                e.currentTarget.checked,
+                                            )
+                                        }
+                                        styles={{
+                                            body: {
+                                                justifyContent: "space-between",
+                                            },
+                                        }}
+                                    />
+                                </Fieldset>
+                            )}
+
                             <Fieldset legend="Map overlays">
                                 <Stack gap="md">
                                     <Switch

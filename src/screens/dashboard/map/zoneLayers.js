@@ -22,7 +22,6 @@
  */
 
 import {
-    DISTANCE_LABEL_FONT,
     EMPTY_FEATURE_COLLECTION,
     ZONE_LABEL_LAYER,
     ZONE_LABEL_SIZE,
@@ -35,7 +34,8 @@ import { getGridTheme } from "./gridLayers";
 //numbers. useZoneOverlay fills them. They look like the Maidenhead grid. Each
 //border is one line, drawn once, so the see through lines don't come out
 //darker where two zones meet
-export function addZoneLayers(map, displayMode) {
+//labelFont: see addDistanceLayers
+export function addZoneLayers(map, displayMode, labelFont) {
     const theme = getGridTheme(displayMode);
 
     map.addSource(ZONE_LINE_LAYER, {
@@ -65,7 +65,7 @@ export function addZoneLayers(map, displayMode) {
         type: "symbol",
         layout: {
             "text-field": ["to-string", ["get", "zone"]],
-            "text-font": [DISTANCE_LABEL_FONT],
+            "text-font": [labelFont],
             "text-size": ZONE_LABEL_SIZE,
             //numbers that would overlap are dropped when zoomed out
             "text-allow-overlap": false,

@@ -23,7 +23,6 @@
 
 import { DisplayMode } from "@/enums/DisplayMode";
 import {
-    DISTANCE_LABEL_FONT,
     EMPTY_FEATURE_COLLECTION,
     GRID_LABEL_LAYER,
     GRID_LABEL_SIZE,
@@ -66,7 +65,8 @@ export const getGridTheme = (displayMode) =>
     displayMode === DisplayMode.DARK ? GRID_PALETTE.dark : GRID_PALETTE.light;
 
 //sets up the (empty) layers for the Maidenhead grid. useGridOverlay fills them
-export function addGridLayers(map, displayMode) {
+//labelFont: see addDistanceLayers
+export function addGridLayers(map, displayMode, labelFont) {
     const theme = getGridTheme(displayMode);
 
     map.addSource(GRID_LINE_LAYER, {
@@ -96,7 +96,7 @@ export function addGridLayers(map, displayMode) {
         type: "symbol",
         layout: {
             "text-field": ["get", "name"],
-            "text-font": [DISTANCE_LABEL_FONT],
+            "text-font": [labelFont],
             "text-size": GRID_LABEL_SIZE,
             //labels that would overlap are dropped, so small cells don't
             //turn into a smear of text

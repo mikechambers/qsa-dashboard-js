@@ -48,6 +48,10 @@ export const GRID_FILL_ENABLED_DEFAULT = true;
 export const DISTANCE_RINGS_ENABLED_DEFAULT = true;
 export const DISPLAY_MAX_DISTANCE_DEFAULT = true;
 
+//desktop only: use the map files bundled with the app instead of the hosted
+//map the web version uses
+export const OFFLINE_MAP_ENABLED_DEFAULT = false;
+
 export const WSJTX_ENABLED_DEFAULT = false;
 export const WSJTX_ADDRESS_DEFAULT = "127.0.0.1";
 export const WSJTX_PORT_DEFAULT = 2237;

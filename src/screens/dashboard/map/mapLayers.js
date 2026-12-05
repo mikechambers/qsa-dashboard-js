@@ -36,14 +36,15 @@ import {
 
 //adds every source and layer the map draws on, empty, once the map has loaded.
 //After this they are only filled in, shown or hidden, never added or removed.
-//The draw order is LAYER_ORDER in config.js, not the order they are added here
-export function addMapLayers(map, displayMode) {
+//The draw order is LAYER_ORDER in config.js, not the order they are added here.
+//labelFont is the font for the overlay labels (see getLabelFont)
+export function addMapLayers(map, displayMode, labelFont) {
     addGreylineLayers(map, displayMode);
     addQsoGridLayer(map, displayMode);
-    addGridLayers(map, displayMode);
-    addZoneLayers(map, displayMode);
+    addGridLayers(map, displayMode, labelFont);
+    addZoneLayers(map, displayMode, labelFont);
     addRxSpotLineLayers(map);
-    addDistanceLayers(map, displayMode);
+    addDistanceLayers(map, displayMode, labelFont);
     addQsoLayer(map);
     addSpotLayer(map);
     addConnectionLineLayer(map);

@@ -22,7 +22,6 @@
  */
 
 import {
-    DISTANCE_LABEL_FONT,
     DISTANCE_LABEL_LAYER,
     DISTANCE_LABEL_SIZE,
     DISTANCE_RANGE_LAYER,
@@ -39,7 +38,9 @@ import { addOrderedLayer } from "./layerOrder";
 
 //adds the layers for the distance rings and their labels. They are filled in
 //by useDistanceBands and RxRangeLayer
-export function addDistanceLayers(map, displayMode) {
+//labelFont is the label font, which has to exist in the map style (see
+//getLabelFont)
+export function addDistanceLayers(map, displayMode, labelFont) {
     const theme = MAP_DISTANCE_RING_PALETTE[displayMode];
 
     map.addSource(DISTANCE_RANGE_LAYER, {
@@ -88,7 +89,7 @@ export function addDistanceLayers(map, displayMode) {
         type: "symbol",
         layout: {
             "text-field": ["get", "label"],
-            "text-font": [DISTANCE_LABEL_FONT],
+            "text-font": [labelFont],
             "text-size": DISTANCE_LABEL_SIZE,
             "text-allow-overlap": true,
             //furthest label wins if two sit close together
@@ -127,7 +128,7 @@ export function addDistanceLayers(map, displayMode) {
         type: "symbol",
         layout: {
             "text-field": ["get", "label"],
-            "text-font": [DISTANCE_LABEL_FONT],
+            "text-font": [labelFont],
             "text-size": DISTANCE_LABEL_SIZE,
             "text-allow-overlap": true,
         },
