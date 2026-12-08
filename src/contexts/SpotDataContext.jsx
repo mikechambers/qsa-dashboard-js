@@ -292,7 +292,7 @@ export function SpotDataProvider({ children }) {
 
         //https://groups.io/g/pskr-mqtt/topic/122136550
         const c = callsign.toUpperCase().replace(/\//g, ".");
-        let topic = `pskr/filter/v2/+/+/${c}/+/+/+/+/+`;
+        const topic = `pskr/filter/v2/+/+/${c}/+/+/+/+/+`;
         const subscribe = () => {
             client.subscribe(topic, (err) => {
                 if (err) console.error("MQTT subscribe error:", err);
