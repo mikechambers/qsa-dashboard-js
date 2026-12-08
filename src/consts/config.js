@@ -80,6 +80,10 @@ export const RX_SPOT_LOG_LIMIT = 500;
 //after this a CQ is shown as RX, and a station no longer as calling you
 export const CQ_EXPIRY_MS = 75_000;
 
+//after the new CQ alert sounds for a callsign, it stays quiet for that
+//callsign this long, whatever grid it sends
+export const CQ_ALERT_COOLDOWN_MS = 10 * 60_000;
+
 //----------------------------------------------------------------------------
 // WSJT-X
 //----------------------------------------------------------------------------

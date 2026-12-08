@@ -40,12 +40,24 @@ import { Lightbox } from "@mantine/lightbox";
 import screenClasses from "@/screens/screens.module.css";
 import NavBar from "@/screens/nav/NavBar";
 import { APP_VERSION, BUILD_DATE, GIT_VERSION } from "@/consts";
-import SCREENSHOT_EXPANDED from "@/assets/screenshot-expanded.png";
-import SCREENSHOT_EXPANDED_THUMB from "@/assets/screenshot-expanded-thumb.webp";
-import SCREENSHOT_DARK from "@/assets/screenshot-dark.png";
-import SCREENSHOT_DARK_THUMB from "@/assets/screenshot-dark-thumb.webp";
-import SCREENSHOT_FILTERS from "@/assets/screenshot-filters.png";
+import SCREENSHOT_OVERVIEW from "@/assets/screenshot-overview.webp";
+import SCREENSHOT_OVERVIEW_THUMB from "@/assets/screenshot-overview-thumb.webp";
+import SCREENSHOT_COLLAPSED from "@/assets/screenshot-collapsed.webp";
+import SCREENSHOT_COLLAPSED_THUMB from "@/assets/screenshot-collapsed-thumb.webp";
+import SCREENSHOT_WSJTX from "@/assets/screenshot-wsjt-x.webp";
+import SCREENSHOT_WSJTX_THUMB from "@/assets/screenshot-wsjt-x-thumb.webp";
+import SCREENSHOT_GRID from "@/assets/screenshot-grid.webp";
+import SCREENSHOT_GRID_THUMB from "@/assets/screenshot-grid-thumb.webp";
+import SCREENSHOT_FILTERS from "@/assets/screenshot-filters.webp";
 import SCREENSHOT_FILTERS_THUMB from "@/assets/screenshot-filters-thumb.webp";
+import SCREENSHOT_DARK from "@/assets/screenshot-darkmode.webp";
+import SCREENSHOT_DARK_THUMB from "@/assets/screenshot-darkmode-thumb.webp";
+import SCREENSHOT_SHARE from "@/assets/screenshot-share.webp";
+import SCREENSHOT_SHARE_THUMB from "@/assets/screenshot-share-thumb.webp";
+import SCREENSHOT_SETTINGS from "@/assets/screenshot-settings.webp";
+import SCREENSHOT_SETTINGS_THUMB from "@/assets/screenshot-settings-thumb.webp";
+import SCREENSHOT_MOBILE from "@/assets/screenshot-mobile.webp";
+import SCREENSHOT_MOBILE_THUMB from "@/assets/screenshot-mobile-thumb.webp";
 import { ThirdPartyLicenses } from "./ThirdPartyLicenses";
 
 const REPO_URL = "https://github.com/mikechambers/qsa-dashboard-js";
@@ -80,10 +92,34 @@ export const AboutScreen = () => {
     const [index, setIndex] = useState(0);
     const slides = [
         {
-            src: SCREENSHOT_EXPANDED,
-            thumb: SCREENSHOT_EXPANDED_THUMB,
-            alt: "All modules expanded",
-            caption: "All modules expanded",
+            src: SCREENSHOT_OVERVIEW,
+            thumb: SCREENSHOT_OVERVIEW_THUMB,
+            alt: "Overview",
+            caption: "Overview",
+        },
+        {
+            src: SCREENSHOT_COLLAPSED,
+            thumb: SCREENSHOT_COLLAPSED_THUMB,
+            alt: "Collapsed layout",
+            caption: "Collapsed layout",
+        },
+        {
+            src: SCREENSHOT_WSJTX,
+            thumb: SCREENSHOT_WSJTX_THUMB,
+            alt: "WSJT-X integration (desktop)",
+            caption: "WSJT-X integration (desktop)",
+        },
+        {
+            src: SCREENSHOT_GRID,
+            thumb: SCREENSHOT_GRID_THUMB,
+            alt: "Grid overlay with worked grids",
+            caption: "Grid overlay with worked grids",
+        },
+        {
+            src: SCREENSHOT_FILTERS,
+            thumb: SCREENSHOT_FILTERS_THUMB,
+            alt: "Filters enabled",
+            caption: "Filters enabled",
         },
         {
             src: SCREENSHOT_DARK,
@@ -92,10 +128,22 @@ export const AboutScreen = () => {
             caption: "Dark mode",
         },
         {
-            src: SCREENSHOT_FILTERS,
-            thumb: SCREENSHOT_FILTERS_THUMB,
-            alt: "Filters",
-            caption: "Filters enabled",
+            src: SCREENSHOT_SHARE,
+            thumb: SCREENSHOT_SHARE_THUMB,
+            alt: "Shared map image",
+            caption: "Shared map image",
+        },
+        {
+            src: SCREENSHOT_SETTINGS,
+            thumb: SCREENSHOT_SETTINGS_THUMB,
+            alt: "Settings",
+            caption: "Settings",
+        },
+        {
+            src: SCREENSHOT_MOBILE,
+            thumb: SCREENSHOT_MOBILE_THUMB,
+            alt: "Mobile",
+            caption: "Mobile",
         },
     ];
     return (

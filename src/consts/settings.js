@@ -58,6 +58,10 @@ export const WSJTX_PORT_DEFAULT = 2237;
 //add contacts logged in WSJT-X to the QSOs
 export const WSJTX_LOG_QSOS_DEFAULT = true;
 
+//desktop only: play a sound when a CQ from a new grid is heard on the visible
+//part of the map
+export const CQ_ALERT_ENABLED_DEFAULT = false;
+
 export const DEMO_MODE_ENABLED_DEFAULT = false;
 
 //only import QSOs in modes the app knows (see Mode)

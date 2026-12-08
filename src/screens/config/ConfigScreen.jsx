@@ -47,6 +47,7 @@ import NavBar from "@/screens/nav/NavBar";
 import { WsjtxSettings } from "./WsjtxSettings";
 import { Platform } from "@/enums/Platform";
 import { PLATFORM } from "@/utils/platform";
+import { unlockAlertSound } from "@/utils/alertSound";
 import classes from "./ConfigScreen.module.css";
 import screenClasses from "@/screens/screens.module.css";
 import { UnitType } from "@/enums/UnitType";
@@ -140,6 +141,7 @@ export default function ConfigScreen() {
         setDemoMode,
         setImportKnownModesOnly,
         setOfflineMap,
+        setCqAlert,
     } = useSettings();
 
     const form = useForm({
@@ -337,6 +339,29 @@ export default function ConfigScreen() {
                                                 e.currentTarget.checked,
                                             )
                                         }
+                                        styles={{
+                                            body: {
+                                                justifyContent: "space-between",
+                                            },
+                                        }}
+                                    />
+                                </Fieldset>
+                            )}
+
+                            {PLATFORM === Platform.DESKTOP && (
+                                <Fieldset legend="Alerts" mb="md">
+                                    <Switch
+                                        label="New CQ alert"
+                                        description="Play a sound when a CQ from a grid square not in your log is heard on the visible part of the map. Needs WSJT-X and an imported log."
+                                        labelPosition="left"
+                                        checked={settings.cqAlert}
+                                        onChange={(e) => {
+                                            const on = e.currentTarget.checked;
+                                            //this click is what lets the
+                                            //sound play later
+                                            if (on) unlockAlertSound();
+                                            setCqAlert(on);
+                                        }}
                                         styles={{
                                             body: {
                                                 justifyContent: "space-between",

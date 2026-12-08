@@ -21,8 +21,10 @@
  * SOFTWARE.
  */
 
-import { ActionIcon, Stack, Tooltip } from "@mantine/core";
+import { ActionIcon, EmptyState, Stack, Tooltip } from "@mantine/core";
 import {
+    IconBell,
+    IconBellOff,
     IconCircleDashed,
     IconGrid4x4,
     IconSunMoon,
@@ -31,6 +33,10 @@ import { useSettings } from "@/contexts/SettingsContext";
 import { SPOT_TYPE_INFO } from "@/enums/SpotType";
 import { GRID_TYPE_INFO } from "@/enums/GridType";
 import { useShownTypes, useSpotTypes } from "@/hooks/useTypeFilter";
+import { useCqAlertAvailable } from "@/hooks/useCqAlert";
+import { Platform } from "@/enums/Platform";
+import { PLATFORM } from "@/utils/platform";
+import { unlockAlertSound } from "@/utils/alertSound";
 import { TypeIcon } from "./TypeIcon";
 
 const MapToggle = ({ label, on, onChange, children, ...props }) => (
@@ -58,9 +64,11 @@ export const MapControls = () => {
         setShowGreyline,
         setShowGridOverlay,
         setShowDistanceOverlay,
+        setCqAlert,
     } = useSettings();
     const { show, setTypeShown } = useShownTypes();
     const types = useSpotTypes();
+    const cqAlertAvailable = useCqAlertAvailable();
 
     const toggles = [
         {
@@ -85,6 +93,27 @@ export const MapControls = () => {
             onChange: setShowDistanceOverlay,
             disabled: false,
         },
+        //desktop only, as only WSJT-X knows who is calling CQ. Needs a log
+        //too, or no CQ is from a new grid
+        ...(PLATFORM === Platform.DESKTOP
+            ? [
+                  {
+                      label: "Notify on new Grid CQ Alert",
+                      //crossed out while off, or while it can't be used
+                      icon:
+                          settings.cqAlert && cqAlertAvailable
+                              ? IconBell
+                              : IconBellOff,
+                      on: settings.cqAlert,
+                      onChange: (on) => {
+                          //this click is what lets the sound play later
+                          if (on) unlockAlertSound();
+                          setCqAlert(on);
+                      },
+                      disabled: !cqAlertAvailable,
+                  },
+              ]
+            : []),
     ];
 
     //show or hide each kind of marker
@@ -115,6 +144,8 @@ export const MapControls = () => {
                     <Icon size={18} />
                 </MapToggle>
             ))}
+
+            <div />
 
             {markers.map(({ label, icon: Icon, on, onChange }, i) => (
                 <MapToggle

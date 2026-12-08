@@ -45,6 +45,7 @@ export const MenuActions = () => {
         setShowGridOverlay,
         setShowDistanceOverlay,
         setDisplayMode,
+        setCqAlert,
     } = useSettings();
     const { appState, setShowPods } = useAppState();
     const { shareMap, copyMap, saveMap } = useMapShare();
@@ -79,6 +80,9 @@ export const MenuActions = () => {
                 setShowGridOverlay(!settings.showGridOverlay),
             [MenuAction.TOGGLE_DISTANCE_RINGS]: () =>
                 setShowDistanceOverlay(!settings.showDistanceOverlay),
+            //a menu pick may not count as a click for unlocking sound. The
+            //first click in the app does (see CqAlertLayer)
+            [MenuAction.TOGGLE_CQ_ALERT]: () => setCqAlert(!settings.cqAlert),
             [MenuAction.TOGGLE_DARK_MODE]: () =>
                 setDisplayMode(
                     settings.displayMode === DisplayMode.DARK
