@@ -2,9 +2,9 @@
 
 QSA Dashboard is a cross-platform desktop and web based dashboard created by Mike Chambers (W6MSH) for tracking realtime amateur radio signal propagation for digital modes.
 
-It provides insight into how your signal is propagating, as well as antenna performance and band conditions for the station you are tracking.
+It provides insight into how your signal is propagating, as well as antenna performance and band conditions for the station you are tracking. In addition, on the desktop it integrates with WJST-X to track and make contacts.
 
-You can install it locally (web or desktop) as well as use it at [https://w6msh.mikechambers.com/](https://w6msh.mikechambers.com/).
+You can install and rn it locally (web or desktop) as well as use it at [https://w6msh.mikechambers.com/](https://w6msh.mikechambers.com/).
 
 Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.info/), as well as directly from [WSJT-X](https://wsjtx.github.io/wsjtx/index.html) on desktop.
 
@@ -21,19 +21,20 @@ Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.in
 
 [Screenshots](images/)
 
-**Features**
+## Features
 
-**_ Web _**
+### Web
 
 - Realtime Spots (TX), who hears you, including location, distance and strength
 - Realtime Spots (RX), who you hear (as reported to PSKReporter), including location, distance and strength
+- Track furthest TX / RX distances on map
 - Plot spots on world map
 - Import your log (ADIF), and show your QSOs on the map and in the table
 - Maidenhead grid squares, CQ zones or ITU zones on the map, with the ones you have worked filled in
 - Filter data
 - Light / dark modes
 
-**_ Desktop _**
+### Desktop
 All of the above and:
 
 - Mac, Windows and Linux desktop client
@@ -45,7 +46,7 @@ All of the above and:
 - See the station you are working (with WSJT-X integration)
 - Add contacts logged in WSJT-X to your QSOs automatically (with WSJT-X integration)
 
-**Supported Modes**
+## Supported Digital Modes
 
 - FT8
 - FT4
@@ -63,9 +64,7 @@ All of the above and:
 
 Spots in any other mode are still shown, with the mode listed as UNKNOWN.
 
-## Installation
-
-There are two versions. The web version runs in your browser. The desktop version runs on Mac, Windows and Linux, and adds WSJT-X integration and an optional offline map.
+## Running
 
 ### Web
 
@@ -76,7 +75,33 @@ You can use the hosted web version at [https://w6msh.mikechambers.com/](https://
 - [Node.js](https://nodejs.org) 22.22 or newer (24 LTS recommended)
 - Online connection
 
-#### Download and run locally
+#### Run Locally
+
+R
+
+```
+$ cd qsa-dashboard-js
+$ npm install
+$ npm run dev
+```
+
+This will launch via the dev server, with the local post printed out in the terminal.
+
+### Desktop
+
+Download the desktop executable for your system from the [releases page](https://github.com/mikechambers/qsa-dashboard-js/releases).
+
+
+## Building
+
+### Web
+
+#### Requirements
+
+- [Node.js](https://nodejs.org) 22.22 or newer (24 LTS recommended)
+- Online connection
+
+#### Run Dev Server Locally
 
 Download the zip file, or clone via git.
 
@@ -88,7 +113,7 @@ $ npm run dev
 
 Then point your browser to the dev url (printed out in terminal when you run it).
 
-#### Build your own
+#### Build Production Server
 
 ```
 $ npm run build
@@ -104,19 +129,8 @@ $ npm run preview
 
 ### Desktop
 
-#### Download and run
 
-Download the installer for your system from the [releases page](https://github.com/mikechambers/qsa-dashboard-js/releases).
-
-Maps are included with the app, but you still need an online connection to receive spots from the MQTT feed from PSKReporter.
-
-To use the WSJT-X features, open **Settings**, select **WSJT-X** and turn on **Connect to WSJT-X**. The port must match the UDP server port in WSJT-X. Both direct connection and multicast are supported.
-
-#### Build your own
-
-You can only build for the system you are on.
-
-##### Requirements
+#### Requirements
 
 - [Node.js](https://nodejs.org) 22.22 or newer (24 LTS recommended)
 - [Rust](https://rustup.rs) 1.90 or newer
@@ -124,25 +138,56 @@ You can only build for the system you are on.
 - `git` and the [pmtiles command line tool](https://github.com/protomaps/go-pmtiles/releases), to download the maps (see [Offline maps](#offline-maps-desktop-app))
 - Online connection
 
-##### Download the source and maps
-
-Download the zip file, or clone via git.
+#### Initialize Project
 
 ```
 $ cd qsa-dashboard-js
 $ npm install
-$ npm run fetch-map -- YYYYMMDD
 ```
 
-Replace `YYYYMMDD` with a recent build date. The maps are required before you can run or build the app. See [Offline maps](#offline-maps-desktop-app) for details.
+#### Sync Offline Maps
 
-##### Run in development
+1. Pick a recent build date from [maps.protomaps.com/builds](https://maps.protomaps.com/builds). Only recent builds are kept.
+2. Run the script with that date, in `YYYYMMDD` format:
+
+```
+$ npm run fetch-map -- 20261125
+```
+
+The files are saved to `src-tauri/resources/map`. Running the script again replaces the tiles.
+
+To change how much detail is included, edit `MAXZOOM` in `scripts/fetch-map.mjs`. The default is 6, and each additional level roughly doubles the size of the tiles.
+
+Fonts and icons come from [basemaps-assets](https://github.com/protomaps/basemaps-assets), pinned to a specific commit (`ASSETS_COMMIT` in the same script), so they only change if you update it.
+
+#### Build App icons
+
+All of the icons are built from one file, `design/icon.svg`. To change the icon, edit that file and then run:
+
+```
+$ npm run icons
+```
+
+This replaces the desktop app icons in `src-tauri/icons` and the website icon, `public/favicon.svg`. Don't edit those by hand, as they are overwritten.
+
+
+#### Build Zone data
+
+The CQ and ITU zone borders (`src/data/cqZones.json` and `src/data/ituZones.json`) are made from [hamradio-zones-geojson](https://github.com/HB9HIL/hamradio-zones-geojson), pinned to a specific commit (`SOURCE_COMMIT` in `scripts/make-zones.mjs`). The script simplifies the borders and saves them as [TopoJSON](https://github.com/topojson/topojson-specification), about 50 KB each. The app loads each file only when that grid is turned on. To build them:
+
+```
+$ npm run zones
+```
+
+#### Run in development
 
 ```
 $ npx tauri dev
 ```
 
-##### Build the app
+#### Build the app
+
+Run the steps to run in development mode and then run:
 
 ```
 $ npx tauri build
@@ -150,9 +195,6 @@ $ npx tauri build
 
 The app and installers are written to `src-tauri/target/release/bundle`.
 
-### Demo mode
-
-If you want to play around without transmitting, turn on **Add mock spots** (under **Settings** > **Misc**), which will prepopulate the app with mock spots.
 
 ## Usage
 
@@ -166,6 +208,11 @@ On first launch, you will be prompted to enter your station details.
 Once you have entered your station details, click "Update station" to load the dashboard.
 
 The dashboard URL includes your callsign and grid (for example `/dashboard/W6MSH/FN31`), so you can bookmark or share it.
+
+### Demo mode
+
+If you want to play around without transmitting, turn on **Add mock spots** (under **Settings** > **Misc**), which will prepopulate the app with mock spots.
+
 
 ### Begin transmitting on supported digital modes
 
@@ -429,50 +476,7 @@ The About page shows the version along with the git build it came from (from `gi
 
 The web version loads its map from [Maptoolkit](https://maptoolkit.org), and so does the desktop app by default. The desktop app also bundles map files from [Protomaps](https://protomaps.com), used when **Use offline map** is on in Settings > Map, so the map works without an internet connection. These files are not checked into git, so you need to sync them locally before you build the desktop app.
 
-#### Requirements
 
-- Online connection (only while downloading)
-- `git`
-- The [pmtiles command line tool](https://github.com/protomaps/go-pmtiles/releases), on your PATH
-    - macOS: `brew install pmtiles`
-    - Windows and Linux: download the file for your system from the releases page, and put `pmtiles` (`pmtiles.exe` on Windows) in a folder on your PATH. Then open a new terminal.
-
-#### Download or update the maps
-
-1. Pick a recent build date from [maps.protomaps.com/builds](https://maps.protomaps.com/builds). Only recent builds are kept.
-2. Run the script with that date, in `YYYYMMDD` format:
-
-```
-$ npm run fetch-map -- 20261125
-```
-
-3. Restart the desktop app, or rebuild it, to pick up the new files.
-
-The files are saved to `src-tauri/resources/map`. Running the script again replaces the tiles.
-
-To change how much detail is included, edit `MAXZOOM` in `scripts/fetch-map.mjs`. The default is 6, and each additional level roughly doubles the size of the tiles.
-
-Fonts and icons come from [basemaps-assets](https://github.com/protomaps/basemaps-assets), pinned to a specific commit (`ASSETS_COMMIT` in the same script), so they only change if you update it.
-
-### App icons
-
-All of the icons are built from one file, `design/icon.svg`. To change the icon, edit that file and then run:
-
-```
-$ npm run icons
-```
-
-This replaces the desktop app icons in `src-tauri/icons` and the website icon, `public/favicon.svg`. Don't edit those by hand, as they are overwritten.
-
-The macOS icons (`icon.icns` and `icon.png`) are given a transparent margin by the script, so they match the size of other icons in the Dock. The artwork needs a `viewBox` on its `<svg>` tag for this to work.
-
-### Zone data
-
-The CQ and ITU zone borders (`src/data/cqZones.json` and `src/data/ituZones.json`) are made from [hamradio-zones-geojson](https://github.com/HB9HIL/hamradio-zones-geojson), pinned to a specific commit (`SOURCE_COMMIT` in `scripts/make-zones.mjs`). The script simplifies the borders and saves them as [TopoJSON](https://github.com/topojson/topojson-specification), about 50 KB each. The app loads each file only when that grid is turned on. To rebuild them:
-
-```
-$ npm run zones
-```
 
 ## Questions, Feature Requests, Feedback
 
