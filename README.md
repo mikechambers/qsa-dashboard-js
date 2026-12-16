@@ -132,7 +132,7 @@ $ npm run preview
 - [Node.js](https://nodejs.org) 22.22 or newer (24 LTS recommended)
 - [Rust](https://rustup.rs) 1.90 or newer
 - The [Tauri system requirements](https://v2.tauri.app/start/prerequisites/) for your system (Xcode Command Line Tools on Mac, C++ Build Tools and WebView2 on Windows, WebKitGTK and other packages on Linux)
-- `git` and the [pmtiles command line tool](https://github.com/protomaps/go-pmtiles/releases), to download the maps (see [Offline maps](#offline-maps-desktop-app))
+- `git` and the [pmtiles command line tool](https://github.com/protomaps/go-pmtiles/releases), to download the offline map (see [Sync Offline Maps](#sync-offline-maps))
 - Online connection
 
 #### Initialize Project
@@ -144,11 +144,13 @@ $ npm install
 
 #### Sync Offline Maps
 
-1. Pick a recent build date from [maps.protomaps.com/builds](https://maps.protomaps.com/builds).
-2. Run the script with that date, in `YYYYMMDD` format:
+The desktop app includes map files from [Protomaps](https://protomaps.com), used when **Use offline map** is on in **Settings** > **Map**. They are not checked into git, so you need to download them before you build the desktop app.
+
+1. Find the date of a recent map build on the [Protomaps builds page](https://maps.protomaps.com/builds/). The date is the file name, so for `20261216.pmtiles` it is `20261216`. You don't need to download the file, as the script gets only the part it needs. Most builds are deleted after about a week, so use one from the top of the list.
+2. Run the script with that date, in place of `YYYYMMDD`:
 
 ```
-$ npm run fetch-map -- 20261125
+$ npm run fetch-map -- YYYYMMDD
 ```
 
 The files are saved to `src-tauri/resources/map`. Running the script again replaces the tiles.

@@ -55,3 +55,6 @@ src-tauri/resources/map/
 
 # license notices, created by npm run licenses
 public/third-party-licenses.txt
+
+# zipped builds, created by scripts/build/build.sh
+/release/

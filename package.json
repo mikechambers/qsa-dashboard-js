@@ -1,7 +1,7 @@
 {
   "name": "qsa-dashboard-js",
   "private": true,
-  "version": "0.85.0",
+  "version": "0.86.0",
   "type": "module",
   "scripts": {
     "fetch-map": "node scripts/fetch-map.mjs",
