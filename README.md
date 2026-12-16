@@ -35,6 +35,7 @@ Data is sourced via MQTT feed from [PSKReporter](https://www.mqtt.pskreporter.in
 - Light / dark modes
 
 ### Desktop
+
 All of the above and:
 
 - Mac, Windows and Linux desktop client
@@ -77,8 +78,6 @@ You can use the hosted web version at [https://w6msh.mikechambers.com/](https://
 
 #### Run Locally
 
-R
-
 ```
 $ cd qsa-dashboard-js
 $ npm install
@@ -90,7 +89,6 @@ This will launch via the dev server, with the local post printed out in the term
 ### Desktop
 
 Download the desktop executable for your system from the [releases page](https://github.com/mikechambers/qsa-dashboard-js/releases).
-
 
 ## Building
 
@@ -129,7 +127,6 @@ $ npm run preview
 
 ### Desktop
 
-
 #### Requirements
 
 - [Node.js](https://nodejs.org) 22.22 or newer (24 LTS recommended)
@@ -147,7 +144,7 @@ $ npm install
 
 #### Sync Offline Maps
 
-1. Pick a recent build date from [maps.protomaps.com/builds](https://maps.protomaps.com/builds). Only recent builds are kept.
+1. Pick a recent build date from [maps.protomaps.com/builds](https://maps.protomaps.com/builds).
 2. Run the script with that date, in `YYYYMMDD` format:
 
 ```
@@ -158,8 +155,6 @@ The files are saved to `src-tauri/resources/map`. Running the script again repla
 
 To change how much detail is included, edit `MAXZOOM` in `scripts/fetch-map.mjs`. The default is 6, and each additional level roughly doubles the size of the tiles.
 
-Fonts and icons come from [basemaps-assets](https://github.com/protomaps/basemaps-assets), pinned to a specific commit (`ASSETS_COMMIT` in the same script), so they only change if you update it.
-
 #### Build App icons
 
 All of the icons are built from one file, `design/icon.svg`. To change the icon, edit that file and then run:
@@ -169,7 +164,6 @@ $ npm run icons
 ```
 
 This replaces the desktop app icons in `src-tauri/icons` and the website icon, `public/favicon.svg`. Don't edit those by hand, as they are overwritten.
-
 
 #### Build Zone data
 
@@ -195,7 +189,6 @@ $ npx tauri build
 
 The app and installers are written to `src-tauri/target/release/bundle`.
 
-
 ## Usage
 
 ### Enter station details
@@ -213,10 +206,9 @@ The dashboard URL includes your callsign and grid (for example `/dashboard/W6MSH
 
 If you want to play around without transmitting, turn on **Add mock spots** (under **Settings** > **Misc**), which will prepopulate the app with mock spots.
 
-
 ### Begin transmitting on supported digital modes
 
-Data is obtained from a live feed of propagation submissions to [PSKReporter](https://www.mqtt.pskreporter.info/).
+Data is obtained from a live feed of propagation submissions to [PSKReporter](https://www.mqtt.pskreporter.info/), as well as WSJT-X if configured on desktop.
 
 You do not need any particular app to transmit, as long as you are transmitting a supported digital mode.
 
@@ -247,20 +239,11 @@ The table has a tab for each type: All, TX, RX, CQ and QSO. CQ needs the desktop
 Import your ADIF QSO log files (`.adi` or `.adif`) to see your contacts alongside your spots.
 
 - **Web**: in the table's **…** menu, choose **Import ADIF…**.
-- **Desktop**: choose **File** > **Import ADIF…** (`Cmd+I` on Mac, `Ctrl+I` on Windows and Linux).
+- **Desktop**: choose **File** > **Import ADIF…**.
 
 You can import the same log again later. QSOs you already have (same callsign, band, mode and time, to the minute) are skipped, so only new ones are added. By default, only QSOs in the [supported modes](#supported-modes) are imported (see **Known modes only** under [Log settings](#log)).
 
 QSOs are saved on your computer and kept between visits. Unlike spots, they don't time out, but the filters apply to them the same way.
-
-Once your log is imported:
-
-- **QSO tab**: lists your contacts.
-- **Map**: each QSO with a known grid is a diamond, colored by the report you sent. It is gray when the log has no dB report (for example, SSB and CW logs use RST).
-- **Worked grids**: with the grid turned on, the grid squares, CQ zones or ITU zones you have a QSO in are filled in gray (turn this off with **Shade grid regions that contain QSOs** in [Map settings](#map)). A QSO's zone is the one in your log (`CQZ` / `ITUZ`), or if the log doesn't have one, the zone its grid is in.
-- **New grids** (desktop, with WSJT-X): a CQ from a grid you have no QSOs in, on any band, shows a **+** in its pin, on the map and in the table.
-
-To remove them, choose **Delete QSO History…** (from the table's **…** menu, or the **Spots** menu on desktop). This deletes the QSOs in the app, imported and logged, but doesn't change your log files.
 
 ### WSJT-X (desktop app)
 
@@ -295,11 +278,6 @@ Pick a multicast address, such as `239.255.0.1`, and use it everywhere.
 | **Address** | **UDP Server**: `239.255.0.1`      | **Address**: `239.255.0.1` |
 |    **Port** | **UDP Server port number**: `2237` | **Port**: `2237`           |
 
-Also in WSJT-X:
-
-- **Outgoing interfaces**: select the loopback interface (such as `loopback_0`) if all of the programs are on the same computer. If any are on another computer, also select your Ethernet or Wi-Fi interface.
-- **Multicast TTL**: `1` keeps the messages on your local network.
-
 Set each of the other programs to the same address and port.
 
 #### Connect the dashboard
@@ -314,13 +292,8 @@ The status below the button shows **Connected** once messages arrive from WSJT-X
 
 When connected, Spots (RX) come from WSJT-X's decodes instead of PSKReporter, and you will also see:
 
-- **CQ** stations: those calling CQ on your current band.
-- **CQ DX** calls, marked separately from other CQs.
-- Lines on the map to stations that are **calling you**, and the station you are **working**.
-- A **Working** summary next to the Furthest summaries, showing the station you are working. Click it to select the station on the map.
-- The band and mode WSJT-X is on, and whether it is decoding or transmitting.
-
-Stations are listed once for each band you heard them on, and are kept for the session, even if you close WSJT-X. Only stations with valid maidenhead grids are displayed on the map.
+- **CQ** : those calling CQ on your current band.
+- **+** : Q call from a grid you have not worked before.
 
 #### Reply to a CQ
 
@@ -340,79 +313,9 @@ This is on by default. Turn off **Log contacts** under **Settings** > **WSJT-X**
 
 Use the filter bar to narrow what is shown across summaries, the map and table. Filters apply right away, to everything on the dashboard: the table, map and summary.
 
-|       **FILTER** | **DESCRIPTION**                                                                                         |
-| ---------------: | ------------------------------------------------------------------------------------------------------- |
-|     **Callsign** | Only show stations whose callsign starts with this. For TX, this is the station that heard you.         |
-|         **Band** | Only show the selected band.                                                                            |
-|         **Mode** | Only show the selected mode.                                                                            |
-|          **Age** | Only show reports from the last 5, 15 or 30 minutes, or the last hour. The default is All.              |
-|         **Type** | Show All, or only Spots (TX), Spots (RX), CQ or QSOs. CQ needs WSJT-X.                                  |
-|      **Min SNR** | Hide signals weaker than this. For TX, how well they heard you. For RX and CQ, how well you heard them. |
-| **Min Distance** | Hide stations closer than this.                                                                         |
-
-**Clear filters** clears all of the filters. Apart from Type, filters are not saved, so they also reset when you reload or restart the app.
-
 ## Settings
 
-Open settings with the **Settings** button in the web version. In the desktop app, choose **Settings** from the menu (`Cmd+,` on Mac, `Ctrl+,` on Windows and Linux).
-
-### Station
-
-Click **Update station** to save changes.
-
-|          SETTING | DESCRIPTION                                                                                                                 |
-| ---------------: | --------------------------------------------------------------------------------------------------------------------------- |
-|     **Callsign** | _(required)_ The callsign whose signal you want to track.                                                                   |
-| **Current grid** | The maidenhead grid you are operating from now (4 or 6 characters). Used for your location on the map, paths and distances. |
-
-### WSJT-X (desktop app)
-
-|               SETTING | DESCRIPTION                                                                |
-| --------------------: | -------------------------------------------------------------------------- |
-| **Connect to WSJT-X** | Off by default. When off, WSJT-X features are hidden on the dashboard.     |
-|           **Address** | The address to listen on, direct or multicast. The default is `127.0.0.1`. |
-|              **Port** | Must match the UDP server port in WSJT-X. The default is `2237`.           |
-|      **Log contacts** | Add contacts logged in WSJT-X to your QSOs. On by default.                 |
-
-Click **Update connection** to save a new address or port.
-
-### General
-
-|       SETTING | DESCRIPTION                           |
-| ------------: | ------------------------------------- |
-|     **Theme** | Light or Dark.                        |
-|     **Units** | Metric or Imperial.                   |
-| **Time zone** | UTC or Local (your system time zone). |
-
-### Map
-
-|                                  SETTING | DESCRIPTION                                                                                                                  |
-| ---------------------------------------: | ---------------------------------------------------------------------------------------------------------------------------- |
-|      **Use offline map** _(desktop app)_ | Use the map bundled with the app, which works without an internet connection. Off by default.                                |
-|                            **Grey line** | Show the transition between day and night. Can be useful for timing band openings.                                           |
-|                   **Horizon / twilight** | Which lines the grey line draws: Horizon, Civil, Nautical and Astronomical twilight. All but Astronomical are on by default. |
-|                                 **Grid** | Show a grid on the map, with labels. Off by default.                                                                         |
-|                            **Grid type** | Which grid: Maidenhead (4 character squares, 6 when zoomed in), CQ zones or ITU zones. One at a time.                        |
-| **Shade grid regions that contain QSOs** | Shade the grid squares or zones you have a QSO in. On by default.                                                            |
-|                       **Distance rings** | Turns the distance rings on or off. Rings need a location grid.                                                              |
-|                             **Distance** | Rings at fixed distances around your location, in your selected units.                                                       |
-|                         **Max distance** | A ring at the furthest TX spot shown, and one (in blue) at the furthest RX station.                                          |
-
-Grey line, Grid and Distance rings can also be turned on and off with the buttons on the map (and the **View** menu on desktop). The grid button turns on whichever grid type is picked.
-
-### Log
-
-|              SETTING | DESCRIPTION                                                                                             |
-| -------------------: | ------------------------------------------------------------------------------------------------------- |
-| **Known modes only** | Only import QSOs in the [supported modes](#supported-modes). On by default. Applies to the next import. |
-
-### Misc
-
-|            SETTING | DESCRIPTION                                                                  |
-| -----------------: | ---------------------------------------------------------------------------- |
-| **Add mock spots** | Demo mode: adds generated spot data. Requires a page refresh to take effect. |
-
-Settings and imported QSOs are saved on your computer, in the browser's local storage (or the desktop app's).
+Open settings with the **Settings** button in the web version. In the desktop app, choose **Settings** from the menu.
 
 ## Notes
 
@@ -429,54 +332,9 @@ The tests use [Vitest](https://vitest.dev). Run them with:
 $ npm test
 ```
 
-### Release
+## Building for Release
 
-The version is set in one place, `version` in `package.json`. The desktop app reads it from there (`tauri.conf.json` points to `package.json`), so don't set it anywhere else. The `version` in `src-tauri/Cargo.toml` is a placeholder that Cargo requires, and isn't used.
-
-To make a release:
-
-1. Commit or stash any changes.
-
-2. Check the dependencies for security issues:
-
-```
-$ npm audit
-```
-
-3. If it finds any, fix the ones that can be fixed without breaking changes:
-
-```
-$ npm audit fix
-```
-
-This updates `package-lock.json` (and `package.json` if needed). Run the tests and the build to make sure nothing broke, then commit the changes.
-
-```
-$ npm test -- --run
-$ npm run build
-```
-
-4. Set the new version:
-
-```
-$ npm version 0.86.0
-```
-
-This updates `package.json` and `package-lock.json`, then makes a commit and a `v0.86.0` git tag. It stops if there are uncommitted changes.
-
-5. Push the commit and the tag:
-
-```
-$ git push --follow-tags
-```
-
-The About page shows the version along with the git build it came from (from `git describe`), for example `0.86.0 (v0.86.0-3-gabc1234)`. The build is the latest tag, the number of commits since it and the commit, with `-dirty` added if there were uncommitted changes.
-
-### Offline maps (desktop app)
-
-The web version loads its map from [Maptoolkit](https://maptoolkit.org), and so does the desktop app by default. The desktop app also bundles map files from [Protomaps](https://protomaps.com), used when **Use offline map** is on in Settings > Map, so the map works without an internet connection. These files are not checked into git, so you need to sync them locally before you build the desktop app.
-
-
+Steps for building for release can be found on the [wiki](https://github.com/mikechambers/qsa-dashboard-js/wiki/Release).
 
 ## Questions, Feature Requests, Feedback
 
