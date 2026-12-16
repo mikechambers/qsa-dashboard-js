@@ -313,7 +313,7 @@ This is on by default. Turn off **Log contacts** under **Settings** > **WSJT-X**
 
 Use the filter bar to narrow what is shown across summaries, the map and table. Filters apply right away, to everything on the dashboard: the table, map and summary.
 
-## Settings
+### Settings
 
 Open settings with the **Settings** button in the web version. In the desktop app, choose **Settings** from the menu.
 
