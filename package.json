@@ -56,5 +56,8 @@
     "postcss-simple-vars": "^7.0.1",
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true
   }
 }
